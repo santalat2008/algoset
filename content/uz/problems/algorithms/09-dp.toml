@@ -141,3 +141,21 @@ id = "partition-equal-subset-sum"
 title = "Partition Equal Subset Sum"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "robocontest"
+id = "M007B"
+title = "Bayroq"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "robocontest"
+id = "R044I"
+title = "Deshifrlash"
+difficulty = "Easy"
+required = false

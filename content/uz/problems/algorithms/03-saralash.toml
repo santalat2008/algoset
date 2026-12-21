@@ -141,3 +141,21 @@ id = "sort-colors"
 title = "Sort Colors"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "robocontest"
+id = "A0034"
+title = "Minimal va maksimal yig’indi 2"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "robocontest"
+id = "M008E"
+title = "Kitobsevar BILAG’ON"
+difficulty = "Easy"
+required = false

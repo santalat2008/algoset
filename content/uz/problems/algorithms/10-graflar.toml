@@ -211,3 +211,93 @@ id = "course-schedule"
 title = "Course Schedule"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "robocontest"
+id = "M102F"
+title = "Pandora muammosi"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "robocontest"
+id = "R086E"
+title = "Sayohat - 1"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dfs"
+platform = "robocontest"
+id = "A0081"
+title = "Bekatlar"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dfs"
+platform = "robocontest"
+id = "R085G"
+title = "Eski fotoapparat"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-bfs"
+platform = "robocontest"
+id = "R077J"
+title = "Kafanduzd xaritasi"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-bfs"
+platform = "robocontest"
+id = "R080D"
+title = "Virus"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dijkstra"
+platform = "robocontest"
+id = "R100I"
+title = "Konchilar shahri"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-dsu"
+platform = "robocontest"
+id = "R069I"
+title = "Shimoliy city"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-dsu"
+platform = "robocontest"
+id = "R069F"
+title = "Do'st elflar"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-topologik"
+platform = "robocontest"
+id = "R069H"
+title = "Eeeelffff"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-topologik"
+platform = "robocontest"
+id = "R110F"
+title = "Kontest Zanjiri"
+difficulty = "Hard"
+required = false

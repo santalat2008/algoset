@@ -71,3 +71,21 @@ id = "super-pow"
 title = "Super Pow"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "robocontest"
+id = "R001B"
+title = "Virus №2"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "robocontest"
+id = "R003D"
+title = "Daraxtlarni yig'ish"
+difficulty = "Easy"
+required = false

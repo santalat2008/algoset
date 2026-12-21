@@ -106,3 +106,53 @@ id = "longest-substring-without-repeating-characters"
 title = "Longest Substring Without Repeating Characters"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "robocontest"
+id = "R078C"
+title = "Maximum sum"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "robocontest"
+id = "R074F"
+title = "String"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "robocontest"
+id = "R100E"
+title = "Sovg'a konveyeri 2"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "robocontest"
+id = "R075G"
+title = "Crazy monster game #2"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "robocontest"
+id = "R103C"
+title = "Hasan va Maxsus O'chirish"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "robocontest"
+id = "R097D"
+title = "Maksimum qismsatr"
+difficulty = "Medium"
+required = false

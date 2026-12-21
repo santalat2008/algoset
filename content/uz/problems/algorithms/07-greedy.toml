@@ -36,3 +36,21 @@ id = "jump-game"
 title = "Jump Game"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-greedy"
+platform = "robocontest"
+id = "R079A"
+title = "Suv to'ldirish"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-greedy"
+platform = "robocontest"
+id = "A0051"
+title = "Ajoyib vaqt"
+difficulty = "Easy"
+required = false

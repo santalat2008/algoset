@@ -20,22 +20,63 @@ def preference_for(user) -> NotificationPreference:
     return pref
 
 
+_bot_username_cache = {}
+
+
+def bot_username() -> str:
+    """TELEGRAM_BOT_USERNAME, or the username getMe reports for the configured token (cached)."""
+    configured = getattr(settings, "TELEGRAM_BOT_USERNAME", "").lstrip("@")
+    if configured:
+        return configured
+    notifier = get_notifier()
+    if notifier is None:
+        return ""
+    key = getattr(notifier, "token", id(notifier))
+    if key not in _bot_username_cache:
+        try:
+            _bot_username_cache[key] = notifier.get_me().get("username", "")
+        except TelegramError as exc:
+            logger.warning("Telegram getMe failed: %s", exc)
+            return ""
+    return _bot_username_cache[key]
+
+
+HELP_TEXT = (
+    "Algo Set boti musobaqalar haqida eslatib turadi.\n"
+    "/upcoming — yaqin musobaqalar ro'yxati\n"
+    "/stop — eslatmalarni o'chirish\n"
+    "Ulash uchun saytdagi profil sahifasida \"Telegram'ni ulash\" tugmasini bosing."
+)
+
+
+def upcoming_text(limit: int = 5, now=None) -> str:
+    now = now or timezone.now()
+    contests = ExternalContest.objects.filter(start_time__gt=now).order_by("start_time")[:limit]
+    if not contests:
+        return "Hozircha rejalashtirilgan musobaqalar yo'q."
+    tz = ZoneInfo(settings.TIME_ZONE)
+    lines = ["Yaqin musobaqalar (Toshkent vaqti):"]
+    for c in contests:
+        lines.append(f"• {c.get_platform_display()}: {c.name} — {c.start_time.astimezone(tz):%d.%m %H:%M}")
+    return "\n".join(lines)
+
+
 def telegram_link(user) -> dict:
     """Create a one-time /start code; the user opens t.me/<bot>?start=<code>."""
     pref = preference_for(user)
     pref.telegram_link_code = secrets.token_urlsafe(16)
     pref.save(update_fields=["telegram_link_code"])
-    bot = getattr(settings, "TELEGRAM_BOT_USERNAME", "")
+    bot = bot_username()
     return {"code": pref.telegram_link_code, "url": f"https://t.me/{bot}?start={pref.telegram_link_code}" if bot else None}
 
 
-def handle_update(update: dict) -> None:
-    """Webhook update from Telegram. Only '/start <code>' and '/stop' are understood."""
+def handle_update(update: dict) -> str | None:
+    """One update from Telegram (webhook or polling): /start [code], /stop, /upcoming, /help."""
     msg = update.get("message") or {}
     text = (msg.get("text") or "").strip()
     chat_id = str((msg.get("chat") or {}).get("id", ""))
     if not chat_id or not text.startswith("/"):
-        return
+        return None
     notifier = get_notifier()
     reply = None
     if text.startswith("/start"):
@@ -43,7 +84,7 @@ def handle_update(update: dict) -> None:
         code = parts[1] if len(parts) > 1 else ""
         pref = NotificationPreference.objects.filter(telegram_link_code=code).first() if code else None
         if pref is None:
-            reply = "Salom! Algo Set bildirishnomalarini yoqish uchun saytdagi profil sahifasidan \"Telegram'ni ulash\" tugmasini bosing."
+            reply = "Salom! " + HELP_TEXT
         else:
             NotificationPreference.objects.filter(telegram_chat_id=chat_id).exclude(id=pref.id).update(telegram_chat_id="")
             pref.telegram_chat_id = chat_id
@@ -54,11 +95,16 @@ def handle_update(update: dict) -> None:
     elif text.startswith("/stop"):
         NotificationPreference.objects.filter(telegram_chat_id=chat_id).update(telegram_chat_id="", telegram_linked_at=None)
         reply = "Bildirishnomalar o'chirildi. Qayta yoqish uchun saytdan Telegram'ni ulang."
+    elif text.startswith("/upcoming"):
+        reply = upcoming_text()
+    elif text.startswith("/help"):
+        reply = HELP_TEXT
     if reply and notifier:
         try:
             notifier.send(chat_id, reply)
         except TelegramError as exc:
             logger.warning("Telegram reply failed: %s", exc)
+    return reply
 
 
 def format_reminder(contest: ExternalContest, minutes: int) -> str:

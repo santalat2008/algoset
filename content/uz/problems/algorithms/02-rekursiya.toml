@@ -71,3 +71,21 @@ id = "subsets"
 title = "Subsets"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "robocontest"
+id = "R042E"
+title = "To'g'ri qavslar"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "robocontest"
+id = "R077G"
+title = "Ajal o'yini #2"
+difficulty = "Easy"
+required = false

@@ -98,3 +98,21 @@ title = "Cheap Travel"
 rating = 1200
 tags = ["implementation"]
 required = true
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "robocontest"
+id = "M008D"
+title = "Telefon raqamlar"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "robocontest"
+id = "M102H"
+title = "Oraliq yig'indisi"
+difficulty = "Easy"
+required = false

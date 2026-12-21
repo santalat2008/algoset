@@ -52,7 +52,8 @@ class PlatformListView(APIView):
         return Response([
             {"platform": "codeforces", "name": "Codeforces", "supported": True, "verification": "compile_error_1A"},
             {"platform": "leetcode", "name": "LeetCode", "supported": True, "experimental": True, "verification": "profile_token"},
-            {"platform": "robocontest", "name": "Robocontest", "supported": False},
+            {"platform": "robocontest", "name": "Robocontest", "supported": True, "experimental": True,
+             "verification": "compile_error_A0001", "rating": False},
         ])
 
 

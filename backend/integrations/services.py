@@ -15,6 +15,7 @@ from .models import ExternalProblem, LinkedAccount, Platform
 
 VERIFY_WINDOW = timedelta(minutes=30)
 CF_VERIFY_PROBLEM = "1A"
+RC_VERIFY_PROBLEM = "A0001"  # "A+B" on robocontest.uz
 
 
 class LinkError(Exception):
@@ -35,6 +36,11 @@ def instructions(account: LinkedAccount) -> str:
         return (
             f"LeetCode profilingizdagi \"About me\" (Summary) maydoniga vaqtincha {account.verification_token} kodini "
             "yozing va saqlang, so'ng \"Tasdiqlash\" tugmasini bosing. Tasdiqlangandan keyin kodni o'chirib qo'yishingiz mumkin."
+        )
+    if account.platform == Platform.ROBOCONTEST:
+        return (
+            f"Robocontest'da {account.handle} akkauntingizdan {RC_VERIFY_PROBLEM} (A+B) masalasiga ataylab kompilyatsiya "
+            f"xatosi beradigan kod yuboring (masalan, bitta so'z), so'ng 30 daqiqa ichida \"Tasdiqlash\" tugmasini bosing."
         )
     return "Bu platforma hozircha qo'llab-quvvatlanmaydi."
 
@@ -71,13 +77,15 @@ def verify_link(account: LinkedAccount) -> bool:
         return True
     started = account.verification_started_at
     expired = started is not None and timezone.now() - started > VERIFY_WINDOW
-    if started is None or (expired and account.platform == Platform.CODEFORCES):
+    if started is None or (expired and account.platform in (Platform.CODEFORCES, Platform.ROBOCONTEST)):
         raise LinkError("Tasdiqlash muddati o'tdi. Akkauntni qayta bog'lang.")
     client = get_client(account.platform)
     if account.platform == Platform.CODEFORCES:
         ok = client.has_compile_error_since(account.handle, CF_VERIFY_PROBLEM, int(started.timestamp()) - 60)
     elif account.platform == Platform.LEETCODE:
         ok = account.verification_token in client.profile(account.handle).about
+    elif account.platform == Platform.ROBOCONTEST:
+        ok = client.has_compile_error_since(account.handle, RC_VERIFY_PROBLEM, int(started.timestamp()) - 60)
     else:
         raise LinkError("Bu platforma hozircha qo'llab-quvvatlanmaydi.")
     if not ok:
@@ -108,7 +116,7 @@ def sync_account(account: LinkedAccount, full_history: bool = False) -> list:
     account.rated_contests = profile.rated_contests
     account.solved_count = profile.solved_count
     accepted = client.accepted(account.handle, None if full_history else 1000)
-    if account.platform == Platform.CODEFORCES and account.solved_count is None:
+    if account.platform in (Platform.CODEFORCES, Platform.ROBOCONTEST) and account.solved_count is None:
         account.solved_count = len({a.problem_id for a in accepted}) if full_history else None
     account.last_synced_at = timezone.now()
     account.last_error = ""
@@ -137,7 +145,7 @@ def check_solve(user, ext: ExternalProblem) -> dict:
         raise LinkError(f"Avval {ext.get_platform_display()} akkauntingizni bog'lang va tasdiqlang.")
     client = get_client(ext.platform)
     solved = any(a.problem_id == ext.external_id for a in client.accepted(account.handle, 200))
-    if not solved and ext.platform == Platform.CODEFORCES:
+    if not solved and ext.platform in (Platform.CODEFORCES, Platform.ROBOCONTEST):
         solved = any(a.problem_id == ext.external_id for a in client.accepted(account.handle))
     solve = record_external_solve(user, ext) if solved else None
     return {"solved": solved, "new": solve is not None, "points": solve.points if solve else 0}

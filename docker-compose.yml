@@ -66,6 +66,19 @@ services:
       - backend
       - redis
 
+  # Telegram bot via long polling (local dev has no public HTTPS for a webhook).
+  # Opt-in: docker compose --profile telegram up -d telegram-bot
+  telegram-bot:
+    <<: *backend
+    container_name: algoset_telegram_bot
+    profiles: ["telegram"]
+    environment:
+      RUN_MIGRATIONS: "0"
+      CONTENT_ROOT: /content/uz
+    command: ["python", "manage.py", "telegram_poll"]
+    depends_on:
+      - backend
+
   frontend:
     build: ./frontend
     container_name: algoset_frontend

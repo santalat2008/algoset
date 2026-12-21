@@ -10,7 +10,8 @@ from core.models import User
 from learning.models import Lesson, LessonProblem, Module, Solve, Track, UserLessonState
 
 from . import services
-from .clients import AcceptedSolve, CodeforcesClient, LeetCodeClient, PlatformError, Profile, set_client_override
+from .clients import (AcceptedSolve, CodeforcesClient, LeetCodeClient, PlatformError, Profile, RobocontestClient,
+                      set_client_override)
 from .models import ExternalProblem, LinkedAccount
 
 
@@ -38,6 +39,9 @@ class FakeClient:
 
 class IntegrationBase(APITestCase):
     def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()  # DRF throttle counters live in the cache; keep tests independent
         self.cf = FakeClient("codeforces", profiles={"tourist": Profile("tourist", 3500, 3800, 250)})
         self.lc = FakeClient("leetcode", profiles={"lcuser": Profile("lcuser", 2100, None, 30, 500, about="")})
         set_client_override("codeforces", self.cf)
@@ -75,12 +79,29 @@ class LinkingTests(IntegrationBase):
         self.lc.profiles["lcuser"].about = f"hello {token}"
         self.assertEqual(self.client.post("/api/integrations/accounts/leetcode/verify/").data["status"], "verified")
 
-    def test_unknown_handle_and_robocontest(self):
+    def test_unknown_handle(self):
         res = self.client.post("/api/integrations/accounts/", {"platform": "codeforces", "handle": "nobody"}, format="json")
         self.assertEqual(res.status_code, 400)
-        res = self.client.post("/api/integrations/accounts/", {"platform": "robocontest", "handle": "x"}, format="json")
-        self.assertEqual(res.status_code, 400)
-        self.assertIn("API", res.data["detail"])
+
+    def test_robocontest_link_requires_compile_error_on_a0001(self):
+        rc = FakeClient("robocontest", profiles={"rcuser": Profile("rcuser", None, None, 0)}, accepted={"rcuser": ["R001B"]})
+        set_client_override("robocontest", rc)
+        self.addCleanup(set_client_override, "robocontest", None)
+        self.assertEqual(self.client.post("/api/integrations/accounts/", {"platform": "robocontest", "handle": "ghost"},
+                                          format="json").status_code, 400)
+        res = self.client.post("/api/integrations/accounts/", {"platform": "robocontest", "handle": "rcuser"}, format="json")
+        self.assertEqual(res.status_code, 201)
+        self.assertIn("A0001", res.data["instructions"])
+        self.assertEqual(self.client.post("/api/integrations/accounts/robocontest/verify/").status_code, 409)
+        rc.compile_errors.add(("rcuser", "A0001"))
+        self.assertEqual(self.client.post("/api/integrations/accounts/robocontest/verify/").data["status"], "verified")
+        # Robocontest has no public rating: it never enters the combined rating.
+        self.assertIsNone(self.client.get("/api/integrations/ratings/me/").data["combined"])
+        # A bonus Robocontest problem is credited from the user's accepted attempts.
+        ext = ExternalProblem.objects.create(platform="robocontest", external_id="R001B", title="Virus 2",
+                                             url="https://robocontest.uz/tasks/R001B", difficulty="Easy")
+        res = self.client.post(f"/api/integrations/problems/{ext.id}/check/")
+        self.assertEqual((res.status_code, res.data["solved"], res.data["points"]), (200, True, 10))
 
     def test_verified_handle_cannot_be_claimed_twice(self):
         other = User.objects.create_user(username="u2", email="u2@x.uz", password="pw-123456!")
@@ -219,6 +240,39 @@ class ClientTests(TestCase):
         with self.assertRaises(PlatformError):
             c.call("user.unknown")
 
+    def test_robocontest_parsing(self):
+        attempts = [
+            {"user": {"username": "RcUser"}, "task": {"number": "R001B"}, "status": 9, "created_at": "2026-12-01T10:00:00.000000Z"},
+            {"user": {"username": "RcUser"}, "task": {"number": "A0001"}, "status": 5, "created_at": "2026-12-01T09:00:00.000000Z"},
+            {"user": {"username": "RcUser"}, "task": {"number": "M007B"}, "status": 8, "created_at": "2026-12-01T08:00:00.000000Z"},
+        ]
+
+        def handler(request):
+            path = request.url.path
+            if path.endswith("/attempts"):
+                if request.url.params.get("username") != "rcuser":
+                    return httpx.Response(422, json={"message": "The selected username is invalid."})
+                return httpx.Response(200, json={"data": attempts, "meta": {"last_page": 1}})
+            if path.endswith("/tasks/A0001"):
+                return httpx.Response(200, json={"data": {"number": "A0001", "title": "A+B"}})
+            if path.endswith("/tasks"):
+                return httpx.Response(200, json={"data": [{"number": "A0001"}], "meta": {"last_page": 1}})
+            return httpx.Response(404, json={"message": "Not found"})
+
+        c = RobocontestClient(transport=httpx.MockTransport(handler))
+        p = c.profile("rcuser")
+        self.assertEqual((p.handle, p.rating, p.rated_contests), ("RcUser", None, 0))
+        with self.assertRaises(PlatformError):
+            c.profile("ghost")
+        self.assertEqual([a.problem_id for a in c.accepted("rcuser")], ["R001B"])
+        from datetime import datetime, timezone as dt_timezone
+
+        since = int(datetime(2026, 12, 1, 8, 30, tzinfo=dt_timezone.utc).timestamp())
+        self.assertTrue(c.has_compile_error_since("rcuser", "A0001", since))
+        self.assertFalse(c.has_compile_error_since("rcuser", "A0001", since + 3600))
+        self.assertEqual(c.question("A0001")["title"], "A+B")
+        self.assertIsNone(c.question("ZZ999X"))
+
     def test_leetcode_parsing(self):
         def handler(request):
             body = json.loads(request.content)
@@ -234,3 +288,50 @@ class ClientTests(TestCase):
         p = c.profile("lc")
         self.assertEqual((p.rating, p.rated_contests, p.solved_count, p.about), (1835, 12, 321, "algoset-abc"))
         self.assertEqual([a.problem_id for a in c.accepted("lc")], ["two-sum"])
+
+
+class VerifyExternalLinksCommandTests(TestCase):
+    """The link checker against fake platform clients (no network)."""
+
+    def test_reports_ok_mismatch_and_missing(self):
+        from io import StringIO
+        from pathlib import Path
+        import tempfile
+
+        from django.core.management import CommandError, call_command
+        from django.test import override_settings
+
+        class CF:
+            def problemset(self):
+                return {"4A": {"name": "Watermelon", "rating": 800}}
+
+        class LC:
+            def question(self, slug):
+                return {"title": "Two Sum", "difficulty": "Easy", "isPaidOnly": False} if slug == "two-sum" else None
+
+        class RC:
+            def question(self, number):
+                return {"number": number, "title": "A+B"} if number == "A0001" else None
+
+        for name, client in (("codeforces", CF()), ("leetcode", LC()), ("robocontest", RC())):
+            set_client_override(name, client)
+            self.addCleanup(set_client_override, name, None)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "problems" / "algorithms").mkdir(parents=True)
+            (root / "problems" / "algorithms" / "x.toml").write_text(
+                '[[external]]\nlesson="l"\nplatform="codeforces"\nid="4A"\ntitle="Watermelon"\nrating=800\n'
+                '[[external]]\nlesson="l"\nplatform="codeforces"\nid="1A"\ntitle="Theatre"\n'
+                '[[external]]\nlesson="l"\nplatform="leetcode"\nid="two-sum"\ntitle="Two Sum"\ndifficulty="Easy"\n'
+                '[[external]]\nlesson="l"\nplatform="robocontest"\nid="A0001"\ntitle="A + B"\n',
+                encoding="utf-8",
+            )
+            out = StringIO()
+            with override_settings(CONTENT_ROOT=root), self.assertRaises(CommandError):
+                call_command("verify_external_links", "--delay", "0", stdout=out)
+        text = out.getvalue()
+        self.assertIn("MISSING", text)          # CF 1A not in the fake problemset
+        self.assertIn("MISMATCH", text)         # Robocontest title differs
+        self.assertIn("codeforces: 2 links (missing=1, ok=1)", text)
+        self.assertIn("leetcode: 1 links (ok=1)", text)

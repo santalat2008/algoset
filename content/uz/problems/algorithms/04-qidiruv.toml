@@ -71,3 +71,21 @@ id = "koko-eating-bananas"
 title = "Koko Eating Bananas"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "robocontest"
+id = "M082C"
+title = "Daraxt kesish"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "robocontest"
+id = "A0028"
+title = "O’ylangan son"
+difficulty = "Medium"
+required = false

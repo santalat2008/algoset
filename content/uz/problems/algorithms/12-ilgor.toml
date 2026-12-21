@@ -71,3 +71,37 @@ id = "count-of-smaller-numbers-after-self"
 title = "Count of Smaller Numbers After Self"
 difficulty = "Hard"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "robocontest"
+id = "R069D"
+title = "LRX"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "robocontest"
+id = "R089H"
+title = "Parallelpiped Sum"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "robocontest"
+id = "R110D"
+title = "Unutilgan indekslar"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "robocontest"
+id = "R110G"
+title = "Qulfli segmentlar"
+difficulty = "Hard"
+required = false

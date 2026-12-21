@@ -4,8 +4,10 @@
   the read-only methods we use. Be polite: ~1 request / 2 s.
 * LeetCode — no official API. Uses the public GraphQL endpoint the website uses; it may
   change without notice, so everything LeetCode-related is treated as experimental.
-* Robocontest — no public API. Placeholder adapter: linking and verification are not
-  supported until the platform offers an API (or an admin verifies manually).
+* Robocontest — no documented API. The adapter uses the same public JSON endpoints the
+  robocontest.uz website calls (/api/tasks, /api/attempts?username=); verdict numbers come
+  from the site's own frontend enum (ACCEPTED=9, COMPILATION_ERROR=5). It has no public
+  rating, so Robocontest never enters the combined rating. Treated as experimental.
 
 Clients never receive user secrets: only public handles.
 """
@@ -119,6 +121,11 @@ class CodeforcesClient(_Http):
                 return True
         return False
 
+    def problemset(self) -> dict[str, dict]:
+        """Every problem in the public archive, keyed like "4A": {"name", "rating", "tags"}."""
+        result = self.call("problemset.problems", lang="en")
+        return {f"{p['contestId']}{p['index']}": p for p in result.get("problems", []) if "contestId" in p}
+
     def upcoming_contests(self) -> list[Contest]:
         out = []
         for c in self.call("contest.list", gym="false"):
@@ -145,6 +152,9 @@ class LeetCodeClient(_Http):
       recentAcSubmissionList(username: $username, limit: $limit) { titleSlug timestamp }
     }"""
     CONTESTS_Q = """query { upcomingContests { title titleSlug startTime duration } }"""
+    QUESTION_Q = """query question($titleSlug: String!) {
+      question(titleSlug: $titleSlug) { questionFrontendId title titleSlug difficulty isPaidOnly }
+    }"""
 
     def __init__(self, transport=None, base_url: str = "https://leetcode.com/"):
         super().__init__(base_url, transport=transport, headers={"Referer": "https://leetcode.com/", "Content-Type": "application/json"})
@@ -180,6 +190,11 @@ class LeetCodeClient(_Http):
         data = self.query(self.RECENT_AC_Q, {"username": handle, "limit": min(count or 20, 20)})
         return [AcceptedSolve(s["titleSlug"], int(s["timestamp"])) for s in data.get("recentAcSubmissionList") or []]
 
+    def question(self, slug: str) -> dict | None:
+        """Public problem metadata, or None when the slug does not exist."""
+        data = self.query(self.QUESTION_Q, {"titleSlug": slug})
+        return data.get("question")
+
     def upcoming_contests(self) -> list[Contest]:
         data = self.query(self.CONTESTS_Q)
         return [Contest(c["titleSlug"], c["title"], int(c["startTime"]), int(c.get("duration") or 0),
@@ -187,18 +202,69 @@ class LeetCodeClient(_Http):
                 for c in data.get("upcomingContests") or [] if int(c["startTime"]) > time.time()]
 
 
-class RobocontestClient:
-    """Placeholder. robocontest.uz has no public API; implement when one is available."""
+class RobocontestClient(_Http):
+    """Experimental: undocumented public JSON API of robocontest.uz (see module docstring)."""
 
     platform = "robocontest"
+    ACCEPTED = 9
+    COMPILATION_ERROR = 5
+    PAGE_SIZE = 20  # fixed by the server
 
-    def __init__(self, transport=None):
-        pass
+    def __init__(self, transport=None, base_url: str = "https://robocontest.uz/api/"):
+        super().__init__(base_url, transport=transport, headers={"Accept": "application/json"})
 
-    def _unsupported(self, *args, **kwargs):
-        raise NotSupported("Robocontest hozircha ochiq API taqdim etmaydi.")
+    def _json(self, path: str, **params):
+        resp = self._request("GET", path, params=params)
+        if resp.status_code == 404:
+            return None
+        if resp.status_code == 422:
+            raise PlatformError("Robocontest rejected the request (unknown user?)")
+        if resp.status_code != 200:
+            raise PlatformUnavailable(f"Robocontest HTTP {resp.status_code}")
+        try:
+            return resp.json()
+        except ValueError as exc:
+            raise PlatformUnavailable("Robocontest returned non-JSON") from exc
 
-    profile = accepted = upcoming_contests = _unsupported
+    @staticmethod
+    def _ts(value: str) -> int:
+        from datetime import datetime
+
+        return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
+
+    def attempts(self, handle: str, pages: int = 1) -> list[dict]:
+        """Newest-first attempts of one user (raises PlatformError for an unknown username)."""
+        out = []
+        for page in range(1, pages + 1):
+            data = self._json("attempts", username=handle, page=page) or {}
+            out += data.get("data") or []
+            if page >= (data.get("meta") or {}).get("last_page", 1):
+                break
+        return out
+
+    def question(self, number: str) -> dict | None:
+        data = self._json(f"tasks/{number}")
+        return (data or {}).get("data")
+
+    def tasks_page(self, page: int) -> dict:
+        return self._json("tasks", page=page) or {}
+
+    def profile(self, handle: str) -> Profile:
+        attempts = self.attempts(handle)  # 422 -> PlatformError when the user does not exist
+        name = attempts[0]["user"]["username"] if attempts else handle
+        return Profile(handle=name, rating=None, rated_contests=0, solved_count=None)
+
+    def accepted(self, handle: str, count: int | None = None) -> list[AcceptedSolve]:
+        pages = max(1, -(-(count or 200) // self.PAGE_SIZE)) if count else 50
+        return [AcceptedSolve(a["task"]["number"], self._ts(a["created_at"]))
+                for a in self.attempts(handle, pages) if a.get("status") == self.ACCEPTED]
+
+    def has_compile_error_since(self, handle: str, problem_id: str, since: int) -> bool:
+        return any(a.get("status") == self.COMPILATION_ERROR and a["task"]["number"] == problem_id
+                   and self._ts(a["created_at"]) >= since for a in self.attempts(handle))
+
+    def upcoming_contests(self) -> list[Contest]:
+        raise NotSupported("Robocontest musobaqalar kalendari ochiq API orqali mavjud emas.")
 
 
 CLIENTS = {"codeforces": CodeforcesClient, "leetcode": LeetCodeClient, "robocontest": RobocontestClient}

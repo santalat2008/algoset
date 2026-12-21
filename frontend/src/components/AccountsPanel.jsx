@@ -8,7 +8,7 @@ import { platformName } from "@/lib/learn.mjs";
 const PLATFORMS = [
   { id: "codeforces", hint: "Masalan: tourist" },
   { id: "leetcode", hint: "LeetCode foydalanuvchi nomi", note: "Eksperimental: LeetCode rasmiy API taqdim etmaydi." },
-  { id: "robocontest", disabled: true, note: "Robocontest hozircha ochiq API taqdim etmaydi." },
+  { id: "robocontest", hint: "Robocontest foydalanuvchi nomi", note: "Eksperimental: Robocontest reytingi umumiy reytingga qo'shilmaydi." },
 ];
 
 const LEADS = { 10: "10 daqiqa", 15: "15 daqiqa", 30: "30 daqiqa", 60: "1 soat", 120: "2 soat", 180: "3 soat", 1440: "1 kun" };
@@ -174,7 +174,7 @@ export default function AccountsPanel() {
         <h3 className="text-base font-bold text-slate-900 dark:text-white">Tashqi platformalar va bildirishnomalar</h3>
         <p className="text-xs text-slate-500 mt-1">
           Algoritmlar yo'nalishidagi majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali tasdiqlanadi.
-          Bog'langan akkauntlar umumiy reytingingizni ham hisoblaydi.
+          Robocontest masalalari — bonus. Codeforces va LeetCode akkauntlari umumiy reytingingizni ham hisoblaydi.
         </p>
       </div>
       <div className="grid md:grid-cols-3 gap-4">

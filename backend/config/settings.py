@@ -5,6 +5,37 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _load_dotenv(path: Path) -> None:
+    """Minimal .env reader for local runs (Docker passes .env via env_file).
+
+    Real environment variables always win; values are never printed.
+    """
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):]
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        elif " #" in value:
+            value = value.split(" #", 1)[0].rstrip()
+        if key:
+            os.environ.setdefault(key, value)
+
+
+# backend/.env first, then the repo-root .env. Skipped for `manage.py test` so tests stay hermetic.
+import sys as _sys  # noqa: E402
+
+if os.environ.get("ALGOSET_SKIP_DOTENV") != "1" and _sys.argv[1:2] != ["test"]:
+    _load_dotenv(BASE_DIR / ".env")
+    _load_dotenv(BASE_DIR.parent / ".env")
+
 # ------------------------------------------------------------------------------
 # Core Security Settings
 # ------------------------------------------------------------------------------
@@ -292,6 +323,9 @@ LOGGING = {
         "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
     },
     "loggers": {
+        # httpx logs every request URL at INFO; Telegram URLs contain the bot token.
+        "httpx": {"level": "WARNING"},
+        "httpcore": {"level": "WARNING"},
         "django.request": {
             "handlers": ["console"],
             "level": "WARNING" if not DEBUG else "INFO",

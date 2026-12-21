@@ -115,8 +115,15 @@ docker exec -it algoset_backend python manage.py createsuperuser
   Yechim bog'langan akkaunt orqali platforma API'si bilan tasdiqlanadi.
 - **Ballar**: Oson 10, O'rta 25, Qiyin 50; tashqi masalalar uchun Codeforces reytingi/100. Har masala bir marta.
 - **Umumiy reyting**: Codeforces va LeetCode reytinglarining (Codeforces shkalasiga o'tkazilgan) o'rtachasi.
-- **Musobaqa eslatmalari**: Codeforces/LeetCode kalendari har soatda yangilanadi; Telegram orqali eslatma.
-  Webhookni ro'yxatdan o'tkazish: `python manage.py telegram_set_webhook`.
+- **Tashqi masalalar**: Codeforces (rasmiy API) — majburiy; LeetCode va Robocontest — bonus.
+  Barcha havolalarni platformalarning o'z API'si orqali tekshirish: `python manage.py verify_external_links`.
+  Robocontest akkaunti A0001 masalasiga ataylab kompilyatsiya xatosi yuborish orqali tasdiqlanadi
+  (eksperimental; Robocontest reytingi umumiy reytingga kirmaydi).
+- **Musobaqa eslatmalari (Telegram)**: kalendar har soatda yangilanadi. `TELEGRAM_BOT_TOKEN` ni `.env` ga yozing, so'ng:
+  - tokenni tekshirish: `python manage.py telegram_check`
+  - lokal (polling): `python manage.py telegram_poll` yoki `docker compose --profile telegram up -d telegram-bot`
+  - production (webhook): `python manage.py telegram_set_webhook`
+  - bot buyruqlari: `/start` (profil sahifasidagi havola orqali ulash), `/upcoming`, `/help`, `/stop`.
 
 ---
 

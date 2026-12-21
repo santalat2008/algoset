@@ -36,3 +36,21 @@ id = "maximum-depth-of-binary-tree"
 title = "Maximum Depth of Binary Tree"
 difficulty = "Easy"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "robocontest"
+id = "R078H"
+title = "AVL daraxt."
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "robocontest"
+id = "R050F"
+title = "Archa 2"
+difficulty = "Hard"
+required = false

@@ -141,3 +141,45 @@ id = "top-k-frequent-elements"
 title = "Top K Frequent Elements"
 difficulty = "Medium"
 required = false
+
+# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
+
+[[external]]
+lesson = "algo-navbat"
+platform = "robocontest"
+id = "R050A"
+title = "Yangi yil musobaqasi"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-navbat"
+platform = "robocontest"
+id = "R084E"
+title = "Gullash"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-xesh"
+platform = "robocontest"
+id = "R104B"
+title = "Uch \"mushketyor\""
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-xesh"
+platform = "robocontest"
+id = "R062D"
+title = "Antiqa son #2"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-heap"
+platform = "robocontest"
+id = "A0037"
+title = "So’rovlarni tartiblash 2"
+difficulty = "Hard"
+required = false
