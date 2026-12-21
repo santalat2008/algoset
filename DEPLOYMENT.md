@@ -181,3 +181,21 @@ Agar yangi relizda nosozlik aniqlansa:
    docker compose -f docker-compose.prod.yml up -d
    ```
 
+
+## 8. Kod tekshiruvi (Judge0) va Telegram bot — production
+
+**Judge0.** `docker-compose.prod.yml` Judge0 konteynerini ishga tushirmaydi; `.env` dagi `JUDGE0_URL` ishlatiladi.
+
+* *Hosted Judge0 CE (kichik server, cgroup v2):* `JUDGE0_URL=https://judge0-ce.p.rapidapi.com` va `JUDGE0_RAPIDAPI_KEY=<RapidAPI kaliti>`.
+* *O'z serveringizda (Linux, cgroup v1, ≥2 CPU / 4 GB):* `JUDGE0_URL=http://judge0-server:2358`, ishga tushirish:
+  `docker compose -f docker-compose.prod.yml -f docker-compose.judge0.yml up -d --build` (batafsil: `docs/JUDGE0.md`).
+
+Jarayonlar soni: `GUNICORN_WORKERS` va `CELERY_CONCURRENCY` (standart 2; 1–2 GB RAM uchun mos).
+
+**Telegram.** `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (uzun tasodifiy satr) va `BACKEND_PUBLIC_URL=https://<domen>`. Webhook nginx `/api/` orqali backendga keladi:
+
+```bash
+docker compose -f docker-compose.prod.yml exec backend python manage.py telegram_set_webhook
+```
+
+Tekshirish: `docker compose -f docker-compose.prod.yml exec backend python manage.py telegram_check`.

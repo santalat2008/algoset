@@ -50,13 +50,18 @@ def _unb64(value) -> str:
 class Judge0Executor(Executor):
     name = "judge0"
 
-    def __init__(self, base_url: str, auth_token: str = "", timeout_s: int = 60, language_ids: dict | None = None, transport=None):
+    def __init__(self, base_url: str, auth_token: str = "", timeout_s: int = 60, language_ids: dict | None = None,
+                 transport=None, rapidapi_key: str = ""):
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self.language_ids = {**DEFAULT_LANGUAGE_IDS, **(language_ids or {})}
         headers = {"Content-Type": "application/json"}
         if auth_token:
-            headers["X-Auth-Token"] = auth_token
+            headers["X-Auth-Token"] = auth_token  # self-hosted Judge0 (AUTHN_TOKEN)
+        if rapidapi_key:
+            # Hosted Judge0 CE on RapidAPI, e.g. JUDGE0_URL=https://judge0-ce.p.rapidapi.com
+            headers["X-RapidAPI-Key"] = rapidapi_key
+            headers["X-RapidAPI-Host"] = httpx.URL(self.base_url).host
         self.client = httpx.Client(base_url=self.base_url, headers=headers, timeout=15.0, transport=transport)
 
     @classmethod
@@ -66,6 +71,7 @@ class Judge0Executor(Executor):
             auth_token=getattr(settings, "JUDGE0_AUTH_TOKEN", ""),
             timeout_s=getattr(settings, "JUDGE0_TIMEOUT_SECONDS", 60),
             language_ids=getattr(settings, "JUDGE0_LANGUAGE_IDS", None),
+            rapidapi_key=getattr(settings, "JUDGE0_RAPIDAPI_KEY", ""),
         )
 
     # ------------------------------------------------------------------

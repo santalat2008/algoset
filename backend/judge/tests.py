@@ -85,6 +85,27 @@ class Judge0ExecutorTests(TestCase):
         (r,) = ex.run("x", "brainfuck", [ExecCase(stdin="")])
         self.assertEqual(r.status, executors.COMPILE_ERROR)
 
+    def test_rapidapi_key_sent_as_headers_and_not_leaked(self):
+        seen = []
+
+        def handler(request):
+            seen.append(request.headers)
+            return httpx.Response(429, json={"message": "Too many requests"})
+
+        ex = Judge0Executor("https://judge0-ce.p.rapidapi.com", rapidapi_key="rk-123",
+                            transport=httpx.MockTransport(handler))
+        with self.assertRaises(Judge0Error) as ctx:
+            ex.run("print(1)", "python3", [ExecCase(stdin="")])
+        self.assertEqual(seen[0]["x-rapidapi-key"], "rk-123")
+        self.assertEqual(seen[0]["x-rapidapi-host"], "judge0-ce.p.rapidapi.com")
+        self.assertNotIn("x-auth-token", seen[0])
+        self.assertNotIn("rk-123", str(ctx.exception))
+
+    @override_settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL="https://judge0-ce.p.rapidapi.com", JUDGE0_RAPIDAPI_KEY="rk-9")
+    def test_settings_pass_rapidapi_key(self):
+        ex = get_executor()
+        self.assertEqual(ex.client.headers["x-rapidapi-key"], "rk-9")
+
     @override_settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL="http://judge0:2358")
     def test_settings_select_judge0(self):
         self.assertIsInstance(get_executor(), Judge0Executor)

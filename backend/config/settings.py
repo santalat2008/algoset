@@ -72,6 +72,8 @@ else:
 ENABLE_CODE_EXECUTION = os.environ.get("ENABLE_CODE_EXECUTION", "True").lower() in ("true", "1")
 JUDGE0_URL = os.environ.get("JUDGE0_URL", "").rstrip("/")
 JUDGE0_AUTH_TOKEN = os.environ.get("JUDGE0_AUTH_TOKEN", "")
+# Hosted Judge0 CE (RapidAPI): set JUDGE0_URL=https://judge0-ce.p.rapidapi.com and this key.
+JUDGE0_RAPIDAPI_KEY = os.environ.get("JUDGE0_RAPIDAPI_KEY", "")
 JUDGE0_TIMEOUT_SECONDS = int(os.environ.get("JUDGE0_TIMEOUT_SECONDS", "60"))
 
 # ------------------------------------------------------------------------------
