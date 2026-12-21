@@ -74,17 +74,20 @@ from .serializers import (
 )
 from .services import (
     send_verification_email,
-    run_python_code,
-    evaluate_python_submission,
     update_contest_ratings,
     record_user_activity,
     generate_starter_templates,
-    compare_outputs,
-    validate_problem_version,
-    generate_testcase_outputs,
     import_testcases_from_zip,
     publish_problem_version,
 )
+from judge.grading import (
+    generate_testcase_outputs,
+    grade,
+    language_error,
+    run_custom_input,
+    validate_problem_version,
+)
+from judge.tasks import enqueue_submission
 
 
 class RegisterView(generics.CreateAPIView):
@@ -485,7 +488,7 @@ class TopicViewSet(viewsets.ModelViewSet):
         if not created:
             progress.is_completed = not progress.is_completed
             progress.save()
-        record_user_activity(request.user, is_accepted=False)
+        record_user_activity(request.user)
         return Response({"is_completed": progress.is_completed})
 
 
@@ -609,7 +612,7 @@ class LessonViewSet(viewsets.ModelViewSet):
         if not created:
             progress.is_completed = not progress.is_completed
             progress.save()
-        record_user_activity(request.user, is_accepted=False)
+        record_user_activity(request.user)
         return Response({"is_completed": progress.is_completed})
 
 
@@ -783,27 +786,6 @@ class ProblemViewSet(viewsets.ModelViewSet):
                         explanation=tc.explanation,
                         order=tc.order,
                     )
-            else:
-                order = 1
-                for sc in (problem.sample_test_cases or []):
-                    TestCase.objects.create(
-                        version=v,
-                        input_data=sc.get("input", ""),
-                        expected_output=sc.get("output", ""),
-                        is_sample=True,
-                        explanation=sc.get("explanation", ""),
-                        order=order,
-                    )
-                    order += 1
-                for hc in (problem.hidden_test_cases or []):
-                    TestCase.objects.create(
-                        version=v,
-                        input_data=hc.get("input", ""),
-                        expected_output=hc.get("output", ""),
-                        is_sample=False,
-                        order=order,
-                    )
-                    order += 1
         return v
 
     @action(detail=False, methods=["post"], permission_classes=[IsAuthorOrAbove])
@@ -1074,45 +1056,32 @@ class ProblemViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[ExecutionRateThrottle])
     def run(self, request, slug=None):
+        """Run code against the sample tests (or a custom input). Nothing is stored."""
         problem = self.get_object()
         code = request.data.get("code", "")
         custom_input = request.data.get("custom_input")
         language = request.data.get("language", "python3")
-        if language != "python3":
-            return Response(
-                {
-                    "detail": f"'{language}' dasturlash tili hozirda ijro etilmaydi. Hozirda faqat Python 3 qo'llab-quvvatlanadi.",
-                    "status": Submission.Status.RUNTIME_ERROR,
-                    "error": f"'{language}' tili hozirda ijro etilmaydi. Faqat Python 3 mavjud.",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        result = run_python_code(
-            code=code,
-            custom_input=custom_input,
-            sample_test_cases=problem.sample_test_cases or [],
-            language=language,
-            problem=problem,
-        )
+        err = language_error(language, problem)
+        if err:
+            return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
+        if custom_input is not None:
+            result = run_custom_input(code, language, problem, custom_input)
+        else:
+            result = grade(code, language, problem, samples_only=True)
         return Response(result, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[ExecutionRateThrottle])
     def submit(self, request, slug=None):
+        """Store a submission and queue it for judging. Poll /api/submissions/<id>/ for the verdict."""
         problem = self.get_object()
         code = request.data.get("code", "")
         language = request.data.get("language", "python3")
-        if language != "python3":
-            return Response(
-                {
-                    "detail": f"'{language}' dasturlash tili hozirda ijro etilmaydi. Hozirda faqat Python 3 qo'llab-quvvatlanadi.",
-                    "status": Submission.Status.RUNTIME_ERROR,
-                    "error": f"'{language}' tili hozirda ijro etilmaydi. Faqat Python 3 mavjud.",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        contest_id = request.data.get("contest_id")
+        err = language_error(language, problem)
+        if err:
+            return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
 
         contest = None
+        contest_id = request.data.get("contest_id")
         if contest_id:
             contest = Contest.objects.filter(id=contest_id).first()
             if not contest:
@@ -1122,48 +1091,16 @@ class ProblemViewSet(viewsets.ModelViewSet):
             if not contest.problems.filter(id=problem.id).exists():
                 return Response({"detail": "Problem does not belong to this contest."}, status=status.HTTP_400_BAD_REQUEST)
 
-        all_cases = (problem.sample_test_cases or []) + (problem.hidden_test_cases or [])
-        result = evaluate_python_submission(code, all_cases, language=language, problem=problem)
-
         sub = Submission.objects.create(
             user=request.user,
             problem=problem,
             contest=contest,
             code=code,
             language=language,
-            status=result["status"],
-            passed_cases=result["passed"],
-            total_cases=result["total"],
-            runtime_ms=result.get("runtime_ms", 0),
-            error_output=result.get("error", ""),
+            status=Submission.Status.PENDING,
         )
-
-        is_accepted = (result["status"] == Submission.Status.ACCEPTED)
-        already_solved = Submission.objects.filter(
-            user=request.user, problem=problem, status=Submission.Status.ACCEPTED
-        ).exclude(id=sub.id).exists()
-
-        Problem.objects.filter(id=problem.id).update(
-            submission_count=F("submission_count") + 1,
-            solved_count=F("solved_count") + (1 if (is_accepted and not already_solved) else 0)
-        )
-        problem.refresh_from_db()
-
-        if is_accepted and contest:
-            with transaction.atomic():
-                part, _ = ContestParticipation.objects.select_for_update().get_or_create(
-                    contest=contest,
-                    user=request.user,
-                    defaults={"rating_before": request.user.rating, "rating_after": request.user.rating},
-                )
-                if not part.solved_problems.filter(id=problem.id).exists():
-                    part.solved_problems.add(problem)
-                    part.score += 100
-                    minutes_elapsed = max(0, int((timezone.now() - contest.start_time).total_seconds() / 60))
-                    part.penalty_minutes += minutes_elapsed
-                    part.save()
-
-        record_user_activity(request.user, is_accepted=is_accepted)
+        enqueue_submission(sub.id)
+        sub.refresh_from_db()
         return Response(SubmissionSerializer(sub).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated])

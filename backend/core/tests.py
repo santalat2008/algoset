@@ -31,13 +31,46 @@ from .models import (
 from .permissions import is_author_or_above, is_admin_or_above, is_superadmin
 from .services import (
     send_verification_email,
-    run_python_code,
-    evaluate_python_submission,
     calculate_elo_delta,
     update_contest_ratings,
-    validate_code_safety,
-    compare_outputs,
 )
+from judge import executors as judge_executors
+from judge.executors import DisabledExecutor
+from judge.grading import active_version, case_dicts, compare_outputs, grade, _custom_check, validate_problem_version
+from judge.testing import LocalTestExecutor, RecordingExecutor, use_executor
+
+
+def setUpModule():
+    # Grading runs through the executor interface. Tests use a local runner for
+    # trusted fixtures; production uses Judge0 only.
+    judge_executors.set_executor_override(LocalTestExecutor())
+
+
+def tearDownModule():
+    judge_executors.set_executor_override(None)
+
+
+def make_problem(sample_test_cases=None, hidden_test_cases=None, time_limit_ms=1000, **kwargs):
+    """Create a Problem; when test cases are given, attach a published version holding them."""
+    problem = Problem.objects.create(**kwargs)
+    if sample_test_cases or hidden_test_cases:
+        version = ProblemVersion.objects.create(
+            problem=problem,
+            version_number=1,
+            status=ProblemVersion.Status.PUBLISHED,
+            is_published=True,
+            execution_mode=ProblemVersion.ExecutionMode.FUNCTION,
+            function_signature={},
+            time_limit_ms=time_limit_ms,
+        )
+        order = 1
+        for cases, is_sample in ((sample_test_cases or [], True), (hidden_test_cases or [], False)):
+            for c in cases:
+                TestCase.objects.create(
+                    version=version, input_data=c["input"], expected_output=c["output"], is_sample=is_sample, order=order
+                )
+                order += 1
+    return problem
 
 
 class AlgoSetUnitAndEdgeCaseTests(APITestCase):
@@ -159,7 +192,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(self.student.role, User.Role.ADMIN)
 
     def test_author_cannot_modify_other_authors_problem_or_contest(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="p1",
             title_uz="P1",
             title_en="P1",
@@ -187,7 +220,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(res_c_del.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_hidden_test_cases_not_exposed_to_students(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="secret-prob",
             title_uz="Secret",
             title_en="Secret",
@@ -208,25 +241,35 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         res_author = self.client.get(f"/api/problems/{prob.slug}/")
         self.assertEqual(len(res_author.data["hidden_test_cases"]), 1)
 
-    def test_code_safety_validation(self):
-        unsafe_code1 = "import os\nos.system('ls')"
-        safe1, msg1 = validate_code_safety(unsafe_code1)
-        self.assertFalse(safe1)
+    def test_untrusted_code_only_reaches_the_sandbox_executor(self):
+        """The web process never runs user code: it hands the program to the executor."""
+        import inspect
+        from core import services, views
 
-        unsafe_code2 = "from subprocess import run"
-        safe2, msg2 = validate_code_safety(unsafe_code2)
-        self.assertFalse(safe2)
+        for module in (services, views):
+            src = inspect.getsource(module)
+            self.assertNotIn("subprocess", src)
+            self.assertNotIn("sys.executable", src)
 
-        unsafe_code3 = "open('/etc/passwd')"
-        safe3, msg3 = validate_code_safety(unsafe_code3)
-        self.assertFalse(safe3)
+        prob = make_problem(
+            slug="sandbox-only", title_uz="S", title_en="S", statement_uz="S", statement_en="S",
+            sample_test_cases=[{"input": "1", "output": "1"}], author=self.author1, visibility=VisibilityStatus.PUBLIC,
+        )
+        payload = 'import io\nio.open("/etc/passwd").read()\ngetattr(__builtins__, "ev" + "al")'
+        recorder = RecordingExecutor()
+        with use_executor(recorder):
+            result = grade(payload, "python3", prob)
+        self.assertEqual(len(recorder.calls), 1)
+        self.assertIn('io.open("/etc/passwd")', recorder.calls[0][0])
+        self.assertNotEqual(result["status"], Submission.Status.ACCEPTED)
 
-        safe_code = "class Solution:\n    def solve(self, x):\n        return x * 2"
-        safe4, _ = validate_code_safety(safe_code)
-        self.assertTrue(safe4)
+        with use_executor(DisabledExecutor()):
+            result = grade("print(1)", "python3", prob)
+        self.assertEqual(result["status"], Submission.Status.INTERNAL_ERROR)
+        self.assertIn("o'chirilgan", result["error"])
 
     def test_run_endpoint_without_creating_submission(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="calc-double",
             title_uz="Double",
             title_en="Double",
@@ -254,7 +297,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(prob.submission_count, 0)
 
     def test_submit_endpoint_and_unique_solve_count(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="add-numbers",
             title_uz="Add",
             title_en="Add",
@@ -275,7 +318,6 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(prob.submission_count, 1)
         self.assertEqual(prob.solved_count, 1)
         self.student.refresh_from_db()
-        self.assertEqual(self.student.xp, 50)
         self.assertEqual(self.student.streak_days, 1)
 
         sub2 = self.client.post(f"/api/problems/{prob.slug}/submit/", {"code": code}, format="json")
@@ -285,7 +327,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(prob.solved_count, 1)
 
     def test_contest_submission_integrity_and_scoring(self):
-        prob_in_contest = Problem.objects.create(
+        prob_in_contest = make_problem(
             slug="contest-p1",
             title_uz="CP1",
             title_en="CP1",
@@ -295,7 +337,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
             author=self.author1,
             visibility=VisibilityStatus.PUBLIC,
         )
-        prob_not_in_contest = Problem.objects.create(
+        prob_not_in_contest = make_problem(
             slug="outside-p",
             title_uz="Out",
             title_en="Out",
@@ -348,7 +390,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(part.score, 100)
 
     def test_upcoming_contest_redacts_problems_for_students(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="future-p",
             title_uz="Future",
             title_en="Future",
@@ -406,7 +448,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(me_res.data["tutorials_progress"]["completed"], 1)
 
     def test_platform_stats_and_tags_endpoints(self):
-        p = Problem.objects.create(
+        p = make_problem(
             slug="tagged-prob",
             title_uz="Tagged",
             title_en="Tagged",
@@ -429,7 +471,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(tags_res.data[0]["name"], "Arrays")
 
     def test_discussion_and_comments_workflow(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="discuss-prob",
             title_uz="Disc",
             title_en="Disc",
@@ -460,7 +502,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(list_disc.data[0]["comments_count"], 1)
 
     def test_code_execution_tle_and_runtime_error(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="fail-cases-prob",
             title_uz="Fail",
             title_en="Fail",
@@ -552,7 +594,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertLess(self.author1.rating, 1200)
 
     def test_problem_list_user_status_and_tag_filter(self):
-        p1 = Problem.objects.create(
+        p1 = make_problem(
             slug="p-arrays",
             title_uz="Array Prob",
             title_en="Array Prob",
@@ -563,7 +605,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         )
         p1.tags.add(self.tag_array)
 
-        p2 = Problem.objects.create(
+        p2 = make_problem(
             slug="p-math",
             title_uz="Math Prob",
             title_en="Math Prob",
@@ -613,7 +655,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(u.level_progress_percent, 50)
 
     def test_problem_authoring_permissions_and_lifecycle(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="author-demo",
             title_uz="Demo",
             title_en="Demo",
@@ -661,7 +703,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertIn("var multiply = function(a, b)", templates["javascript"])
 
     def test_authoring_testcase_crud_and_zip_upload(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="tc-crud-prob",
             title_uz="TC Crud",
             title_en="TC Crud",
@@ -716,7 +758,7 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(res_del.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_validation_run_and_publishing_immutability(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="val-prob",
             title_uz="Validatsiya Masalasi",
             title_en="Validation Problem",
@@ -759,15 +801,17 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
             format="json",
         )
         self.assertEqual(res_val_good.status_code, status.HTTP_200_OK)
-        self.assertEqual(res_val_good.data["status"], "passed")
+        self.assertEqual(res_val_good.data["status"], "passed", res_val_good.data)
         self.assertEqual(res_val_good.data["passed_cases"], 2)
 
         res_pub = self.client.post(f"/api/problems/{prob.slug}/versions/1/publish/")
         self.assertEqual(res_pub.status_code, status.HTTP_200_OK)
         prob.refresh_from_db()
         self.assertEqual(prob.visibility, VisibilityStatus.PUBLIC)
-        self.assertEqual(len(prob.sample_test_cases), 1)
-        self.assertEqual(len(prob.hidden_test_cases), 1)
+        published = active_version(prob)
+        self.assertTrue(published.is_published)
+        self.assertEqual(len(case_dicts(published, samples=True)), 1)
+        self.assertEqual(len(case_dicts(published, samples=False)), 1)
 
         res_edit_pub = self.client.patch(
             f"/api/problems/{prob.slug}/versions/1/",
@@ -801,11 +845,11 @@ def check(inp, exp, act):
     except Exception as err:
         return False, str(err)
 """
-        comp_custom_ok, msg1 = compare_outputs("1 4", "2 3", checker_type="custom", custom_checker_code=custom_checker)
+        (comp_custom_ok, msg1), (comp_custom_fail, _) = _custom_check(
+            custom_checker, [("", "2 3", "1 4"), ("", "2 3", "1 2")], 2000
+        )
         self.assertTrue(comp_custom_ok)
         self.assertIn("teng", msg1)
-
-        comp_custom_fail, msg2 = compare_outputs("1 2", "2 3", checker_type="custom", custom_checker_code=custom_checker)
         self.assertFalse(comp_custom_fail)
 
     def test_superadmin_last_account_protection(self):
@@ -850,7 +894,7 @@ def check(inp, exp, act):
         from .models import PublicationRequest
 
         # Author creates private problem
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="audit-problem",
             title_uz="Audit Test",
             title_en="Audit Test",
@@ -952,7 +996,7 @@ def check(inp, exp, act):
         self.assertIn("access", res_login_ok.data)
 
     def test_author_cannot_directly_publish_via_patch(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="direct-publish-test",
             title_uz="Test",
             title_en="Test",
@@ -975,7 +1019,7 @@ def check(inp, exp, act):
 
     def test_unsupported_language_rejection_no_simulated_accepted(self):
         self.client.force_authenticate(user=self.student)
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="lang-reject-test",
             title_uz="Lang Test",
             title_en="Lang Test",
@@ -1004,9 +1048,8 @@ def check(inp, exp, act):
         self.assertEqual(res_submit.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Python 3", res_submit.data["detail"])
 
-        # Direct service call never returns ACCEPTED
-        from .services import run_code, evaluate_submission
-        eval_res = evaluate_submission("code", [{"input": "1", "output": "1"}], language="cpp")
+        # Direct grading call never returns ACCEPTED for an unsupported language
+        eval_res = grade("code", "cpp", prob)
         self.assertEqual(eval_res["status"], Submission.Status.RUNTIME_ERROR)
         self.assertEqual(eval_res["passed"], 0)
         self.assertIn("Python 3", eval_res["error"])
@@ -1120,7 +1163,7 @@ def check(inp, exp, act):
         self.assertIn("duration_minutes", res.data)
 
     def test_contest_unauthorized_private_problem_selection_rejected(self):
-        private_prob = Problem.objects.create(
+        private_prob = make_problem(
             slug="author2-secret-problem",
             title_uz="Secret Prob",
             title_en="Secret Prob",
@@ -1408,34 +1451,26 @@ def check(inp, exp, act):
         self.superadmin.refresh_from_db()
         self.assertTrue(self.superadmin.is_active)
 
-        # 2. Code execution disabled mode returns friendly status and honest notice
-        from .services import run_code, evaluate_submission, validate_problem_version
-        with self.settings(ENABLE_CODE_EXECUTION=False):
-            res_run = run_code("print(1)")
-            self.assertEqual(res_run["status"], Submission.Status.RUNTIME_ERROR)
-            self.assertIn("vaqtincha to'xtatilgan", res_run["error"])
-            self.assertEqual(res_run["error"], res_run["stderr"])
-
-            res_eval = evaluate_submission("print(1)", [{"input": "1", "output": "1"}])
-            self.assertEqual(res_eval["status"], Submission.Status.RUNTIME_ERROR)
-            self.assertIn("vaqtincha to'xtatilgan", res_eval["error"])
-
-            prob = Problem.objects.create(
-                slug="test-sec-disabled",
-                title_uz="T",
-                title_en="T",
-                statement_uz="S",
-                statement_en="S",
-                author=self.author1,
-            )
-            v = ProblemVersion.objects.create(
-                problem=prob,
-                version_number=1,
-                reference_solution="def solve(): pass",
-            )
-            v_run = validate_problem_version(v, user=self.author1)
-            self.assertEqual(v_run.status, ValidationRun.Status.FAILED)
-            self.assertIn("vaqtincha to'xtatilgan", v_run.summary)
+        # 2. Without a sandbox, execution is disabled with an honest notice
+        prob = make_problem(
+            slug="test-sec-disabled", title_uz="T", title_en="T", statement_uz="S", statement_en="S",
+            author=self.author1, sample_test_cases=[{"input": "1", "output": "1"}],
+        )
+        judge_executors.set_executor_override(None)
+        try:
+            with self.settings(ENABLE_CODE_EXECUTION=False, JUDGE0_URL="http://judge0:2358"):
+                res_eval = grade("print(1)", "python3", prob)
+                self.assertEqual(res_eval["status"], Submission.Status.INTERNAL_ERROR)
+                self.assertIn("o'chirilgan", res_eval["error"])
+                self.assertEqual(res_eval["error"], res_eval["stderr"])
+            with self.settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL=""):
+                v = active_version(prob)
+                v.reference_solution = "def solve(inp): return inp"
+                v_run = validate_problem_version(v, user=self.author1)
+                self.assertEqual(v_run.status, ValidationRun.Status.FAILED)
+                self.assertIn("o'chirilgan", v_run.summary)
+        finally:
+            judge_executors.set_executor_override(LocalTestExecutor())
 
         # 3. Production settings fail-fast checks
         from django.core.exceptions import ImproperlyConfigured
@@ -1545,7 +1580,7 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
         self.assertIn("detail", res.data)
 
     def test_unauthorized_users_cannot_publish_or_modify_other_author_problem(self):
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="author-sec-prob",
             title_uz="ASP",
             title_en="ASP",
@@ -1612,7 +1647,7 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
 
     def test_xss_sanitization_in_discussions(self):
         self.client.force_authenticate(user=self.student)
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="disc-sec-prob",
             title_uz="DSP",
             title_en="DSP",
@@ -1636,21 +1671,12 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
         self.assertEqual(res_comment.status_code, status.HTTP_201_CREATED)
         self.assertNotIn("onerror", res_comment.data["content"])
 
-    def test_python_sandbox_blocks_dunder_attributes(self):
-        is_safe, err = validate_code_safety("().__class__.__base__.__subclasses__()")
-        self.assertFalse(is_safe)
-        self.assertIn("dangerous attribute", err)
-
-        is_safe2, err2 = validate_code_safety("def f(): return f.__globals__")
-        self.assertFalse(is_safe2)
-        self.assertIn("dangerous attribute", err2)
-
     def test_zip_import_safety_validation(self):
         import io
         import zipfile
         from .services import import_testcases_from_zip
 
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="zip-sec-prob",
             title_uz="ZP",
             title_en="ZP",
@@ -1718,7 +1744,7 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
         from django.core.management import call_command
 
         # Create problem to link
-        p = Problem.objects.create(
+        p = make_problem(
             slug="two-sum",
             title_uz="Two Sum",
             title_en="Two Sum",
@@ -1757,7 +1783,7 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
             role=User.Role.STUDENT,
             is_email_verified=True,
         )
-        prob = Problem.objects.create(
+        prob = make_problem(
             slug="real-prob",
             title_uz="Real Problem",
             title_en="Real Problem",

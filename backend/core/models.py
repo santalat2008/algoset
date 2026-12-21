@@ -193,8 +193,6 @@ class Problem(models.Model):
     starter_code = models.TextField(
         default="class Solution:\n    def solve(self, inp: str) -> str:\n        return inp.strip()\n"
     )
-    sample_test_cases = models.JSONField(default=list)
-    hidden_test_cases = models.JSONField(default=list)
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="problems"
     )
@@ -432,10 +430,25 @@ class Contest(models.Model):
 
 class Submission(models.Model):
     class Status(models.TextChoices):
+        PENDING = "Pending", "Pending"
+        RUNNING = "Running", "Running"
         ACCEPTED = "Accepted", "Accepted"
         WRONG_ANSWER = "Wrong Answer", "Wrong Answer"
         RUNTIME_ERROR = "Runtime Error", "Runtime Error"
         TIME_LIMIT = "Time Limit Exceeded", "Time Limit Exceeded"
+        MEMORY_LIMIT = "Memory Limit Exceeded", "Memory Limit Exceeded"
+        COMPILATION_ERROR = "Compilation Error", "Compilation Error"
+        INTERNAL_ERROR = "Internal Error", "Internal Error"
+
+    FINAL_STATUSES = (
+        Status.ACCEPTED,
+        Status.WRONG_ANSWER,
+        Status.RUNTIME_ERROR,
+        Status.TIME_LIMIT,
+        Status.MEMORY_LIMIT,
+        Status.COMPILATION_ERROR,
+        Status.INTERNAL_ERROR,
+    )
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="submissions"
@@ -452,15 +465,20 @@ class Submission(models.Model):
     )
     code = models.TextField()
     language = models.CharField(max_length=20, default="python3")
-    status = models.CharField(max_length=30, choices=Status.choices)
+    status = models.CharField(max_length=30, choices=Status.choices, default=Status.PENDING)
     passed_cases = models.PositiveIntegerField(default=0)
     total_cases = models.PositiveIntegerField(default=0)
     runtime_ms = models.PositiveIntegerField(default=0)
     error_output = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+    judged_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+    @property
+    def is_final(self) -> bool:
+        return self.status in self.FINAL_STATUSES
 
 
 class ContestParticipation(models.Model):

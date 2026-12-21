@@ -36,9 +36,12 @@ else:
     ALLOWED_HOSTS = [h.strip() for h in raw_allowed_hosts.split(",") if h.strip()]
 
 # Code Execution Sandbox Boundary:
-# In production, untrusted code execution is DISABLED by default until an isolated runner service is enabled.
-default_exec = "True" if DEBUG else "False"
-ENABLE_CODE_EXECUTION = os.environ.get("ENABLE_CODE_EXECUTION", default_exec).lower() in ("true", "1")
+# User code is executed ONLY by the Judge0 sandbox (see judge/). There is no
+# in-process fallback: without JUDGE0_URL every run reports "execution disabled".
+ENABLE_CODE_EXECUTION = os.environ.get("ENABLE_CODE_EXECUTION", "True").lower() in ("true", "1")
+JUDGE0_URL = os.environ.get("JUDGE0_URL", "").rstrip("/")
+JUDGE0_AUTH_TOKEN = os.environ.get("JUDGE0_AUTH_TOKEN", "")
+JUDGE0_TIMEOUT_SECONDS = int(os.environ.get("JUDGE0_TIMEOUT_SECONDS", "60"))
 
 # ------------------------------------------------------------------------------
 # Applications & Middleware
@@ -55,6 +58,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "core",
+    "judge",
 ]
 
 MIDDLEWARE = [

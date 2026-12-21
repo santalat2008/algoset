@@ -373,6 +373,7 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
     )
     acceptance_rate = serializers.IntegerField(read_only=True)
     user_status = serializers.SerializerMethodField()
+    sample_test_cases = serializers.SerializerMethodField()
     hidden_test_cases = serializers.SerializerMethodField()
 
     class Meta:
@@ -416,11 +417,18 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
             return "attempted"
         return "unsolved"
 
+    def get_sample_test_cases(self, obj):
+        from judge.grading import active_version, case_dicts
+
+        return case_dicts(active_version(obj), samples=True)
+
     def get_hidden_test_cases(self, obj):
+        from judge.grading import active_version, case_dicts
+
         request = self.context.get("request")
         if request and request.user.is_authenticated:
             if request.user.role in [User.Role.ADMIN, User.Role.SUPERADMIN] or obj.author == request.user:
-                return obj.hidden_test_cases
+                return case_dicts(active_version(obj), samples=False)
         return []
 
 
@@ -734,6 +742,9 @@ class ProblemAuthoringDetailSerializer(serializers.ModelSerializer):
 
 class ProblemAdminSerializer(serializers.ModelSerializer):
     tags = TagListField(required=False)
+    # Test data lives on ProblemVersion.TestCase rows; these fields write to the draft version.
+    sample_test_cases = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
+    hidden_test_cases = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
 
     class Meta:
         model = Problem
@@ -799,8 +810,8 @@ class ProblemAdminSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         tags = validated_data.pop("tags", None)
-        sample_cases = validated_data.get("sample_test_cases", [])
-        hidden_cases = validated_data.get("hidden_test_cases", [])
+        sample_cases = validated_data.pop("sample_test_cases", [])
+        hidden_cases = validated_data.pop("hidden_test_cases", [])
         instance = super().create(validated_data)
         if tags is not None:
             instance.tags.set(tags)
@@ -853,10 +864,56 @@ class ProblemAdminSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         tags = validated_data.pop("tags", None)
+        sample_cases = validated_data.pop("sample_test_cases", None)
+        hidden_cases = validated_data.pop("hidden_test_cases", None)
         instance = super().update(instance, validated_data)
         if tags is not None:
             instance.tags.set(tags)
+        if sample_cases is not None or hidden_cases is not None:
+            self._replace_draft_cases(instance, sample_cases, hidden_cases)
         return instance
+
+    def _replace_draft_cases(self, problem, sample_cases, hidden_cases):
+        draft = problem.versions.filter(is_published=False).first()
+        if draft is None:
+            source = problem.versions.first()
+            draft = ProblemVersion.objects.create(
+                problem=problem,
+                version_number=(source.version_number + 1) if source else 1,
+                execution_mode=source.execution_mode if source else ProblemVersion.ExecutionMode.FUNCTION,
+                function_signature=source.function_signature if source else {},
+                starter_templates=source.starter_templates if source else {},
+                checker_type=source.checker_type if source else ProblemVersion.CheckerType.EXACT,
+                time_limit_ms=source.time_limit_ms if source else 2000,
+                memory_limit_mb=source.memory_limit_mb if source else 256,
+                reference_solution=source.reference_solution if source else "",
+                statement_uz=problem.statement_uz,
+                statement_en=problem.statement_en,
+                created_by=problem.author,
+            )
+        for is_sample, cases in ((True, sample_cases), (False, hidden_cases)):
+            if cases is None:
+                continue
+            draft.test_cases.filter(is_sample=is_sample).delete()
+            base = draft.test_cases.count()
+            for i, c in enumerate(cases, start=1):
+                TestCase.objects.create(
+                    version=draft,
+                    input_data=str(c.get("input", "")),
+                    expected_output=str(c.get("output", "")),
+                    explanation=str(c.get("explanation", "")),
+                    is_sample=is_sample,
+                    order=base + i,
+                )
+
+    def to_representation(self, instance):
+        from judge.grading import active_version, case_dicts
+
+        data = super().to_representation(instance)
+        version = active_version(instance)
+        data["sample_test_cases"] = case_dicts(version, samples=True)
+        data["hidden_test_cases"] = case_dicts(version, samples=False)
+        return data
 
 
 class ContestSerializer(serializers.ModelSerializer):
@@ -1042,12 +1099,15 @@ class ContestSerializer(serializers.ModelSerializer):
 
 class SubmissionSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
-    problem_title = serializers.CharField(source="problem.title_en", read_only=True)
+    problem_title = serializers.CharField(source="problem.title_uz", read_only=True)
     problem_slug = serializers.CharField(source="problem.slug", read_only=True)
+    is_final = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Submission
         fields = [
+            "is_final",
+            "judged_at",
             "id",
             "user",
             "username",

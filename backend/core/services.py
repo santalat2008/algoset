@@ -1,17 +1,15 @@
-import ast
 import json
 import logging
 import os
-import subprocess
-import sys
-import tempfile
-import time
 import zipfile
 from datetime import timedelta
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
+
 from .models import (
     User,
     Contest,
@@ -22,15 +20,8 @@ from .models import (
     TestCase,
     TestGroup,
     ValidationRun,
-    ValidationResult,
     VisibilityStatus,
 )
-
-BLOCKED_MODULES = {
-    "os", "sys", "subprocess", "shutil", "socket", "pathlib", "builtins",
-    "importlib", "pty", "commands", "posix", "nt", "resource", "ctypes", "winreg"
-}
-BLOCKED_CALLS = {"eval", "exec", "compile", "open", "__import__"}
 
 TYPE_MAP_CPP = {
     "int": "int",
@@ -61,32 +52,6 @@ TYPE_MAP_JAVA = {
 }
 
 
-def validate_code_safety(code: str) -> tuple[bool, str]:
-    try:
-        tree = ast.parse(code)
-    except SyntaxError as e:
-        return False, f"Syntax Error: {e.msg}"
-
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                root_module = alias.name.split(".")[0]
-                if root_module in BLOCKED_MODULES:
-                    return False, f"Import of '{root_module}' is restricted."
-        elif isinstance(node, ast.ImportFrom):
-            if node.module:
-                root_module = node.module.split(".")[0]
-                if root_module in BLOCKED_MODULES:
-                    return False, f"Import from '{root_module}' is restricted."
-        elif isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name) and node.func.id in BLOCKED_CALLS:
-                return False, f"Call to '{node.func.id}' is restricted."
-        elif isinstance(node, ast.Attribute):
-            if node.attr in {"__subclasses__", "__bases__", "__globals__", "__code__", "__builtins__", "__import__"}:
-                return False, f"Access to dangerous attribute '{node.attr}' is restricted."
-    return True, ""
-
-
 logger = logging.getLogger(__name__)
 
 
@@ -107,7 +72,8 @@ def send_verification_email(user: User) -> bool:
         return False
 
 
-def record_user_activity(user: User, is_accepted: bool = False):
+def record_user_activity(user: User):
+    """Update the daily streak. Points are awarded only by learning.services (once per problem)."""
     today = timezone.localdate()
     if user.last_active_date is None:
         user.streak_days = 1
@@ -116,9 +82,7 @@ def record_user_activity(user: User, is_accepted: bool = False):
     elif user.last_active_date < today - timedelta(days=1):
         user.streak_days = 1
     user.last_active_date = today
-    if is_accepted:
-        user.xp += 50
-    user.save()
+    user.save(update_fields=["streak_days", "last_active_date"])
 
 
 def generate_starter_templates(execution_mode: str, signature: dict = None) -> dict:
@@ -164,840 +128,6 @@ def generate_starter_templates(execution_mode: str, signature: dict = None) -> d
         "java": java_code,
         "javascript": js_code,
     }
-
-
-def _build_test_harness(code: str, execution_mode: str = "function", function_name: str = None) -> str:
-    if execution_mode == "standard_io":
-        return f"""
-import sys
-{code}
-"""
-
-    fn_target = f'"{function_name}"' if function_name else "None"
-    return f"""
-import sys
-import json
-
-{code}
-
-def _normalize(val):
-    if val is None:
-        return ""
-    if isinstance(val, (list, tuple, dict)):
-        return json.dumps(val)
-    return str(val).strip()
-
-def _run():
-    raw_input = sys.stdin.read()
-    target_fn = {fn_target}
-    if "Solution" in globals() and isinstance(globals()["Solution"], type):
-        sol = globals()["Solution"]()
-        methods = [m for m in dir(sol) if not m.startswith("_") and callable(getattr(sol, m))]
-        fn = None
-        if target_fn and hasattr(sol, target_fn) and callable(getattr(sol, target_fn)):
-            fn = getattr(sol, target_fn)
-        elif methods:
-            fn = getattr(sol, methods[0])
-
-        if fn:
-            lines = [l for l in raw_input.strip().splitlines() if l.strip()]
-            args = []
-            for line in lines:
-                try:
-                    args.append(json.loads(line))
-                except Exception:
-                    parts = line.split()
-                    if len(parts) == 1:
-                        try:
-                            args.append(int(parts[0]))
-                        except Exception:
-                            args.append(parts[0])
-                    else:
-                        args.append(line)
-            try:
-                res = fn(*args)
-                if res is not None:
-                    print(_normalize(res))
-                return
-            except TypeError:
-                flat_tokens = raw_input.strip().split()
-                converted_args = []
-                for tok in flat_tokens:
-                    try:
-                        converted_args.append(json.loads(tok))
-                    except Exception:
-                        try:
-                            converted_args.append(int(tok))
-                        except Exception:
-                            try:
-                                converted_args.append(float(tok))
-                            except Exception:
-                                converted_args.append(tok)
-                try:
-                    res = fn(*converted_args)
-                    if res is not None:
-                        print(_normalize(res))
-                    return
-                except TypeError:
-                    try:
-                        res = fn(raw_input)
-                        if res is not None:
-                            print(_normalize(res))
-                        return
-                    except Exception as e:
-                        sys.stderr.write(str(e))
-                        sys.exit(1)
-                except Exception as e:
-                    sys.stderr.write(str(e))
-                    sys.exit(1)
-            except Exception as e:
-                sys.stderr.write(str(e))
-                sys.exit(1)
-
-    if "solve" in globals() and callable(globals()["solve"]):
-        try:
-            res = globals()["solve"](raw_input)
-            if res is not None:
-                print(_normalize(res))
-            return
-        except Exception as e:
-            sys.stderr.write(str(e))
-            sys.exit(1)
-
-if __name__ == "__main__":
-    _run()
-"""
-
-
-def _execute_case(harness_path: str, inp_data: str, timeout: float = 2.0):
-    start_time = time.time()
-    bounded_timeout = max(0.1, min(float(timeout or 2.0), 5.0))
-    if inp_data and len(inp_data) > 100000:
-        inp_data = inp_data[:100000]
-
-    safe_env = {
-        "PATH": "/usr/local/bin:/usr/bin:/bin",
-        "LC_ALL": "C.UTF-8",
-        "LANG": "C.UTF-8",
-        "PYTHONIOENCODING": "utf-8",
-    }
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-I", harness_path],
-            input=inp_data,
-            text=True,
-            capture_output=True,
-            timeout=bounded_timeout,
-            env=safe_env,
-        )
-        duration_ms = int((time.time() - start_time) * 1000)
-        stdout_bounded = proc.stdout[:50000].strip()
-        stderr_bounded = proc.stderr[:10000].strip()
-        return proc.returncode, stdout_bounded, stderr_bounded, duration_ms
-    except subprocess.TimeoutExpired:
-        duration_ms = int((time.time() - start_time) * 1000)
-        return -1, "", "Time Limit Exceeded", duration_ms
-
-
-def _deep_type_aware_compare(act, exp, tol=1e-6) -> bool:
-    if isinstance(act, (int, float)) and isinstance(exp, (int, float)):
-        diff = abs(float(act) - float(exp))
-        return diff <= tol or diff <= (tol * abs(float(exp)))
-    if isinstance(act, list) and isinstance(exp, list):
-        if len(act) != len(exp):
-            return False
-        return all(_deep_type_aware_compare(a, e, tol) for a, e in zip(act, exp))
-    if isinstance(act, dict) and isinstance(exp, dict):
-        if set(act.keys()) != set(exp.keys()):
-            return False
-        return all(_deep_type_aware_compare(act[k], exp[k], tol) for k in exp.keys())
-    return str(act).strip() == str(exp).strip()
-
-
-def run_custom_checker(checker_code: str, input_data: str, expected_output: str, actual_output: str, timeout: float = 2.0) -> tuple[bool, str]:
-    is_safe, err = validate_code_safety(checker_code)
-    if not is_safe:
-        return False, f"Xavfsizlik cheklovi: {err}"
-
-    payload = json.dumps({
-        "input": input_data,
-        "expected": expected_output,
-        "actual": actual_output,
-    })
-
-    checker_harness = f"""
-import sys
-import json
-
-{checker_code}
-
-def _main():
-    data = json.loads(sys.stdin.read())
-    inp = data.get("input", "")
-    exp = data.get("expected", "")
-    act = data.get("actual", "")
-    try:
-        if "check" in globals() and callable(globals()["check"]):
-            res = globals()["check"](inp, exp, act)
-            if isinstance(res, tuple):
-                ok = bool(res[0])
-                msg = str(res[1]) if len(res) > 1 else ""
-            else:
-                ok = bool(res)
-                msg = "Accepted" if ok else "Wrong Answer"
-            print(json.dumps({{"ok": ok, "msg": msg}}))
-        else:
-            print(json.dumps({{"ok": False, "msg": "Checker funksiyasi 'check(inp, exp, act)' topilmadi"}}))
-    except Exception as e:
-        sys.stderr.write(str(e))
-        sys.exit(1)
-
-if __name__ == "__main__":
-    _main()
-"""
-    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    try:
-        tmp.write(checker_harness)
-        tmp.close()
-        code, stdout, stderr, _ = _execute_case(tmp.name, payload, timeout=timeout)
-        if code != 0:
-            return False, f"Tekshiruvchi xatosi (Checker Error): {stderr[:200]}"
-        try:
-            res_obj = json.loads(stdout.strip())
-            return res_obj.get("ok", False), res_obj.get("msg", "")
-        except Exception:
-            return False, f"Tekshiruvchidan noto'g'ri javob formati: {stdout[:100]}"
-    finally:
-        if os.path.exists(tmp.name):
-            try:
-                os.remove(tmp.name)
-            except OSError:
-                pass
-
-
-def compare_outputs(
-    actual: str,
-    expected: str,
-    checker_type: str = "exact",
-    float_tolerance: float = 1e-6,
-    custom_checker_code: str = "",
-    input_data: str = "",
-) -> tuple[bool, str]:
-    act = actual.strip()
-    exp = expected.strip()
-
-    if checker_type == "exact":
-        if act == exp:
-            return True, "Mos keldi (Exact Match)"
-        return False, f"Kutilgan: '{exp}', Olingan: '{act}'"
-
-    elif checker_type == "normalized":
-        if act.split() == exp.split():
-            return True, "Mos keldi (Normalized)"
-        return False, f"Tokenlar mos kelmadi: Kutilgan: '{exp}', Olingan: '{act}'"
-
-    elif checker_type == "float_tolerance":
-        act_tokens = act.split()
-        exp_tokens = exp.split()
-        if len(act_tokens) != len(exp_tokens):
-            return False, f"Sonlar miqdori mos kelmadi: Kutilgan {len(exp_tokens)} ta, olingan {len(act_tokens)} ta"
-        for a_tok, e_tok in zip(act_tokens, exp_tokens):
-            try:
-                a_num = float(a_tok)
-                e_num = float(e_tok)
-                diff = abs(a_num - e_num)
-                if diff > float_tolerance and diff > (float_tolerance * abs(e_num)):
-                    return False, f"Xatolik chegarasi oshdi: {e_tok} o'rniga {a_tok} (farq: {diff})"
-            except ValueError:
-                if a_tok != e_tok:
-                    return False, f"Satrlar mos kelmadi: '{e_tok}' != '{a_tok}'"
-        return True, "Mos keldi (Float Tolerance)"
-
-    elif checker_type == "type_aware":
-        try:
-            a_json = json.loads(act)
-            e_json = json.loads(exp)
-            if _deep_type_aware_compare(a_json, e_json, float_tolerance):
-                return True, "Mos keldi (Type-Aware)"
-            return False, f"Tuzilma mos kelmadi: Kutilgan: {exp}, Olingan: {act}"
-        except Exception:
-            if act.split() == exp.split():
-                return True, "Mos keldi"
-            return False, f"Kutilgan: '{exp}', Olingan: '{act}'"
-
-    elif checker_type == "custom":
-        if not custom_checker_code.strip():
-            return (act == exp), f"Kutilgan: '{exp}', Olingan: '{act}'"
-        return run_custom_checker(custom_checker_code, input_data, expected, actual)
-
-    return (act == exp), f"Kutilgan: '{exp}', Olingan: '{act}'"
-
-
-NON_PYTHON_BLOCKED = {"system(", "popen(", "execve(", "fork(", "Runtime.getRuntime", "child_process", "kill("}
-
-
-def run_code(
-    code: str,
-    custom_input: str = None,
-    sample_test_cases: list = None,
-    language: str = "python3",
-    problem: Problem = None,
-) -> dict:
-    if getattr(settings, "ENABLE_CODE_EXECUTION", True) is False:
-        msg = "Kod ijrosi ma'muriyat tomonidan vaqtincha to'xtatilgan (Code execution disabled)."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(sample_test_cases or [1]),
-            "runtime_ms": 0,
-            "actual_output": "",
-            "expected_output": "",
-            "error": msg,
-            "stderr": msg,
-            "cases": [],
-        }
-
-    if language != "python3":
-        msg = f"'{language}' dasturlash tili hozirda ijro etilmaydi. MVP bosqichida faqat Python 3 (python3) qo'llab-quvvatlanadi. Boshqa tillar tez kunda qo'shiladi."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(sample_test_cases or [1]),
-            "runtime_ms": 0,
-            "actual_output": "",
-            "expected_output": "",
-            "error": msg,
-            "stderr": msg,
-            "cases": [],
-        }
-
-    if len(code) > 65536:
-        msg = "Kod hajmi ruxsat etilgan maksimal chegaradan oshdi (max 64 KB)."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(sample_test_cases or [1]),
-            "runtime_ms": 0,
-            "actual_output": "",
-            "expected_output": "",
-            "error": msg,
-            "stderr": msg,
-            "cases": [],
-        }
-
-    is_safe, error_msg = validate_code_safety(code)
-    if not is_safe:
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": 1,
-            "runtime_ms": 0,
-            "actual_output": "",
-            "expected_output": "",
-            "error": error_msg,
-            "stderr": error_msg,
-            "cases": [],
-        }
-
-    mode = "function"
-    fn_name = None
-    checker_type = "exact"
-    float_tol = 1e-6
-    custom_checker = ""
-
-    if problem:
-        v = problem.published_version or problem.latest_version
-        if v:
-            mode = v.execution_mode
-            fn_name = v.function_signature.get("name") if isinstance(v.function_signature, dict) else None
-            checker_type = v.checker_type
-            float_tol = v.float_tolerance
-            custom_checker = v.custom_checker_code
-
-    harness = _build_test_harness(code, execution_mode=mode, function_name=fn_name)
-    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    try:
-        tmp.write(harness)
-        tmp.close()
-
-        if custom_input is not None:
-            returncode, stdout, stderr, ms = _execute_case(tmp.name, str(custom_input))
-            if returncode == -1:
-                return {
-                    "status": Submission.Status.TIME_LIMIT,
-                    "passed": 0,
-                    "total": 1,
-                    "runtime_ms": ms,
-                    "actual_output": "",
-                    "expected_output": "",
-                    "error": "Time Limit Exceeded (2.0s)",
-                    "cases": [],
-                }
-            if returncode != 0:
-                return {
-                    "status": Submission.Status.RUNTIME_ERROR,
-                    "passed": 0,
-                    "total": 1,
-                    "runtime_ms": ms,
-                    "actual_output": stdout,
-                    "expected_output": "",
-                    "error": stderr[:300],
-                    "cases": [],
-                }
-            return {
-                "status": Submission.Status.ACCEPTED,
-                "passed": 1,
-                "total": 1,
-                "runtime_ms": ms,
-                "actual_output": stdout,
-                "expected_output": "",
-                "error": "",
-                "cases": [{"input": custom_input, "output": stdout}],
-            }
-
-        cases = sample_test_cases or []
-        passed = 0
-        total_ms = 0
-        cases_results = []
-        for idx, case in enumerate(cases):
-            inp = str(case.get("input", ""))
-            exp = str(case.get("output", "")).strip()
-            returncode, stdout, stderr, ms = _execute_case(tmp.name, inp)
-            total_ms = max(total_ms, ms)
-            if returncode == -1:
-                return {
-                    "status": Submission.Status.TIME_LIMIT,
-                    "passed": passed,
-                    "total": len(cases),
-                    "runtime_ms": total_ms,
-                    "actual_output": "",
-                    "expected_output": exp,
-                    "error": f"Case #{idx + 1}: Time Limit Exceeded",
-                    "cases": cases_results,
-                }
-            if returncode != 0:
-                return {
-                    "status": Submission.Status.RUNTIME_ERROR,
-                    "passed": passed,
-                    "total": len(cases),
-                    "runtime_ms": total_ms,
-                    "actual_output": stdout,
-                    "expected_output": exp,
-                    "error": stderr[:300],
-                    "cases": cases_results,
-                }
-
-            is_correct, comp_msg = compare_outputs(
-                stdout, exp,
-                checker_type=checker_type,
-                float_tolerance=float_tol,
-                custom_checker_code=custom_checker,
-                input_data=inp
-            )
-
-            if is_correct:
-                passed += 1
-                cases_results.append({"case": idx + 1, "status": "Passed", "input": inp, "output": stdout, "expected": exp})
-            else:
-                cases_results.append({"case": idx + 1, "status": "Failed", "input": inp, "output": stdout, "expected": exp})
-                return {
-                    "status": Submission.Status.WRONG_ANSWER,
-                    "passed": passed,
-                    "total": len(cases),
-                    "runtime_ms": total_ms,
-                    "actual_output": stdout,
-                    "expected_output": exp,
-                    "error": comp_msg,
-                    "cases": cases_results,
-                }
-
-        return {
-            "status": Submission.Status.ACCEPTED,
-            "passed": passed,
-            "total": len(cases),
-            "runtime_ms": total_ms,
-            "actual_output": cases_results[-1]["output"] if cases_results else "",
-            "expected_output": cases_results[-1]["expected"] if cases_results else "",
-            "error": "",
-            "cases": cases_results,
-        }
-    finally:
-        if os.path.exists(tmp.name):
-            try:
-                os.remove(tmp.name)
-            except OSError:
-                pass
-
-
-def evaluate_submission(
-    code: str,
-    test_cases: list,
-    language: str = "python3",
-    problem: Problem = None,
-) -> dict:
-    if getattr(settings, "ENABLE_CODE_EXECUTION", True) is False:
-        msg = "Kod ijrosi ma'muriyat tomonidan vaqtincha to'xtatilgan (Code execution disabled)."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(test_cases),
-            "runtime_ms": 0,
-            "error": msg,
-            "stderr": msg,
-        }
-
-    if language != "python3":
-        msg = f"'{language}' dasturlash tili hozirda ijro etilmaydi. MVP bosqichida faqat Python 3 (python3) qo'llab-quvvatlanadi. Boshqa tillar tez kunda qo'shiladi."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(test_cases),
-            "runtime_ms": 0,
-            "error": msg,
-            "stderr": msg,
-        }
-
-    if len(code) > 65536:
-        msg = "Kod hajmi ruxsat etilgan maksimal chegaradan oshdi (max 64 KB)."
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(test_cases),
-            "runtime_ms": 0,
-            "error": msg,
-            "stderr": msg,
-        }
-
-    is_safe, error_msg = validate_code_safety(code)
-    if not is_safe:
-        return {
-            "status": Submission.Status.RUNTIME_ERROR,
-            "passed": 0,
-            "total": len(test_cases),
-            "runtime_ms": 0,
-            "error": error_msg,
-            "stderr": error_msg,
-        }
-
-    total = len(test_cases)
-    if total == 0:
-        return {
-            "status": Submission.Status.ACCEPTED,
-            "passed": 0,
-            "total": 0,
-            "runtime_ms": 0,
-            "error": "",
-        }
-
-    mode = "function"
-    fn_name = None
-    checker_type = "exact"
-    float_tol = 1e-6
-    custom_checker = ""
-
-    if problem:
-        v = problem.published_version or problem.latest_version
-        if v:
-            mode = v.execution_mode
-            fn_name = v.function_signature.get("name") if isinstance(v.function_signature, dict) else None
-            checker_type = v.checker_type
-            float_tol = v.float_tolerance
-            custom_checker = v.custom_checker_code
-
-    harness = _build_test_harness(code, execution_mode=mode, function_name=fn_name)
-    passed = 0
-    total_ms = 0
-    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    try:
-        tmp.write(harness)
-        tmp.close()
-
-        for case in test_cases:
-            inp = str(case.get("input", ""))
-            exp = str(case.get("output", "")).strip()
-            returncode, stdout, stderr, ms = _execute_case(tmp.name, inp)
-            total_ms = max(total_ms, ms)
-
-            if returncode == -1:
-                return {
-                    "status": Submission.Status.TIME_LIMIT,
-                    "passed": passed,
-                    "total": total,
-                    "runtime_ms": total_ms,
-                    "error": "Time Limit Exceeded",
-                }
-            if returncode != 0:
-                return {
-                    "status": Submission.Status.RUNTIME_ERROR,
-                    "passed": passed,
-                    "total": total,
-                    "runtime_ms": total_ms,
-                    "error": stderr[:300],
-                }
-
-            is_correct, comp_msg = compare_outputs(
-                stdout, exp,
-                checker_type=checker_type,
-                float_tolerance=float_tol,
-                custom_checker_code=custom_checker,
-                input_data=inp,
-            )
-
-            if is_correct:
-                passed += 1
-            else:
-                return {
-                    "status": Submission.Status.WRONG_ANSWER,
-                    "passed": passed,
-                    "total": total,
-                    "runtime_ms": total_ms,
-                    "error": comp_msg,
-                }
-
-        return {
-            "status": Submission.Status.ACCEPTED,
-            "passed": passed,
-            "total": total,
-            "runtime_ms": total_ms,
-            "error": "",
-        }
-    finally:
-        if os.path.exists(tmp.name):
-            try:
-                os.remove(tmp.name)
-            except OSError:
-                pass
-
-
-def validate_problem_version(
-    version: ProblemVersion,
-    reference_code: str = None,
-    wrong_code: str = None,
-    user: User = None,
-) -> ValidationRun:
-    if getattr(settings, "ENABLE_CODE_EXECUTION", True) is False:
-        run = ValidationRun.objects.create(
-            version=version,
-            initiated_by=user,
-            reference_solution=reference_code or version.reference_solution or "",
-            status=ValidationRun.Status.FAILED,
-            summary="Kod ijrosi ma'muriyat tomonidan vaqtincha to'xtatilgan (Code execution disabled). Ishlab chiqarish rejimida xavfsiz izolyatsiyalangan runner talab etiladi.",
-        )
-        return run
-
-    ref_code = reference_code or version.reference_solution
-    if not ref_code or not ref_code.strip():
-        run = ValidationRun.objects.create(
-            version=version,
-            initiated_by=user,
-            reference_solution="",
-            status=ValidationRun.Status.FAILED,
-            summary="Referens yechim kodi kiritilmagan. Validatsiyadan oldin to'g'ri yechim kiriting."
-        )
-        return run
-
-    starter_valid = True
-    starter_err = ""
-    py_starter = version.starter_templates.get("python3") or version.problem.starter_code
-    if py_starter:
-        s_safe, s_msg = validate_code_safety(py_starter)
-        if not s_safe:
-            starter_valid = False
-            starter_err = s_msg
-
-    checker_valid = True
-    checker_err = ""
-    if version.checker_type == ProblemVersion.CheckerType.CUSTOM and version.custom_checker_code.strip():
-        c_safe, c_msg = validate_code_safety(version.custom_checker_code)
-        if not c_safe:
-            checker_valid = False
-            checker_err = c_msg
-
-    test_cases = list(version.test_cases.all().order_by("order", "id"))
-    run = ValidationRun.objects.create(
-        version=version,
-        initiated_by=user,
-        reference_solution=ref_code,
-        status=ValidationRun.Status.RUNNING,
-        total_cases=len(test_cases),
-        passed_cases=0,
-        starter_code_valid=starter_valid,
-        checker_valid=checker_valid,
-    )
-
-    if not starter_valid:
-        run.status = ValidationRun.Status.FAILED
-        run.summary = f"Boshlang'ich kodda sintaktik yoki xavfsizlik xatoligi: {starter_err}"
-        run.completed_at = timezone.now()
-        run.save()
-        return run
-
-    if not checker_valid:
-        run.status = ValidationRun.Status.FAILED
-        run.summary = f"Custom tekshiruvchi kodida xavfsizlik xatoligi: {checker_err}"
-        run.completed_at = timezone.now()
-        run.save()
-        return run
-
-    if len(test_cases) == 0:
-        run.status = ValidationRun.Status.FAILED
-        run.summary = "Validatsiya qilish uchun kamida bitta test keys kerak."
-        run.completed_at = timezone.now()
-        run.save()
-        return run
-
-    r_safe, r_msg = validate_code_safety(ref_code)
-    if not r_safe:
-        run.status = ValidationRun.Status.FAILED
-        run.summary = f"Referens yechimda xavfsizlik cheklovi: {r_msg}"
-        run.completed_at = timezone.now()
-        run.save()
-        return run
-
-    mode = version.execution_mode
-    fn_name = version.function_signature.get("name") if isinstance(version.function_signature, dict) else None
-    harness = _build_test_harness(ref_code, execution_mode=mode, function_name=fn_name)
-    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    passed_count = 0
-
-    try:
-        tmp.write(harness)
-        tmp.close()
-
-        for case in test_cases:
-            timeout_sec = (case.time_limit_override_ms or version.time_limit_ms) / 1000.0
-            returncode, stdout, stderr, ms = _execute_case(tmp.name, case.input_data, timeout=timeout_sec)
-
-            case_status = "Passed"
-            error_msg = ""
-
-            if returncode == -1:
-                case_status = "Time Limit Exceeded"
-                error_msg = f"Vaqt chegarasidan oshdi ({timeout_sec}s)"
-            elif returncode != 0:
-                case_status = "Runtime Error"
-                error_msg = stderr[:300]
-            else:
-                expected = case.expected_output
-                is_correct, comp_msg = compare_outputs(
-                    actual=stdout,
-                    expected=expected,
-                    checker_type=version.checker_type,
-                    float_tolerance=version.float_tolerance,
-                    custom_checker_code=version.custom_checker_code,
-                    input_data=case.input_data,
-                )
-                if is_correct:
-                    case_status = "Passed"
-                    passed_count += 1
-                else:
-                    case_status = "Wrong Answer"
-                    error_msg = comp_msg
-
-            ValidationResult.objects.create(
-                run=run,
-                test_case=case,
-                case_order=case.order,
-                is_sample=case.is_sample,
-                status=case_status,
-                runtime_ms=ms,
-                actual_output=stdout[:5000],
-                expected_output=case.expected_output[:5000],
-                error_message=error_msg[:1000],
-            )
-
-        run.passed_cases = passed_count
-        if passed_count == len(test_cases):
-            wrong_check_passed = True
-            if wrong_code and wrong_code.strip():
-                w_harness = _build_test_harness(wrong_code, execution_mode=mode, function_name=fn_name)
-                w_tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-                try:
-                    w_tmp.write(w_harness)
-                    w_tmp.close()
-                    any_wrong_failed = False
-                    for case in test_cases:
-                        w_ret, w_out, _, _ = _execute_case(w_tmp.name, case.input_data, timeout=2.0)
-                        if w_ret != 0:
-                            any_wrong_failed = True
-                            break
-                        is_corr, _ = compare_outputs(
-                            w_out, case.expected_output,
-                            checker_type=version.checker_type,
-                            float_tolerance=version.float_tolerance,
-                            custom_checker_code=version.custom_checker_code,
-                            input_data=case.input_data,
-                        )
-                        if not is_corr:
-                            any_wrong_failed = True
-                            break
-                    if not any_wrong_failed:
-                        wrong_check_passed = False
-                        run.summary = "Salbiy test xatoligi: Xato deb taqdim etilgan yechim barcha testlardan o'tib ketdi."
-                finally:
-                    if os.path.exists(w_tmp.name):
-                        try:
-                            os.remove(w_tmp.name)
-                        except OSError:
-                            pass
-
-            if wrong_check_passed:
-                run.status = ValidationRun.Status.PASSED
-                run.summary = f"Barcha {passed_count}/{len(test_cases)} ta test muvaffaqiyatli tekshirildi. Masala nashrga tayyor!"
-                version.status = ProblemVersion.Status.READY_FOR_REVIEW
-                version.save()
-            else:
-                run.status = ValidationRun.Status.FAILED
-        else:
-            run.status = ValidationRun.Status.FAILED
-            run.summary = f"{len(test_cases)} ta testdan {passed_count} tasi o'tdi. {len(test_cases) - passed_count} ta testda xatolik yuz berdi."
-
-        run.completed_at = timezone.now()
-        run.save()
-        return run
-    finally:
-        if os.path.exists(tmp.name):
-            try:
-                os.remove(tmp.name)
-            except OSError:
-                pass
-
-
-def generate_testcase_outputs(version: ProblemVersion, reference_code: str = None) -> list[dict]:
-    ref_code = reference_code or version.reference_solution
-    if not ref_code or not ref_code.strip():
-        raise ValueError("Referens yechim kodi bo'sh bo'lishi mumkin emas.")
-
-    is_safe, err = validate_code_safety(ref_code)
-    if not is_safe:
-        raise ValueError(f"Referens yechimda xavfsizlik cheklovi: {err}")
-
-    mode = version.execution_mode
-    fn_name = version.function_signature.get("name") if isinstance(version.function_signature, dict) else None
-    harness = _build_test_harness(ref_code, execution_mode=mode, function_name=fn_name)
-
-    tmp = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False)
-    results = []
-    try:
-        tmp.write(harness)
-        tmp.close()
-
-        for case in version.test_cases.all().order_by("order", "id"):
-            timeout_sec = (case.time_limit_override_ms or version.time_limit_ms) / 1000.0
-            returncode, stdout, stderr, ms = _execute_case(tmp.name, case.input_data, timeout=timeout_sec)
-            if returncode == 0:
-                case.expected_output = stdout
-                case.save(update_fields=["expected_output"])
-                results.append({"id": case.id, "order": case.order, "output": stdout, "success": True})
-            else:
-                results.append({"id": case.id, "order": case.order, "error": stderr[:200] or "Execution failed", "success": False})
-        return results
-    finally:
-        if os.path.exists(tmp.name):
-            try:
-                os.remove(tmp.name)
-            except OSError:
-                pass
 
 
 def import_testcases_from_zip(
@@ -1108,26 +238,43 @@ def publish_problem_version(version: ProblemVersion, user: User = None) -> Probl
         if version.starter_templates.get("python3"):
             problem.starter_code = version.starter_templates["python3"]
 
-        sample_cases = []
-        hidden_cases = []
-        for tc in version.test_cases.all().order_by("order", "id"):
-            c_dict = {
-                "input": tc.input_data,
-                "output": tc.expected_output,
-            }
-            if tc.explanation:
-                c_dict["explanation"] = tc.explanation
-            if tc.is_sample:
-                sample_cases.append(c_dict)
-            else:
-                hidden_cases.append(c_dict)
-
-        problem.sample_test_cases = sample_cases
-        problem.hidden_test_cases = hidden_cases
+        # Test cases stay on the version: grading reads TestCase rows directly.
         problem.visibility = VisibilityStatus.PUBLIC
         problem.save()
 
     return version
+
+
+def apply_submission_result(submission: Submission) -> None:
+    """Side effects of a judged submission: counters, contest score, activity, learning progress."""
+    is_accepted = submission.status == Submission.Status.ACCEPTED
+    problem = submission.problem
+    user = submission.user
+    first_accept = is_accepted and not Submission.objects.filter(
+        user=user, problem=problem, status=Submission.Status.ACCEPTED
+    ).exclude(id=submission.id).exists()
+
+    Problem.objects.filter(id=problem.id).update(
+        submission_count=F("submission_count") + 1,
+        solved_count=F("solved_count") + (1 if first_accept else 0),
+    )
+
+    contest = submission.contest
+    if is_accepted and contest:
+        with transaction.atomic():
+            part, _ = ContestParticipation.objects.select_for_update().get_or_create(
+                contest=contest,
+                user=user,
+                defaults={"rating_before": user.rating, "rating_after": user.rating},
+            )
+            if not part.solved_problems.filter(id=problem.id).exists():
+                part.solved_problems.add(problem)
+                part.score += 100
+                minutes_elapsed = max(0, int((submission.created_at - contest.start_time).total_seconds() / 60))
+                part.penalty_minutes += minutes_elapsed
+                part.save()
+
+    record_user_activity(user)
 
 
 def calculate_elo_delta(rating_a: int, rating_b: int, actual_score: float, k: int = 32) -> int:
@@ -1192,6 +339,3 @@ def update_contest_ratings(contest: Contest) -> list:
     contest.save()
     return participations
 
-
-run_python_code = run_code
-evaluate_python_submission = evaluate_submission
