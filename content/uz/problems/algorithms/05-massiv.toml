@@ -1,0 +1,108 @@
+# Algoritmlar yo'nalishi — 05-massiv.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "codeforces"
+id = "313B"
+title = "Ilya and Queries"
+rating = 1100
+tags = ["dp", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "codeforces"
+id = "433B"
+title = "Kuriyama Mirai's Stones"
+rating = 1200
+tags = ["dp", "implementation", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "codeforces"
+id = "466C"
+title = "Number of Ways"
+rating = 1700
+tags = ["binary search", "brute force", "data structures", "dp", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-prefiks"
+platform = "leetcode"
+id = "range-sum-query-immutable"
+title = "Range Sum Query - Immutable"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "codeforces"
+id = "1669F"
+title = "Eating Candies"
+rating = 1100
+tags = ["binary search", "data structures", "greedy", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "codeforces"
+id = "6C"
+title = "Alice, Bob and Chocolate"
+rating = 1200
+tags = ["greedy", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "codeforces"
+id = "279B"
+title = "Books"
+rating = 1400
+tags = ["binary search", "brute force", "implementation", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-ikki-korsatkich"
+platform = "leetcode"
+id = "container-with-most-water"
+title = "Container With Most Water"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "codeforces"
+id = "363B"
+title = "Fence"
+rating = 1100
+tags = ["brute force", "dp"]
+required = true
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "codeforces"
+id = "1692E"
+title = "Binary Deque"
+rating = 1200
+tags = ["binary search", "implementation", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "codeforces"
+id = "602B"
+title = "Approximating a Constant Range"
+rating = 1400
+tags = ["dp", "implementation", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-sirpanuvchi-oyna"
+platform = "leetcode"
+id = "longest-substring-without-repeating-characters"
+title = "Longest Substring Without Repeating Characters"
+difficulty = "Medium"
+required = false

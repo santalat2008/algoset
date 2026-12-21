@@ -25,3 +25,43 @@ class ExternalProblem(models.Model):
 
     def __str__(self):
         return f"{self.get_platform_display()} {self.external_id}: {self.title}"
+
+
+class LinkedAccount(models.Model):
+    """A user's account on an external platform. Counts only after ownership is verified."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending verification"
+        VERIFIED = "verified", "Verified"
+
+    user = models.ForeignKey("core.User", on_delete=models.CASCADE, related_name="linked_accounts")
+    platform = models.CharField(max_length=20, choices=Platform.choices)
+    handle = models.CharField(max_length=100)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    verification_token = models.CharField(max_length=64, blank=True, default="")
+    verification_started_at = models.DateTimeField(null=True, blank=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    rating = models.IntegerField(null=True, blank=True)
+    max_rating = models.IntegerField(null=True, blank=True)
+    rated_contests = models.PositiveIntegerField(default=0)
+    solved_count = models.PositiveIntegerField(null=True, blank=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=300, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["platform"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "platform"], name="uniq_user_platform_account"),
+            models.UniqueConstraint(
+                fields=["platform", "handle"], condition=models.Q(status="verified"), name="uniq_verified_handle"
+            ),
+        ]
+
+    @property
+    def is_verified(self) -> bool:
+        return self.status == self.Status.VERIFIED
+
+    def __str__(self):
+        return f"{self.user} @ {self.platform}:{self.handle} ({self.status})"

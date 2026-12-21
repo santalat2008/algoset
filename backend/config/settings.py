@@ -318,6 +318,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "requeue-stale-submissions": {"task": "judge.tasks.requeue_stale_submissions", "schedule": 300.0},
+    "sync-linked-accounts": {"task": "integrations.tasks.sync_linked_accounts", "schedule": 6 * 3600.0},
 }
 
 # ------------------------------------------------------------------------------

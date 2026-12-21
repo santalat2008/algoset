@@ -1,0 +1,73 @@
+# Algoritmlar yo'nalishi — 02-rekursiya.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "codeforces"
+id = "9C"
+title = "Hexadecimal's Numbers"
+rating = 1200
+tags = ["brute force", "implementation", "math"]
+required = true
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "codeforces"
+id = "476B"
+title = "Dreamoon and WiFi"
+rating = 1300
+tags = ["bitmasks", "brute force", "combinatorics", "dp", "math", "probabilities"]
+required = true
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "codeforces"
+id = "1385D"
+title = "a-Good String"
+rating = 1500
+tags = ["bitmasks", "brute force", "divide and conquer", "dp", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-rekursiya"
+platform = "leetcode"
+id = "powx-n"
+title = "Pow(x, n)"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-backtracking"
+platform = "codeforces"
+id = "1097B"
+title = "Petr and a Combination Lock"
+rating = 1200
+tags = ["bitmasks", "brute force", "dp"]
+required = true
+
+[[external]]
+lesson = "algo-backtracking"
+platform = "codeforces"
+id = "550B"
+title = "Preparing Olympiad"
+rating = 1400
+tags = ["bitmasks", "brute force"]
+required = true
+
+[[external]]
+lesson = "algo-backtracking"
+platform = "codeforces"
+id = "1646C"
+title = "Factorials and Powers of Two"
+rating = 1500
+tags = ["bitmasks", "brute force", "constructive algorithms", "dp", "math"]
+required = true
+
+[[external]]
+lesson = "algo-backtracking"
+platform = "leetcode"
+id = "subsets"
+title = "Subsets"
+difficulty = "Medium"
+required = false

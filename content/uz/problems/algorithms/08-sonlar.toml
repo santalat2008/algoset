@@ -1,0 +1,73 @@
+# Algoritmlar yo'nalishi — 08-sonlar.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "codeforces"
+id = "1370A"
+title = "Maximum GCD"
+rating = 800
+tags = ["greedy", "implementation", "math", "number theory"]
+required = true
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "codeforces"
+id = "26A"
+title = "Almost Prime"
+rating = 900
+tags = ["number theory"]
+required = true
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "codeforces"
+id = "230B"
+title = "T-primes"
+rating = 1300
+tags = ["binary search", "implementation", "math", "number theory"]
+required = true
+
+[[external]]
+lesson = "algo-ekub-tub"
+platform = "leetcode"
+id = "count-primes"
+title = "Count Primes"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-modul"
+platform = "codeforces"
+id = "630A"
+title = "Again Twenty Five!"
+rating = 800
+tags = ["number theory"]
+required = true
+
+[[external]]
+lesson = "algo-modul"
+platform = "codeforces"
+id = "1514B"
+title = "AND 0, Sum Big"
+rating = 1200
+tags = ["bitmasks", "combinatorics", "math"]
+required = true
+
+[[external]]
+lesson = "algo-modul"
+platform = "codeforces"
+id = "1931D"
+title = "Divisible Pairs"
+rating = 1300
+tags = ["combinatorics", "math", "number theory"]
+required = true
+
+[[external]]
+lesson = "algo-modul"
+platform = "leetcode"
+id = "super-pow"
+title = "Super Pow"
+difficulty = "Medium"
+required = false

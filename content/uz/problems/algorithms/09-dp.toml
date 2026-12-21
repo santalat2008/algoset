@@ -1,0 +1,143 @@
+# Algoritmlar yo'nalishi — 09-dp.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-dp-nima"
+platform = "codeforces"
+id = "189A"
+title = "Cut Ribbon"
+rating = 1300
+tags = ["brute force", "dp"]
+required = true
+
+[[external]]
+lesson = "algo-dp-nima"
+platform = "codeforces"
+id = "1195C"
+title = "Basketball Exercise"
+rating = 1400
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-dp-nima"
+platform = "codeforces"
+id = "455A"
+title = "Boredom"
+rating = 1500
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-dp-nima"
+platform = "leetcode"
+id = "climbing-stairs"
+title = "Climbing Stairs"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "codeforces"
+id = "1899C"
+title = "Yarik and Array"
+rating = 1100
+tags = ["dp", "greedy", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "codeforces"
+id = "431C"
+title = "k-Tree"
+rating = 1600
+tags = ["dp", "implementation", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "codeforces"
+id = "474D"
+title = "Flowers"
+rating = 1700
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-dp-1d"
+platform = "leetcode"
+id = "house-robber"
+title = "House Robber"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dp-2d"
+platform = "codeforces"
+id = "1360E"
+title = "Polygon"
+rating = 1300
+tags = ["dp", "graphs", "implementation", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-dp-2d"
+platform = "codeforces"
+id = "1418C"
+title = "Mortal Kombat Tower"
+rating = 1500
+tags = ["dp", "graphs", "greedy", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-dp-2d"
+platform = "codeforces"
+id = "1389B"
+title = "Array Walk"
+rating = 1600
+tags = ["brute force", "dp", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-dp-2d"
+platform = "leetcode"
+id = "longest-common-subsequence"
+title = "Longest Common Subsequence"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-knapsack"
+platform = "codeforces"
+id = "19B"
+title = "Checkout Assistant"
+rating = 1900
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-knapsack"
+platform = "codeforces"
+id = "577B"
+title = "Modulo Sum"
+rating = 1900
+tags = ["combinatorics", "data structures", "dp", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-knapsack"
+platform = "codeforces"
+id = "687C"
+title = "The Values You Can Make"
+rating = 1900
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-knapsack"
+platform = "leetcode"
+id = "partition-equal-subset-sum"
+title = "Partition Equal Subset Sum"
+difficulty = "Medium"
+required = false

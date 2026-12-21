@@ -1,0 +1,73 @@
+# Algoritmlar yo'nalishi — 12-ilgor.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "codeforces"
+id = "1579E2"
+title = "Array Optimization by Deque"
+rating = 1700
+tags = ["data structures", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "codeforces"
+id = "459D"
+title = "Pashmak and Parmida's problem"
+rating = 1800
+tags = ["data structures", "divide and conquer", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "codeforces"
+id = "61E"
+title = "Enemy is weak"
+rating = 1900
+tags = ["data structures", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-fenwick"
+platform = "leetcode"
+id = "range-sum-query-mutable"
+title = "Range Sum Query - Mutable"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "codeforces"
+id = "339D"
+title = "Xenia and Bit Operations"
+rating = 1700
+tags = ["data structures", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "codeforces"
+id = "380C"
+title = "Sereja and Brackets"
+rating = 2000
+tags = ["data structures", "schedules"]
+required = true
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "codeforces"
+id = "52C"
+title = "Circular RMQ"
+rating = 2200
+tags = ["data structures"]
+required = true
+
+[[external]]
+lesson = "algo-segment-tree"
+platform = "leetcode"
+id = "count-of-smaller-numbers-after-self"
+title = "Count of Smaller Numbers After Self"
+difficulty = "Hard"
+required = false

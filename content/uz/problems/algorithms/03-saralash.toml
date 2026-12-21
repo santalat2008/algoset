@@ -1,0 +1,143 @@
+# Algoritmlar yo'nalishi — 03-saralash.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "codeforces"
+id = "339A"
+title = "Helpful Maths"
+rating = 800
+tags = ["greedy", "implementation", "sortings", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "codeforces"
+id = "405A"
+title = "Gravity Flip"
+rating = 900
+tags = ["greedy", "implementation", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "codeforces"
+id = "160A"
+title = "Twins"
+rating = 900
+tags = ["greedy", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-oddiy-saralash"
+platform = "leetcode"
+id = "insertion-sort-list"
+title = "Insertion Sort List"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-merge-sort"
+platform = "codeforces"
+id = "977C"
+title = "Less or Equal"
+rating = 1200
+tags = ["sortings"]
+required = true
+
+[[external]]
+lesson = "algo-merge-sort"
+platform = "codeforces"
+id = "451B"
+title = "Sort the Array"
+rating = 1300
+tags = ["implementation", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-merge-sort"
+platform = "codeforces"
+id = "600B"
+title = "Queries about less or equal elements"
+rating = 1300
+tags = ["binary search", "data structures", "sortings", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-merge-sort"
+platform = "leetcode"
+id = "sort-an-array"
+title = "Sort an Array"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-quick-sort"
+platform = "codeforces"
+id = "337A"
+title = "Puzzles"
+rating = 900
+tags = ["greedy"]
+required = true
+
+[[external]]
+lesson = "algo-quick-sort"
+platform = "codeforces"
+id = "230A"
+title = "Dragons"
+rating = 1000
+tags = ["greedy", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-quick-sort"
+platform = "codeforces"
+id = "1399C"
+title = "Boats Competition"
+rating = 1200
+tags = ["brute force", "greedy", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-quick-sort"
+platform = "leetcode"
+id = "kth-largest-element-in-an-array"
+title = "Kth Largest Element in an Array"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-counting-sort"
+platform = "codeforces"
+id = "236A"
+title = "Boy or Girl"
+rating = 800
+tags = ["brute force", "implementation", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-counting-sort"
+platform = "codeforces"
+id = "141A"
+title = "Amusing Joke"
+rating = 800
+tags = ["implementation", "sortings", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-counting-sort"
+platform = "codeforces"
+id = "368B"
+title = "Sereja and Suffixes"
+rating = 1100
+tags = ["data structures", "dp"]
+required = true
+
+[[external]]
+lesson = "algo-counting-sort"
+platform = "leetcode"
+id = "sort-colors"
+title = "Sort Colors"
+difficulty = "Medium"
+required = false

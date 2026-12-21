@@ -1,0 +1,73 @@
+# Algoritmlar yo'nalishi — 04-qidiruv.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "codeforces"
+id = "706B"
+title = "Interesting drink"
+rating = 1100
+tags = ["binary search", "dp", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "codeforces"
+id = "474B"
+title = "Worms"
+rating = 1200
+tags = ["binary search", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "codeforces"
+id = "1324D"
+title = "Pair of Topics"
+rating = 1400
+tags = ["binary search", "data structures", "sortings", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-binary-search"
+platform = "leetcode"
+id = "binary-search"
+title = "Binary Search"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-javob-boyicha-qidiruv"
+platform = "codeforces"
+id = "1873E"
+title = "Building an Aquarium"
+rating = 1100
+tags = ["binary search", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-javob-boyicha-qidiruv"
+platform = "codeforces"
+id = "492B"
+title = "Vanya and Lanterns"
+rating = 1200
+tags = ["binary search", "implementation", "math", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-javob-boyicha-qidiruv"
+platform = "codeforces"
+id = "1201C"
+title = "Maximum Median"
+rating = 1400
+tags = ["binary search", "greedy", "math", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-javob-boyicha-qidiruv"
+platform = "leetcode"
+id = "koko-eating-bananas"
+title = "Koko Eating Bananas"
+difficulty = "Medium"
+required = false

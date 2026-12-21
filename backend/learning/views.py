@@ -11,6 +11,9 @@ from .models import Lesson, PointsLedger, Track
 def _lesson_problem_items(user, lesson):
     solved_int = services.solved_problem_ids(user)
     solved_ext = services.solved_external_ids(user)
+    linked = set()
+    if user.is_authenticated:
+        linked = set(user.linked_accounts.filter(status="verified").values_list("platform", flat=True))
     items = []
     for lp in lesson.lesson_problems.select_related("problem", "external_problem").order_by("order", "id"):
         if lp.problem_id:
@@ -26,7 +29,8 @@ def _lesson_problem_items(user, lesson):
                 "kind": "external", "id": e.id, "platform": e.platform, "external_id": e.external_id, "title": e.title,
                 "url": e.url, "rating": e.rating, "difficulty": e.difficulty, "hint": e.hint_uz,
                 "is_required": lp.is_required, "points": services.points_for_external(e.rating, e.difficulty),
-                "solved": e.id in solved_ext, "order": lp.order,
+                "solved": e.id in solved_ext, "order": lp.order, "tags": e.tags,
+                "account_linked": e.platform in linked,
             })
     return items
 

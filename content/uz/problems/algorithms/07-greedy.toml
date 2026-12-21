@@ -1,0 +1,38 @@
+# Algoritmlar yo'nalishi — 07-greedy.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-greedy"
+platform = "codeforces"
+id = "4B"
+title = "Before an Exam"
+rating = 1200
+tags = ["constructive algorithms", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-greedy"
+platform = "codeforces"
+id = "1343C"
+title = "Alternating Subsequence"
+rating = 1200
+tags = ["dp", "greedy", "two pointers"]
+required = true
+
+[[external]]
+lesson = "algo-greedy"
+platform = "codeforces"
+id = "545C"
+title = "Woodcutters"
+rating = 1500
+tags = ["dp", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-greedy"
+platform = "leetcode"
+id = "jump-game"
+title = "Jump Game"
+difficulty = "Medium"
+required = false

@@ -1,0 +1,143 @@
+# Algoritmlar yo'nalishi — 06-tuzilmalar.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-stek"
+platform = "codeforces"
+id = "1374C"
+title = "Move Brackets"
+rating = 1000
+tags = ["greedy", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-stek"
+platform = "codeforces"
+id = "1907B"
+title = "YetnotherrokenKeoard"
+rating = 1000
+tags = ["data structures", "implementation", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-stek"
+platform = "codeforces"
+id = "5C"
+title = "Longest Regular Bracket Sequence"
+rating = 1900
+tags = ["constructive algorithms", "data structures", "dp", "greedy", "sortings", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-stek"
+platform = "leetcode"
+id = "valid-parentheses"
+title = "Valid Parentheses"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-navbat"
+platform = "codeforces"
+id = "1579E1"
+title = "Permutation Minimization by Deque"
+rating = 1000
+tags = ["constructive algorithms", "greedy", "math"]
+required = true
+
+[[external]]
+lesson = "algo-navbat"
+platform = "codeforces"
+id = "1511C"
+title = "Yet Another Card Deck"
+rating = 1100
+tags = ["brute force", "data structures", "implementation", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-navbat"
+platform = "codeforces"
+id = "1037D"
+title = "Valid BFS?"
+rating = 1700
+tags = ["dfs and similar", "graphs", "shortest paths", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-navbat"
+platform = "leetcode"
+id = "sliding-window-maximum"
+title = "Sliding Window Maximum"
+difficulty = "Hard"
+required = false
+
+[[external]]
+lesson = "algo-xesh"
+platform = "codeforces"
+id = "1800D"
+title = "Remove Two Letters"
+rating = 1200
+tags = ["data structures", "greedy", "hashing", "strings"]
+required = true
+
+[[external]]
+lesson = "algo-xesh"
+platform = "codeforces"
+id = "4C"
+title = "Registration System"
+rating = 1300
+tags = ["data structures", "hashing", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-xesh"
+platform = "codeforces"
+id = "977F"
+title = "Consecutive Subsequence"
+rating = 1700
+tags = ["dp"]
+required = true
+
+[[external]]
+lesson = "algo-xesh"
+platform = "leetcode"
+id = "group-anagrams"
+title = "Group Anagrams"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-heap"
+platform = "codeforces"
+id = "1526C1"
+title = "Potions (Easy Version)"
+rating = 1500
+tags = ["brute force", "data structures", "dp", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-heap"
+platform = "codeforces"
+id = "1353D"
+title = "Constructing the Array"
+rating = 1600
+tags = ["constructive algorithms", "data structures", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-heap"
+platform = "codeforces"
+id = "1526C2"
+title = "Potions (Hard Version)"
+rating = 1600
+tags = ["data structures", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-heap"
+platform = "leetcode"
+id = "top-k-frequent-elements"
+title = "Top K Frequent Elements"
+difficulty = "Medium"
+required = false

@@ -1,0 +1,213 @@
+# Algoritmlar yo'nalishi — 10-graflar.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "codeforces"
+id = "1829E"
+title = "The Lakes"
+rating = 1100
+tags = ["dfs and similar", "dsu", "graphs", "implementation"]
+required = true
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "codeforces"
+id = "893C"
+title = "Rumor"
+rating = 1300
+tags = ["dfs and similar", "graphs", "greedy"]
+required = true
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "codeforces"
+id = "862B"
+title = "Mahmoud and Ehab and the bipartiteness"
+rating = 1300
+tags = ["dfs and similar", "graphs", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-graf-nima"
+platform = "leetcode"
+id = "find-if-path-exists-in-graph"
+title = "Find if Path Exists in Graph"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-dfs"
+platform = "codeforces"
+id = "217A"
+title = "Ice Skating"
+rating = 1200
+tags = ["brute force", "dfs and similar", "dsu", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-dfs"
+platform = "codeforces"
+id = "977E"
+title = "Cyclic Components"
+rating = 1500
+tags = ["dfs and similar", "dsu", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-dfs"
+platform = "codeforces"
+id = "1144F"
+title = "Graph Without Long Directed Paths"
+rating = 1700
+tags = ["dfs and similar", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-dfs"
+platform = "leetcode"
+id = "number-of-islands"
+title = "Number of Islands"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-bfs"
+platform = "codeforces"
+id = "520B"
+title = "Two Buttons"
+rating = 1400
+tags = ["dfs and similar", "graphs", "greedy", "implementation", "math", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-bfs"
+platform = "codeforces"
+id = "1365D"
+title = "Solve The Maze"
+rating = 1700
+tags = ["constructive algorithms", "dfs and similar", "dsu", "graphs", "greedy", "implementation", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-bfs"
+platform = "codeforces"
+id = "1063B"
+title = "Labyrinth"
+rating = 1800
+tags = ["graphs", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-bfs"
+platform = "leetcode"
+id = "rotting-oranges"
+title = "Rotting Oranges"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dijkstra"
+platform = "codeforces"
+id = "1076D"
+title = "Edge Deletion"
+rating = 1800
+tags = ["graphs", "greedy", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-dijkstra"
+platform = "codeforces"
+id = "20C"
+title = "Dijkstra?"
+rating = 1900
+tags = ["graphs", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-dijkstra"
+platform = "codeforces"
+id = "59E"
+title = "Shortest Path"
+rating = 2000
+tags = ["graphs", "shortest paths"]
+required = true
+
+[[external]]
+lesson = "algo-dijkstra"
+platform = "leetcode"
+id = "network-delay-time"
+title = "Network Delay Time"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-dsu"
+platform = "codeforces"
+id = "1167C"
+title = "News Distribution"
+rating = 1400
+tags = ["dfs and similar", "dsu", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-dsu"
+platform = "codeforces"
+id = "277A"
+title = "Learning Languages"
+rating = 1400
+tags = ["dfs and similar", "dsu"]
+required = true
+
+[[external]]
+lesson = "algo-dsu"
+platform = "codeforces"
+id = "25D"
+title = "Roads not only in Berland"
+rating = 1900
+tags = ["dsu", "graphs", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-dsu"
+platform = "leetcode"
+id = "redundant-connection"
+title = "Redundant Connection"
+difficulty = "Medium"
+required = false
+
+[[external]]
+lesson = "algo-topologik"
+platform = "codeforces"
+id = "510C"
+title = "Fox And Names"
+rating = 1600
+tags = ["dfs and similar", "graphs", "sortings"]
+required = true
+
+[[external]]
+lesson = "algo-topologik"
+platform = "codeforces"
+id = "919D"
+title = "Substring"
+rating = 1700
+tags = ["dfs and similar", "dp", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-topologik"
+platform = "codeforces"
+id = "1385E"
+title = "Directing Edges"
+rating = 2000
+tags = ["constructive algorithms", "dfs and similar", "graphs"]
+required = true
+
+[[external]]
+lesson = "algo-topologik"
+platform = "leetcode"
+id = "course-schedule"
+title = "Course Schedule"
+difficulty = "Medium"
+required = false

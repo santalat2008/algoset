@@ -1,0 +1,38 @@
+# Algoritmlar yo'nalishi — 11-daraxtlar.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "codeforces"
+id = "115A"
+title = "Party"
+rating = 900
+tags = ["dfs and similar", "graphs", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "codeforces"
+id = "1843D"
+title = "Apple Tree"
+rating = 1200
+tags = ["combinatorics", "dfs and similar", "dp", "math", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "codeforces"
+id = "580C"
+title = "Kefa and Park"
+rating = 1500
+tags = ["dfs and similar", "graphs", "trees"]
+required = true
+
+[[external]]
+lesson = "algo-daraxtlar"
+platform = "leetcode"
+id = "maximum-depth-of-binary-tree"
+title = "Maximum Depth of Binary Tree"
+difficulty = "Easy"
+required = false

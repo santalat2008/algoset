@@ -1,0 +1,100 @@
+# Algoritmlar yo'nalishi — 01-kirish.
+# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
+# LeetCode masalalari — bonus (tasdiqlash eksperimental).
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "codeforces"
+id = "4A"
+title = "Watermelon"
+rating = 800
+tags = ["brute force", "math"]
+required = true
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "codeforces"
+id = "71A"
+title = "Way Too Long Words"
+rating = 800
+tags = ["strings"]
+required = true
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "codeforces"
+id = "1A"
+title = "Theatre Square"
+rating = 1000
+tags = ["math"]
+required = true
+
+[[external]]
+lesson = "algo-algoritm-nima"
+platform = "leetcode"
+id = "two-sum"
+title = "Two Sum"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-big-o"
+platform = "codeforces"
+id = "263A"
+title = "Beautiful Matrix"
+rating = 800
+tags = ["implementation"]
+required = true
+
+[[external]]
+lesson = "algo-big-o"
+platform = "codeforces"
+id = "136A"
+title = "Presents"
+rating = 800
+tags = ["implementation"]
+required = true
+
+[[external]]
+lesson = "algo-big-o"
+platform = "codeforces"
+id = "1352C"
+title = "K-th Not Divisible by n"
+rating = 1200
+tags = ["binary search", "math"]
+required = true
+
+[[external]]
+lesson = "algo-big-o"
+platform = "leetcode"
+id = "contains-duplicate"
+title = "Contains Duplicate"
+difficulty = "Easy"
+required = false
+
+[[external]]
+lesson = "algo-cheklovlar"
+platform = "codeforces"
+id = "50A"
+title = "Domino piling"
+rating = 800
+tags = ["greedy", "math"]
+required = true
+
+[[external]]
+lesson = "algo-cheklovlar"
+platform = "codeforces"
+id = "617A"
+title = "Elephant"
+rating = 800
+tags = ["math"]
+required = true
+
+[[external]]
+lesson = "algo-cheklovlar"
+platform = "codeforces"
+id = "466A"
+title = "Cheap Travel"
+rating = 1200
+tags = ["implementation"]
+required = true

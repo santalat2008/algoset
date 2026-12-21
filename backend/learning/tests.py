@@ -184,6 +184,16 @@ class ImportedPythonTrackTests(APITestCase):
             rank = {"Easy": 0, "Medium": 1, "Hard": 2}
             self.assertEqual(diffs, sorted(diffs, key=rank.get), f"{lesson.slug}: required problems must go easy -> hard")
 
+    def test_algorithm_lessons_gate_on_codeforces_problems(self):
+        lessons = Lesson.objects.filter(module__track__slug="algorithms")
+        self.assertEqual(lessons.count(), 34)
+        for lesson in lessons:
+            req = lesson.lesson_problems.filter(is_required=True)
+            self.assertEqual(req.count(), 3, lesson.slug)
+            self.assertFalse(req.filter(external_problem__isnull=True).exists(), lesson.slug)
+            self.assertEqual(set(req.values_list("external_problem__platform", flat=True)), {"codeforces"})
+            self.assertFalse(lesson.lesson_problems.filter(is_required=False, external_problem__platform="codeforces").exists())
+
     def test_lesson_problems_are_published_stdio_with_samples(self):
         problems = Problem.objects.filter(lesson_links__lesson__module__track__slug="python").distinct()
         self.assertGreaterEqual(problems.count(), 120)
