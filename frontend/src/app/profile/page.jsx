@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
+import AccountsPanel from "@/components/AccountsPanel";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -142,8 +143,8 @@ export default function ProfilePage() {
     student: "Talaba"
   }[user.role] || "Talaba";
 
-  const tutorialsPercent = user.tutorials_progress?.total
-    ? Math.round((user.tutorials_progress.completed / user.tutorials_progress.total) * 100)
+  const tutorialsPercent = user.learning_progress?.total
+    ? Math.round((user.learning_progress.completed / user.learning_progress.total) * 100)
     : 0;
   const problemsPercent = user.problems_progress?.total
     ? Math.round((user.problems_progress.solved / user.problems_progress.total) * 100)
@@ -253,20 +254,20 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <BookOpen className="w-5 h-5 text-blue-600" />
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">Qo'llanmalar progressi</h3>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">Kurs progressi</h3>
             </div>
             <span className="text-xs font-bold text-blue-600">
-              {user.tutorials_progress ? `${user.tutorials_progress.completed}/${user.tutorials_progress.total}` : "0/0"}
+              {user.learning_progress ? `${user.learning_progress.completed}/${user.learning_progress.total}` : "0/0"}
             </span>
           </div>
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
             <div className="bg-blue-600 h-full rounded-full transition-all duration-500" style={{ width: `${tutorialsPercent}%` }}></div>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Dasturlash asoslari va algoritmlar bo'yicha amaliy darsliklar.
+            Python va Algoritmlar yo'nalishlaridagi tugallangan darslar.
           </p>
           <Link
-            href="/tutorials"
+            href="/learn"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
             Darslarni davom ettirish
@@ -325,23 +326,25 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      <AccountsPanel />
+
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">So'nggi yechilgan masalalar</h3>
+        <h3 className="text-base font-bold text-slate-900 dark:text-white">So'nggi urinishlar</h3>
         
         {user.recent_activity && user.recent_activity.length > 0 ? (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {user.recent_activity.map((sub, i) => (
               <div key={sub.id || i} className="py-3 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <Link href={`/problems/${sub.problem_slug || "two-sum"}`} className="font-bold text-slate-800 dark:text-slate-200 hover:text-blue-600">
+                  {sub.status === "Accepted" ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <span className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-600" />}
+                  <Link href={`/problems/${sub.problem_slug}`} className="font-bold text-slate-800 dark:text-slate-200 hover:text-blue-600">
                     {sub.problem_title || "Masala"}
                   </Link>
                   <span className="text-slate-400 font-mono text-[11px]">({sub.language || "python3"})</span>
                 </div>
                 <div className="flex items-center gap-4 text-slate-500 font-mono text-[11px]">
-                  <span className="font-semibold text-emerald-600">{sub.status || "Accepted"}</span>
-                  <span>{sub.runtime_ms || 35}ms</span>
+                  <span className={`font-semibold ${sub.status === "Accepted" ? "text-emerald-600" : "text-rose-600"}`}>{sub.status}</span>
+                  {sub.runtime_ms != null && <span>{sub.runtime_ms}ms</span>}
                   <span suppressHydrationWarning>{new Date(sub.created_at || Date.now()).toLocaleDateString()}</span>
                 </div>
               </div>

@@ -40,38 +40,38 @@ export default function HomePage() {
   const pathSteps = [
     {
       title: "Python Asoslari",
-      desc: "1. O'zgaruvchilar, ma'lumot turlari, tezkor I/O",
+      desc: "1. O'zgaruvchilar, shartlar, sikllar, satrlar",
       icon: Terminal,
-      progress: "0/12",
-      href: "/tutorials/variables-and-data-types",
+      progress: "1–5 bo'lim",
+      href: "/learn/python",
     },
     {
-      title: "Python OOP",
-      desc: "2. Obyektlar, klasslar, dunder metodlar",
+      title: "Python chuqurroq",
+      desc: "2. Ro'yxatlar, dict, funksiyalar, OOP",
       icon: Box,
-      progress: "0/8",
-      href: "/tutorials/oop-fundamentals",
+      progress: "6–13 bo'lim",
+      href: "/learn/python",
     },
     {
-      title: "Ma'lumotlar Tuzilmalari",
-      desc: "3. Massivlar, stek, navbat, xesh-jadvallar",
+      title: "Algoritmik asoslar",
+      desc: "3. Rekursiya, saralash, qidiruv, tuzilmalar",
       icon: Share2,
-      progress: "0/15",
-      href: "/tutorials/arrays-and-hash-tables",
+      progress: "1–6 bo'lim",
+      href: "/learn/algorithms",
     },
     {
-      title: "Algoritmlar",
-      desc: "4. Ikkilik qidiruv, ikki ko'rsatkich, DP",
+      title: "Ilg'or algoritmlar",
+      desc: "4. Greedy, sonlar nazariyasi, DP, graflar",
       icon: Cpu,
-      progress: "0/14",
-      href: "/tutorials/binary-search-and-two-pointers",
+      progress: "7–12 bo'lim",
+      href: "/learn/algorithms",
     },
     {
-      title: "Amaliyot va Masalalar",
-      desc: "5. Real musobaqa masalalarini yeching",
+      title: "Musobaqalar va reyting",
+      desc: "5. Codeforces/LeetCode akkauntingizni bog'lang",
       icon: Trophy,
-      progress: "0/—",
-      href: "/problems",
+      progress: "Reyting",
+      href: "/ratings",
     },
   ];
 
@@ -96,7 +96,7 @@ export default function HomePage() {
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link
-              href="/tutorials"
+              href="/learn"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/25 transition-all hover:gap-3 text-sm"
             >
               Darslarni boshlash

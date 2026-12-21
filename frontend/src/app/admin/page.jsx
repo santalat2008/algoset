@@ -655,14 +655,14 @@ export default function AdminDashboardPage() {
             <Trophy className="w-3.5 h-3.5" />
             Contest Studio
           </Link>
-          <Link
-            href="/admin/learning/studio"
+          <a
+            href={`${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/api\/?$/, "")}/admin/learning/`}
             className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm shadow-emerald-500/20"
-            title="Darsliklar va toifalar studiyasi"
+            title="Darslar content/uz dan import qilinadi; boshqaruv Django Admin'da"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            Learning Studio
-          </Link>
+            Darslar (Django Admin)
+          </a>
           <Link
             href="/profile"
             className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all"

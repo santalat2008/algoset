@@ -18,7 +18,9 @@ import {
   User,
   LogOut,
   ChevronDown,
-  Shield
+  Shield,
+  CalendarClock,
+  Award
 } from "lucide-react";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
@@ -94,9 +96,11 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Bosh sahifa", icon: Layers },
-    { href: "/tutorials", label: "Qo'llanmalar", icon: BookOpen },
+    { href: "/learn", label: "O'rganish", icon: BookOpen },
     { href: "/problems", label: "Masalalar", icon: Code2 },
     { href: "/contests", label: "Musobaqalar", icon: Trophy },
+    { href: "/upcoming", label: "Kalendar", icon: CalendarClock },
+    { href: "/ratings", label: "Reyting", icon: Award },
     { href: "/progress", label: "Natijalarim", icon: BarChart2 },
   ];
 

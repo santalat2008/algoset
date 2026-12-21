@@ -1,6 +1,6 @@
 # AlgoSet — Raqobatbardosh Dasturlash va Ta'lim Platformasi
 
-AlgoSet — LeetCode uslubidagi dasturlash masalalarini yechish, mualliflik qilish (Problem Authoring), dinamik darsliklar va reytingli musobaqalarni o'tkazishga mo'ljallangan zamonaviy platforma.
+AlgoSet — LeetCode uslubidagi dasturlash masalalarini yechish, mualliflik qilish (Problem Authoring), ketma-ket ochiladigan o'quv yo'nalishlari va reytingli musobaqalarni o'tkazishga mo'ljallangan zamonaviy platforma.
 
 ---
 
@@ -36,20 +36,25 @@ Loyiha quyidagi asosiy o'zgaruvchilarni o'z ichiga oladi:
 | `POSTGRES_PORT` | `5432` | Baza porti |
 | `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | Lokal sinov uchun konsol emaili |
 | `NEXT_PUBLIC_API_URL`| `http://localhost:8000/api` | Frontend API manzili |
+| `JUDGE0_AUTH_TOKEN` | — | Backend ↔ Judge0 maxfiy tokeni (uzun tasodifiy qator) |
+| `JUDGE0_DB_PASSWORD`, `JUDGE0_REDIS_PASSWORD` | — | Judge0 ichki PostgreSQL/Redis parollari |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | bo'sh | @BotFather'dan olinadi; bo'sh bo'lsa eslatmalar o'chiq |
+| `TELEGRAM_WEBHOOK_SECRET`, `BACKEND_PUBLIC_URL` | bo'sh | Telegram webhook manzili uchun (HTTPS kerak) |
 
 > [!IMPORTANT]
 > **Production Xavfsizlik Himoyasi**: Agar `DEBUG=False` o'rnatilsa, Django startap vaqtida shablon yoki ochiq `SECRET_KEY` mavjudligini avtomatik tekshiradi va xavfsiz kalit taqdim etilmaguncha ishga tushishni to'xtatadi (`ImproperlyConfigured`).
 
 ---
 
-## 3. Dasturlash Tillari Bo'yicha Holat (Supported Languages)
+## 3. Kod ijrosi (Judge0)
 
-> [!NOTE]
-> **MVP Dasturlash Tili**: Hozirgi MVP relizida **faqat Python 3 (3.11)** to'liq ijro etiladi va baholanadi.
+Foydalanuvchi kodi faqat o'z serverimizdagi **Judge0** sandboxida bajariladi (`docker-compose.judge0.yml`).
+Yuborilgan yechim navbatga qo'yiladi (Celery + Redis), worker uni Judge0'ga yuboradi va natijani yozadi;
+frontend natija tayyor bo'lguncha holatni so'rab turadi.
 
-- **Python 3**: To'liq qo'llab-quvvatlanadi (funktsiya-asosli LeetCode formati, test keyslar, AST xavfsizlik filtrlari, timeout va xotira chegaralari).
-- **C++, Java, JavaScript**: Frontendda shablonlar mavjud, biroq judge darajasida haqiqiy `g++`, `javac` va `node` izolyatsiyasi o'rnatilmaguncha, ushbu tillar **"Tez kunda / Unavailable"** sifatida belgilangan.
-- **Backend Himoyasi**: Backend no-Python so'rovlarni qabul qilmaydi (`400 Bad Request` qaytaradi) va soxta (simulated) `Accepted` natijalar berishi butunlay bartaraf etilgan.
+- **Tillar**: Python 3 (Judge0 1.13.1'da Python **3.8**), C++ (GCC 9), Java 13, JavaScript (Node 12).
+- **Talab**: Judge0 workerlari Linux xostda **cgroup v1** bilan ishlaydi (batafsil: [docs/JUDGE0.md](docs/JUDGE0.md)).
+- Judge0 vaqtincha ishlamasa, yechim 3 marta qayta uriniladi, so'ng `Internal Error` bilan yakunlanadi.
 
 ---
 
@@ -77,50 +82,41 @@ docker compose ps
 
 ---
 
-## 5. Ma'lumotlar bazasi migratsiyalarini qo'llash (Apply Migrations)
+## 5. Migratsiyalar va kontent
 
-Baza sxemasini yangilash uchun:
+Backend konteyneri ishga tushganda (`RUN_MIGRATIONS=1`) avtomatik ravishda migratsiyalarni qo'llaydi va
+`content/uz` papkasidagi darslar va masalalarni yuklaydi. Qo'lda ishga tushirish:
 
 ```bash
 docker exec -it algoset_backend python manage.py migrate
+docker exec -it algoset_backend python manage.py import_content
 ```
+
+`import_content` idempotent: qayta ishga tushirilsa faqat o'zgarganlarni yangilaydi va foydalanuvchi yaratgan
+masalalarga tegmaydi.
 
 ---
 
-## 6. Superadmin yaratish (Create Superadmin)
+## 6. Superadmin yaratish
 
-### Xavfsiz ishlab chiqarish usuli (Production):
 ```bash
 docker exec -it algoset_backend python manage.py createsuperuser
 ```
 
-### Rivojlantirish muhiti (Development Seed):
-Lokal rivojlantirishda test hisoblarini yaratish uchun:
-```bash
-docker exec -it algoset_backend python manage.py seed_algoset
-```
-*Eslatma: Ushbu buyruq `DEBUG=False` bo'lganda standart parollar tarqalishini oldini olish uchun bloklanadi. Non-debug muhitda sinov uchun `--allow-insecure-seed` bayrog'i talab etiladi.*
-
-Standart rivojlantirish hisoblari (standart parol: `algoset123`):
-- **Superadmin**: `superadmin` (`superadmin@algoset.uz`)
-- **Admin**: `admin` (`admin@algoset.uz`)
-- **Muallif (Author)**: `author` (`author@algoset.uz`)
-- **Talaba (Student)**: `student` (`student@algoset.uz`)
-
 ---
 
-## 7. Dastlabki ma'lumotlarni yuklash (Seed Initial Content)
+## 7. O'quv yo'nalishlari va baholash
 
-Idempotent seed skripti orqali toifalar, mavzular, testlangan masalalar va musobaqalarni yuklash:
-
-```bash
-docker exec -it algoset_backend python manage.py seed_algoset
-```
-
-To'liq qayta tozalab yuklash uchun `--force` bayrog'idan foydalaning:
-```bash
-docker exec -it algoset_backend python manage.py seed_algoset --force
-```
+- **Yo'nalishlar**: Python (41 dars) → Algoritmlar (34 dars). Algoritmlar Python tugagach ochiladi.
+- **Darslarning ochilishi**: dars o'qilgan va uning barcha majburiy masalalari yechilgan bo'lsa tugallanadi;
+  keyingi dars shundan keyin ochiladi. Yopiq darsning masalalari ko'rinmaydi va yuborilmaydi (`403`).
+- **Python masalalari**: har darsda 3 ta majburiy (osondan qiyinga), ba'zilarida bonus; Judge0'da tekshiriladi.
+- **Algoritmlar masalalari**: Codeforces'da yechiladi (har darsda 3 ta majburiy), LeetCode masalalari — bonus.
+  Yechim bog'langan akkaunt orqali platforma API'si bilan tasdiqlanadi.
+- **Ballar**: Oson 10, O'rta 25, Qiyin 50; tashqi masalalar uchun Codeforces reytingi/100. Har masala bir marta.
+- **Umumiy reyting**: Codeforces va LeetCode reytinglarining (Codeforces shkalasiga o'tkazilgan) o'rtachasi.
+- **Musobaqa eslatmalari**: Codeforces/LeetCode kalendari har soatda yangilanadi; Telegram orqali eslatma.
+  Webhookni ro'yxatdan o'tkazish: `python manage.py telegram_set_webhook`.
 
 ---
 
@@ -164,59 +160,27 @@ AlgoSet uchta mustaqil, to'liq ma'lumotlar bazasi bilan integratsiya qilingan st
 - **Reyting va Natijalar Yaxlitligi**: Yakunlangan yoki reytingi hisoblangan musobaqalarning vaqti, davomiyligi va masalalar ro'yxatini o'zgartirish yoki musobaqani o'chirish taqiqlangan (`400 Bad Request`).
 - **Ommaviy Qilish Zanjiri**: Mualliflar yaratgan musobaqalarni ommaga chiqarish uchun so'rov jo'natadi, Admin/Superadmin esa qoidalari va masalalarini ko'rib chiqib tasdiqlaydi yoki qaytaradi.
 
-### 3. Learning Studio (`/admin/learning/studio`)
-- **Ko'rsatkichlar**: Toifalar, mavzular, darslar, ommaviy/shaxsiy va tasdiqlash kutayotgan darslar hisoblagichi.
-- **Darslar Boshqaruvi (Lessons)**:
-  - Mavzuga bog'lash, tartib raqami (`order`), qisqacha tavsif va boy matnli mazmun (`content_uz`, `content_en`).
-  - **HTML Sanitizatsiyasi**: Ta'limiy teglarni (`<p>`, `<code>`, `<pre>`, `<b>`, `<i>`, `<ul>`, `<ol>`, `<table>`, `<a>`) saqlaydi, ammo `<script>`, `<style>`, `<iframe>` va xavfli hodisalarni (`onclick`, `onerror`) tozalaydi.
-  - **Amaliy Masalalarni Bog'lash**: Darsga doir AlgoSet masalalarini tanlash va biriktirish; talaba darsni o'qiyotganda ushbu masalalar dars ostida avtomatik chiqadi.
-- **Mavzular (Topics) & Toifalar (Categories)**:
-  - Yangi toifalar (ikonka, tartib, faollik) va mavzular yaratish.
-  - **Kaskadli Himoya (Safe Cascade Protection)**: Ichida mavzulari bor toifani yoki ichida darslari bor mavzuni o'chirish bloklanadi va foydalanuvchiga tushunarli sabab ko'rsatiladi.
-- **Ierarxiya Ko'rinishi (Visual Hierarchy Browser)**:
-  - `Kategoriya -> Mavzu -> Dars -> Amaliy Masalalar` zanjirini to'liq ko'rish imkoniyati.
-- **Ommaviy Qilish Zanjiri**: Darslarni mustaqil `draft` holatida saqlash, ko'rib chiqishga topshirish va administrator tomonidan tasdiqlash.
+### 3. Learning Studio — to'xtatilgan
+Darslar va masalalar git'dagi `content/uz` papkasida (Markdown + TOML) saqlanadi va `import_content` bilan
+yuklanadi. Tezkor tahrirlar uchun Django Admin (`/admin/`) ishlatiladi. Masala yozish qoidalari:
+[content/uz/problems/README.md](content/uz/problems/README.md).
 
 ---
 
-## 9. Kod Ijrosi Xavfsizlik Chegaralari (Security Boundary)
+## 10. Testlar
 
-- **Subprocess Izolyatsiyasi**: Python kodi alohida subprocessda (`sys.executable -I`) bajariladi.
-- **Maxfiy O'zgaruvchilar Himoyasi**: `safe_env` faqat minimal `PATH` va til parametrlarini uzatadi; Django backend jarayonining `SECRET_KEY`, `POSTGRES_PASSWORD` kabi muhit sirlari subprocessga meros qilib berilmaydi.
-- **Hajm va Vaqt Cheklovlari**: Maksimal kod hajmi 64 KB, kiritish ma'lumotlari 100 KB, bajarilish vaqti qat'iy 5.0 soniya bilan cheklangan.
-- **Cheklov**: Subprocess kernel-level sandbox (nsjail/gVisor) emas. Shu sababli, platformani internetga ommaviy ochishdan oldin untrusted public execution uchun alohida worker izolyatsiyasi zarur.
-
----
-
-## 10. Testlarni ishga tushirish (Running Tests)
-
-### Backend Testlari (Django Test Suite):
 ```bash
-docker exec -it algoset_backend python manage.py test
+cd backend && python manage.py test core judge learning integrations notifications
+cd frontend && npm test
 ```
-*Natija: **44/44 test muvaffaqiyatli** (`OK`), shu jumladan RBAC, xavfsizlik chegaralari, Contest Studio (problem ordering, rating integrity, points) va Learning Studio (HTML sanitization, cascade protection, lesson progress) regressiya testlari.*
 
-### Frontend va Integratsiya Testlari:
-```bash
-node frontend/test_edge_cases.js
-```
-*Natija: **35/35 test muvaffaqiyatli**.*
-
-### Studiyalar Integratsiya Testlari (Contest & Learning Studios):
-```bash
-node frontend/test_studios_integration.js
-```
-*Natija: **12/12 test muvaffaqiyatli** (Dashboard ko'rsatkichlari, Darsliklar CRUD, HTML sanitizatsiyasi, Kaskadli himoya, Musobaqa yaratish, Masalalar ordering va ballar balansi, O'zgarmaslik tekshiruvlari).*
-
-### To'liq End-to-End Tekshiruv Skripti:
-```bash
-node frontend/test_complete_e2e_verification.js
-```
-*Natija: **22/22 test muvaffaqiyatli** (Haqiqiy foydalanuvchilar oqimi, xavfsizlik cheklovlari, kaskadli himoya, o'zgarmaslik, muddat validatsiyasi).*
+Tashqi xizmatlar (Judge0, Codeforces, LeetCode, Telegram) testlarda soxta (fake) klientlar bilan almashtiriladi.
 
 ---
 
 ## 11. Muammolarni bartaraf etish (Troubleshooting)
+
+- **Yechimlar `Navbatda` holatida qolib ketsa**: `docker compose logs worker judge0-server judge0-workers` ni tekshiring.
 
 - **Port bandligi (8000 yoki 3000)**:
   `docker compose down` qiling va portni band qilgan boshqa dasturlarni to'xtating.

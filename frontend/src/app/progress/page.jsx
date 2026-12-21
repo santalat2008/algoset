@@ -109,8 +109,8 @@ export default function ProgressPage() {
     );
   }
 
-  const tutorialsCompleted = userData.tutorials_progress?.completed || 0;
-  const tutorialsTotal = userData.tutorials_progress?.total || 1;
+  const tutorialsCompleted = userData.learning_progress?.completed || 0;
+  const tutorialsTotal = userData.learning_progress?.total || 1;
   const problemsSolved = userData.problems_progress?.solved || userData.solved_problems_count || 0;
   const problemsTotal = userData.problems_progress?.total || 1;
   const contestsJoined = userData.contests_progress?.joined || userData.contests_joined_count || 0;
@@ -258,7 +258,7 @@ export default function ProgressPage() {
               O'quv yo'nalishlari holati
             </h3>
             <Link
-              href="/tutorials"
+              href="/learn"
               className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 flex items-center gap-1"
             >
               Barcha darslar

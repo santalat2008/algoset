@@ -22,42 +22,47 @@ import {
   Edit
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { pollSubmission, statusLabel } from "@/lib/learn.mjs";
 
 const STARTER_CODES = {
-  python3: `class Solution:
-    def twoSum(self, nums: list[int], target: int) -> list[int]:
-        pass
+  python3: `# Kirish ma'lumotlarini input() bilan o'qing, javobni print() bilan chiqaring
+n = int(input())
+print(n)
 `,
-  cpp: `#include <vector>
+  cpp: `#include <bits/stdc++.h>
 using namespace std;
 
-class Solution {
-public:
-    vector<int> twoSum(vector<int>& nums, int target) {
-        
-    }
-};
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long n;
+    cin >> n;
+    cout << n << "\\n";
+    return 0;
+}
 `,
-  java: `class Solution {
-    public int[] twoSum(int[] nums, int target) {
-        
+  java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        long n = Long.parseLong(br.readLine().trim());
+        System.out.println(n);
     }
 }
 `,
-  javascript: `/**
- * @param {number[]} nums
- * @param {number} target
- * @return {number[]}
- */
-var twoSum = function(nums, target) {
-    
-};
-`
+  javascript: `const lines = require("fs").readFileSync(0, "utf8").split("\\n");
+const n = Number(lines[0]);
+console.log(n);
+`,
 };
 
 export default function ProblemDetailPage() {
   const { slug } = useParams();
   const [problem, setProblem] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [lessonLink, setLessonLink] = useState(null);
   const [activeTab, setActiveTab] = useState("description");
   const [testCaseTab, setTestCaseTab] = useState("cases");
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
@@ -85,41 +90,6 @@ export default function ProblemDetailPage() {
 
   const textareaRef = useRef(null);
 
-  const defaultProblem = {
-    id: 1,
-    slug: "two-sum",
-    title_uz: "Two Sum (Ikkita son yig'indisi)",
-    title_en: "Two Sum",
-    difficulty: "Oson",
-    solved_count: 1250,
-    acceptance_rate: 98,
-    statement_uz: `
-      <p class="leading-relaxed">Butun sonlardan iborat <code>nums</code> massivi va <code>target</code> butun soni berilgan. Yig'indisi <code>target</code> ga teng bo'lgan ikkita sonning indekslarini massiv ko'rinishida qaytaring.</p>
-      <p class="mt-3 leading-relaxed">Har doim aniq <strong>bitta to'g'ri yechim</strong> mavjud deb hisoblashingiz mumkin. Bitta elementdan ikki marta foydalanish taqiqlanadi.</p>
-      <div class="mt-4 p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-mono text-xs space-y-2">
-        <p class="font-bold text-slate-900 dark:text-white">1-misol:</p>
-        <p><strong>Kiritish:</strong> nums = [2, 7, 11, 15], target = 9</p>
-        <p><strong>Chiqarish:</strong> [0, 1]</p>
-        <p class="text-slate-500 dark:text-slate-400">Izoh: nums[0] + nums[1] == 9 bo'lgani uchun [0, 1] qaytariladi.</p>
-      </div>
-      <div class="mt-3 p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-mono text-xs space-y-2">
-        <p class="font-bold text-slate-900 dark:text-white">2-misol:</p>
-        <p><strong>Kiritish:</strong> nums = [3, 2, 4], target = 6</p>
-        <p><strong>Chiqarish:</strong> [1, 2]</p>
-      </div>
-      <div class="mt-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-        <p class="font-bold text-slate-800 dark:text-slate-200">Cheklovlar:</p>
-        <p>• 2 &le; nums.length &le; 10<sup>4</sup></p>
-        <p>• -10<sup>9</sup> &le; nums[i] &le; 10<sup>9</sup></p>
-        <p>• -10<sup>9</sup> &le; target &le; 10<sup>9</sup></p>
-      </div>
-    `,
-    starter_code: STARTER_CODES.python3,
-    sample_test_cases: [
-      { input: "[2, 7, 11, 15]\n9", output: "[0, 1]" },
-      { input: "[3, 2, 4]\n6", output: "[1, 2]" },
-    ],
-  };
 
   useEffect(() => {
     const saved = localStorage.getItem("algoset_editor_settings");
@@ -147,13 +117,15 @@ export default function ProblemDetailPage() {
             setCustomInput(data.sample_test_cases[0].input);
           }
         } else {
-          setProblem(defaultProblem);
-          setCustomInput(defaultProblem.sample_test_cases[0].input);
+          setLoadError({ detail: "Masala topilmadi." });
         }
-      } catch {
-        setProblem(defaultProblem);
-        setCustomInput(defaultProblem.sample_test_cases[0].input);
+      } catch (err) {
+        setLoadError({ detail: err.message || "Masala topilmadi.", locked: !!err.data?.locked });
       }
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("track") && params.get("lesson")) {
+      setLessonLink(`/learn/${params.get("track")}/${params.get("lesson")}`);
     }
     loadProblem();
   }, [slug]);
@@ -236,8 +208,21 @@ export default function ProblemDetailPage() {
     setRunResult(null);
     try {
       const currentCode = codes[language] || "";
-      const res = await api.submitCode(slug, currentCode, null, language);
-      setRunResult(res);
+      const created = await api.submitCode(slug, currentCode, null, language);
+      setRunResult({ ...created, pending: !created.is_final });
+      const res = created.is_final
+        ? created
+        : await pollSubmission((id) => api.getSubmission(id), created.id, {
+            onUpdate: (sub) => { if (!sub.is_final) setRunResult({ ...sub, pending: true }); },
+          });
+      setRunResult({
+        ...res,
+        status: res.is_final ? res.status : "Tekshiruv uzoq davom etmoqda — natijani \"Urinishlar\" bo'limida ko'ring",
+        pending: false,
+        error: res.error_output || res.error,
+        passed: res.passed_cases,
+        total: res.total_cases,
+      });
       api.getProblemSubmissions(slug).then((subs) => {
         if (subs && subs.length) setSubmissions(subs);
       });
@@ -251,7 +236,25 @@ export default function ProblemDetailPage() {
     }
   }
 
-  const p = problem || defaultProblem;
+  if (loadError) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">{loadError.locked ? "Masala hali yopiq" : "Masala topilmadi"}</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{loadError.detail}</p>
+        <div className="flex justify-center gap-3">
+          {lessonLink && <Link href={lessonLink} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">Darsga qaytish</Link>}
+          <Link href={loadError.locked ? "/learn" : "/problems"} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold">
+            {loadError.locked ? "O'rganish yo'nalishlari" : "Masalalar ro'yxati"}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (!problem) {
+    return <div className="max-w-xl mx-auto px-4 py-16 text-center text-sm text-slate-500">Yuklanmoqda...</div>;
+  }
+
+  const p = problem;
   const currentCode = codes[language] || "";
   const codeLines = currentCode.split("\n");
 
@@ -269,9 +272,9 @@ export default function ProblemDetailPage() {
           <div className="flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-1">
               <Link
-                href="/problems"
+                href={lessonLink || "/problems"}
                 className="p-2 -ml-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
-                title="Masalalar ro'yxatiga qaytish"
+                title={lessonLink ? "Darsga qaytish" : "Masalalar ro'yxatiga qaytish"}
               >
                 <ArrowLeft className="w-4 h-4" />
               </Link>
@@ -330,13 +333,13 @@ export default function ProblemDetailPage() {
                     {p.title_uz || p.title_en}
                   </h1>
                   <div className="mt-2 flex items-center gap-4 text-xs text-slate-400">
-                    <span>Yechganlar: {p.solved_count || 1200}</span>
-                    <span>Qabul foizi: {p.acceptance_rate || 98}%</span>
+                    <span>Yechganlar: {p.solved_count ?? 0}</span>
+                    {p.acceptance_rate != null && <span>Qabul foizi: {p.acceptance_rate}%</span>}
                   </div>
                 </div>
 
                 <div
-                  className="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed"
+                  className="lesson-body text-slate-700 dark:text-slate-300"
                   dangerouslySetInnerHTML={{ __html: p.statement_uz || p.statement_en }}
                 />
               </div>
@@ -527,9 +530,12 @@ export default function ProblemDetailPage() {
                   <span className={`font-bold ${
                     runResult.status === "Accepted"
                       ? "text-emerald-400"
-                      : "text-rose-400"
+                      : runResult.pending
+                        ? "text-amber-400 animate-pulse"
+                        : "text-rose-400"
                   }`}>
-                    {runResult.status === "Accepted" ? "Qabul qilindi (Accepted)" : runResult.status}
+                    {runResult.status === "Accepted" ? "Qabul qilindi (Accepted)" : statusLabel(runResult.status)}
+                    {runResult.total ? ` · ${runResult.passed ?? 0}/${runResult.total} test` : ""}
                   </span>
                   {runResult.runtime_ms !== undefined && (
                     <span className="text-slate-400 font-mono">({runResult.runtime_ms}ms)</span>
