@@ -117,7 +117,7 @@ export default function HomePage() {
             <div className="bg-slate-950 rounded-2xl p-5 text-white shadow-2xl relative overflow-hidden border border-slate-800">
               <div className="flex items-center justify-between pb-3 border-b border-slate-800 text-xs font-mono text-slate-400">
                 <span className="text-blue-400 font-bold">solution.py</span>
-                <span>Python 3.11</span>
+                <span>Python 3</span>
               </div>
               <pre className="font-mono text-xs text-slate-300 py-4 leading-relaxed overflow-x-auto">
                 <code>{`class Solution:
@@ -138,7 +138,7 @@ export default function HomePage() {
                   Qabul qilindi (Accepted)
                 </div>
                 <Link
-                  href="/problems/two-sum"
+                  href="/learn/python"
                   className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-all"
                 >
                   Kodni sinash &rarr;

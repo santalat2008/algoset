@@ -375,12 +375,14 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
     user_status = serializers.SerializerMethodField()
     sample_test_cases = serializers.SerializerMethodField()
     hidden_test_cases = serializers.SerializerMethodField()
+    execution_mode = serializers.SerializerMethodField()
 
     class Meta:
         model = Problem
         fields = [
             "id",
             "slug",
+            "execution_mode",
             "title_uz",
             "title_en",
             "statement_uz",
@@ -405,6 +407,13 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
             "solved_count",
             "submission_count",
         ]
+
+    def get_execution_mode(self, obj) -> str:
+        """"function" problems are Python-only; "standard_io" ones accept every Judge0 language."""
+        from judge.grading import active_version
+
+        version = active_version(obj)
+        return version.execution_mode if version else ProblemVersion.ExecutionMode.FUNCTION
 
     def get_user_status(self, obj) -> str:
         request = self.context.get("request")

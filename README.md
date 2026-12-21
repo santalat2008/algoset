@@ -107,7 +107,7 @@ docker exec -it algoset_backend python manage.py createsuperuser
 
 ## 7. O'quv yo'nalishlari va baholash
 
-- **Yo'nalishlar**: Python (41 dars) → Algoritmlar (34 dars). Algoritmlar Python tugagach ochiladi.
+- **Yo'nalishlar**: Python (40 dars) → Algoritmlar (34 dars). Algoritmlar Python tugagach ochiladi.
 - **Darslarning ochilishi**: dars o'qilgan va uning barcha majburiy masalalari yechilgan bo'lsa tugallanadi;
   keyingi dars shundan keyin ochiladi. Yopiq darsning masalalari ko'rinmaydi va yuborilmaydi (`403`).
 - **Python masalalari**: har darsda 3 ta majburiy (osondan qiyinga), ba'zilarida bonus; Judge0'da tekshiriladi.

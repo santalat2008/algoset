@@ -397,10 +397,10 @@ export default function ProblemDetailPage() {
                 onChange={(e) => setLanguage(e.target.value)}
                 className="bg-slate-900 text-slate-200 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
-                <option value="python3">Python 3.11 (Faol)</option>
-                <option value="cpp" disabled>C++ (Tez kunda / Unavailable)</option>
-                <option value="java" disabled>Java (Tez kunda / Unavailable)</option>
-                <option value="javascript" disabled>JavaScript (Tez kunda / Unavailable)</option>
+                <option value="python3">Python 3.8</option>
+                <option value="cpp" disabled={p.execution_mode !== "standard_io"}>C++ (GCC 9)</option>
+                <option value="java" disabled={p.execution_mode !== "standard_io"}>Java 13</option>
+                <option value="javascript" disabled={p.execution_mode !== "standard_io"}>JavaScript (Node 12)</option>
               </select>
 
               <button
