@@ -1,0 +1,169 @@
+from io import StringIO
+from pathlib import Path
+
+from django.core.management import call_command
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from core.models import Problem, ProblemVersion, Submission, TestCase as ProblemTestCase, User, VisibilityStatus
+from judge.testing import LocalTestExecutor, use_executor
+from learning import services
+from learning.management.commands.import_content import default_content_root
+from learning.models import Lesson, LessonProblem, Module, PointsLedger, Solve, Track, UserLessonState
+
+
+def stdio_problem(slug, difficulty="Easy", tests=(("2 3", "5"),), author=None):
+    author = author or User.objects.get_or_create(username="content", defaults={"email": "c@x.uz"})[0]
+    problem = Problem.objects.create(
+        slug=slug, title_uz=slug, title_en=slug, statement_uz="s", statement_en="s",
+        difficulty=difficulty, author=author, visibility=VisibilityStatus.PUBLIC,
+    )
+    version = ProblemVersion.objects.create(
+        problem=problem, version_number=1, is_published=True, status=ProblemVersion.Status.PUBLISHED,
+        execution_mode=ProblemVersion.ExecutionMode.STANDARD_IO, checker_type=ProblemVersion.CheckerType.NORMALIZED,
+        time_limit_ms=2000,
+    )
+    for i, (inp, out) in enumerate(tests, start=1):
+        ProblemTestCase.objects.create(version=version, input_data=inp, expected_output=out, is_sample=(i == 1), order=i)
+    return problem
+
+
+SUM_SOLUTION = "a, b = map(int, input().split())\nprint(a + b)\n"
+
+
+class GatingTests(APITestCase):
+    def setUp(self):
+        self.python = Track.objects.create(slug="python", title="Python", order=1)
+        self.algo = Track.objects.create(slug="algorithms", title="Algoritmlar", order=2, requires_track=self.python)
+        m1 = Module.objects.create(track=self.python, slug="py-m1", title="M1", order=1)
+        m2 = Module.objects.create(track=self.python, slug="py-m2", title="M2", order=2)
+        am = Module.objects.create(track=self.algo, slug="algo-m1", title="A1", order=1)
+        self.l1 = Lesson.objects.create(module=m1, slug="l1", title="L1", order=1, body_html="<p>1</p>")
+        self.l2 = Lesson.objects.create(module=m1, slug="l2", title="L2", order=2, body_html="<p>2</p>")
+        self.l3 = Lesson.objects.create(module=m2, slug="l3", title="L3", order=1, body_html="<p>3</p>")
+        self.a1 = Lesson.objects.create(module=am, slug="a1", title="A1", order=1, body_html="<p>a</p>")
+        self.req_easy = stdio_problem("sum-easy", "Easy")
+        self.req_hard = stdio_problem("sum-hard", "Hard")
+        self.bonus = stdio_problem("sum-bonus", "Medium")
+        LessonProblem.objects.create(lesson=self.l2, problem=self.req_easy, order=1, is_required=True)
+        LessonProblem.objects.create(lesson=self.l2, problem=self.req_hard, order=2, is_required=True)
+        LessonProblem.objects.create(lesson=self.l2, problem=self.bonus, order=3, is_required=False)
+        self.student = User.objects.create_user(username="stu", email="stu@x.uz", password="pw-123456!")
+        self.client.force_authenticate(self.student)
+
+    def submit(self, problem, code=SUM_SOLUTION):
+        with use_executor(LocalTestExecutor()):
+            res = self.client.post(f"/api/problems/{problem.slug}/submit/", {"code": code}, format="json")
+        return res
+
+    def test_only_first_lesson_is_open_for_a_new_user(self):
+        self.assertEqual(self.client.get("/api/learn/lessons/l1/").status_code, 200)
+        res = self.client.get("/api/learn/lessons/l2/")
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res.data["previous_lesson"], "l1")
+        self.assertEqual(self.client.post("/api/learn/lessons/l2/read/").status_code, 403)
+        track = self.client.get("/api/learn/tracks/python/").data
+        states = [l["state"] for m in track["modules"] for l in m["lessons"]]
+        self.assertEqual(states, ["unlocked", "locked", "locked"])
+
+    def test_reading_a_lesson_without_required_problems_completes_it(self):
+        res = self.client.post("/api/learn/lessons/l1/read/")
+        self.assertTrue(res.data["completed"])
+        self.assertEqual(self.client.get("/api/learn/lessons/l2/").status_code, 200)
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 403)
+
+    def test_problems_of_locked_lessons_are_blocked(self):
+        self.assertEqual(self.client.get(f"/api/problems/{self.req_easy.slug}/").status_code, 403)
+        self.assertEqual(self.submit(self.req_easy).status_code, 403)
+        self.assertEqual(Submission.objects.count(), 0)
+        listed = self.client.get("/api/problems/").data
+        slugs = [p["slug"] for p in (listed["results"] if "results" in listed else listed)]
+        self.assertNotIn(self.req_easy.slug, slugs)
+
+    def test_next_lesson_unlocks_only_after_all_required_problems(self):
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.client.post("/api/learn/lessons/l2/read/")
+        self.assertEqual(self.submit(self.req_easy).data["status"], Submission.Status.ACCEPTED)
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 403)
+        lesson = self.client.get("/api/learn/lessons/l2/").data
+        self.assertEqual((lesson["required_solved"], lesson["required_total"]), (1, 2))
+
+        wrong = self.submit(self.req_hard, code="print(0)")
+        self.assertEqual(wrong.data["status"], Submission.Status.WRONG_ANSWER)
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 403)
+
+        self.submit(self.req_hard)
+        # bonus problem is not needed
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 200)
+        self.assertTrue(UserLessonState.objects.get(user=self.student, lesson=self.l2).completed_at)
+
+    def test_solving_before_reading_completes_on_read(self):
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.submit(self.req_easy)
+        self.submit(self.req_hard)
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 403)
+        self.assertTrue(self.client.post("/api/learn/lessons/l2/read/").data["completed"])
+        self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 200)
+
+    def test_points_by_difficulty_awarded_once(self):
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.submit(self.req_easy)
+        self.submit(self.req_easy)
+        self.submit(self.req_hard)
+        self.submit(self.bonus)
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.xp, 10 + 50 + 25)
+        self.assertEqual(Solve.objects.filter(user=self.student).count(), 3)
+        self.assertEqual(PointsLedger.objects.filter(user=self.student).count(), 3)
+        res = self.client.get("/api/learn/me/points/")
+        self.assertEqual(res.data["total"], 85)
+
+    def test_completion_is_permanent_and_cannot_be_toggled(self):
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.assertEqual(services.lesson_state(self.student, self.l1), services.COMPLETED)
+
+    def test_second_track_requires_the_first(self):
+        res = self.client.get("/api/learn/lessons/a1/")
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res.data["required_track"], "python")
+        tracks = {t["slug"]: t for t in self.client.get("/api/learn/tracks/").data}
+        self.assertFalse(tracks["algorithms"]["is_unlocked"])
+        for lesson in (self.l1, self.l2, self.l3):
+            UserLessonState.objects.update_or_create(user=self.student, lesson=lesson, defaults={"read_at": "2026-01-01T00:00Z", "completed_at": "2026-01-01T00:00Z"})
+        self.assertEqual(self.client.get("/api/learn/lessons/a1/").status_code, 200)
+
+    def test_admin_bypasses_gating(self):
+        admin = User.objects.create_user(username="adm", email="adm@x.uz", password="pw-123456!", role=User.Role.ADMIN)
+        self.client.force_authenticate(admin)
+        self.assertEqual(self.client.get("/api/learn/lessons/a1/").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/problems/{self.req_hard.slug}/").status_code, 200)
+
+    def test_anonymous_sees_map_and_first_lesson_only(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get("/api/learn/tracks/").status_code, 200)
+        self.assertEqual(self.client.get("/api/learn/lessons/l1/").status_code, 200)
+        self.assertEqual(self.client.get("/api/learn/lessons/l2/").status_code, 403)
+
+
+class ImportContentTests(APITestCase):
+    def test_imports_the_whole_curriculum_idempotently(self):
+        out = StringIO()
+        call_command("import_content", stdout=out)
+        self.assertEqual(Track.objects.count(), 2)
+        self.assertEqual(Lesson.objects.filter(module__track__slug="python").count(), 40)
+        self.assertEqual(Lesson.objects.filter(module__track__slug="algorithms").count(), 34)
+        self.assertEqual(Track.objects.get(slug="algorithms").requires_track.slug, "python")
+        first = Lesson.objects.get(slug="py-dastur-nima")
+        self.assertIn("<h1>", first.body_html)
+        self.assertNotIn("<script", first.body_html)
+        versions = ProblemVersion.objects.count()
+
+        out2 = StringIO()
+        call_command("import_content", stdout=out2)
+        self.assertIn("(0 changed)", out2.getvalue())
+        self.assertIn("(0 new test versions)", out2.getvalue())
+        self.assertEqual(ProblemVersion.objects.count(), versions)
+
+    def test_content_root_exists(self):
+        self.assertTrue((Path(default_content_root()) / "README.md").exists())

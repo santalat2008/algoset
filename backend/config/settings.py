@@ -59,6 +59,8 @@ INSTALLED_APPS = [
     "django_filters",
     "core",
     "judge",
+    "learning",
+    "integrations",
 ]
 
 MIDDLEWARE = [

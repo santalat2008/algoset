@@ -1,8 +1,8 @@
-Django==5.0.6
-djangorestframework==3.15.1
-djangorestframework-simplejwt==5.3.1
-django-cors-headers==4.3.1
-django-filter==24.2
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.17
+djangorestframework-simplejwt>=5.5,<5.6
+django-cors-headers>=4.7,<5
+django-filter>=25.1,<26
 psycopg2-binary==2.9.9
 gunicorn==22.0.0
 # Background jobs (judge queue, integration sync, notifications)

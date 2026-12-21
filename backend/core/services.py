@@ -275,6 +275,10 @@ def apply_submission_result(submission: Submission) -> None:
                 part.save()
 
     record_user_activity(user)
+    if is_accepted:
+        from learning.services import record_internal_solve
+
+        record_internal_solve(user, problem)
 
 
 def calculate_elo_delta(rating_a: int, rating_b: int, actual_score: float, k: int = 32) -> int:

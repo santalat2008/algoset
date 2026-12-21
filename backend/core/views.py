@@ -88,6 +88,15 @@ from judge.grading import (
     validate_problem_version,
 )
 from judge.tasks import enqueue_submission
+from learning.models import Lesson as CourseLesson, UserLessonState
+from learning.services import can_access_problem
+
+
+def locked_problem_response():
+    return Response(
+        {"detail": "Bu masala hali yopiq darsga tegishli. Avval oldingi darslarni tugating.", "locked": True},
+        status=status.HTTP_403_FORBIDDEN,
+    )
 
 
 class RegisterView(generics.CreateAPIView):
@@ -159,6 +168,10 @@ class MeView(APIView):
         data["problems_progress"] = {"solved": len(solved_ids), "total": total_problems}
         data["contests_progress"] = {"joined": data["contests_joined_count"], "total": total_contests}
         data["recent_activity"] = SubmissionSerializer(recent_submissions, many=True).data
+        data["learning_progress"] = {
+            "completed": UserLessonState.objects.filter(user=user, completed_at__isnull=False, lesson__is_published=True).count(),
+            "total": CourseLesson.objects.filter(is_published=True).count(),
+        }
         return Response(data)
 
     def patch(self, request):
@@ -212,7 +225,7 @@ class PlatformStatsView(APIView):
 
     def get(self, request):
         return Response({
-            "tutorials_count": Topic.objects.count(),
+            "tutorials_count": CourseLesson.objects.filter(is_published=True).count(),
             "problems_count": Problem.objects.filter(visibility=VisibilityStatus.PUBLIC).count(),
             "contests_count": Contest.objects.filter(visibility=VisibilityStatus.PUBLIC).count(),
             "active_learners_count": User.objects.count(),
@@ -654,6 +667,23 @@ class ProblemViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(author=self.request.user, visibility=VisibilityStatus.PRIVATE)
 
+    def retrieve(self, request, *args, **kwargs):
+        problem = self.get_object()
+        if not can_access_problem(request.user, problem):
+            return locked_problem_response()
+        return super().retrieve(request, *args, **kwargs)
+
+    def list(self, request, *args, **kwargs):
+        # Lesson problems are reached through the learning path, not the open problemset.
+        self._hide_lesson_problems = request.query_params.get("include_lessons") not in ("1", "true")
+        return super().list(request, *args, **kwargs)
+
+    def filter_queryset(self, queryset):
+        qs = super().filter_queryset(queryset)
+        if getattr(self, "_hide_lesson_problems", False):
+            qs = qs.filter(lesson_links__isnull=True)
+        return qs
+
     @action(detail=False, methods=["get"], permission_classes=[AllowAny])
     def tags(self, request):
         tags = Tag.objects.annotate(
@@ -1058,6 +1088,8 @@ class ProblemViewSet(viewsets.ModelViewSet):
     def run(self, request, slug=None):
         """Run code against the sample tests (or a custom input). Nothing is stored."""
         problem = self.get_object()
+        if not can_access_problem(request.user, problem):
+            return locked_problem_response()
         code = request.data.get("code", "")
         custom_input = request.data.get("custom_input")
         language = request.data.get("language", "python3")
@@ -1074,6 +1106,8 @@ class ProblemViewSet(viewsets.ModelViewSet):
     def submit(self, request, slug=None):
         """Store a submission and queue it for judging. Poll /api/submissions/<id>/ for the verdict."""
         problem = self.get_object()
+        if not can_access_problem(request.user, problem):
+            return locked_problem_response()
         code = request.data.get("code", "")
         language = request.data.get("language", "python3")
         err = language_error(language, problem)
