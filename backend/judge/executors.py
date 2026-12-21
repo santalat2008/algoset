@@ -33,6 +33,10 @@ class ExecutionUnavailable(Exception):
     """Raised when no sandbox is available to run code."""
 
 
+class TransientExecutorError(Exception):
+    """The sandbox failed temporarily (network, timeout). The job may be retried."""
+
+
 @dataclass
 class ExecCase:
     stdin: str

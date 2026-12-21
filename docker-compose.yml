@@ -1,3 +1,18 @@
+include:
+  - docker-compose.judge0.yml
+
+x-backend: &backend
+  build: ./backend
+  restart: always
+  env_file: .env
+  environment:
+    REDIS_URL: redis://redis:6379/0
+    JUDGE0_URL: http://judge0-server:2358
+    CONTENT_ROOT: /content/uz
+  volumes:
+    - ./backend:/app
+    - ./content:/content:ro
+
 services:
   db:
     image: postgres:16-alpine
@@ -9,21 +24,47 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  backend:
-    build: ./backend
-    container_name: algoset_backend
+  redis:
+    image: redis:7-alpine
+    container_name: algoset_redis
     restart: always
-    env_file: .env
-    command: >
-      sh -c "python wait_for_db.py &&
-             python manage.py migrate &&
-             python manage.py runserver 0.0.0.0:8000"
-    volumes:
-      - ./backend:/app
+
+  backend:
+    <<: *backend
+    container_name: algoset_backend
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
     ports:
       - "8000:8000"
     depends_on:
       - db
+      - redis
+
+  worker:
+    <<: *backend
+    container_name: algoset_worker
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JUDGE0_URL: http://judge0-server:2358
+      CONTENT_ROOT: /content/uz
+      RUN_MIGRATIONS: "0"
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "4"]
+    depends_on:
+      - backend
+      - redis
+      - judge0-server
+
+  beat:
+    <<: *backend
+    container_name: algoset_beat
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JUDGE0_URL: http://judge0-server:2358
+      CONTENT_ROOT: /content/uz
+      RUN_MIGRATIONS: "0"
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on:
+      - backend
+      - redis
 
   frontend:
     build: ./frontend

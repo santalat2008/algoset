@@ -14,7 +14,7 @@ from django.utils import timezone
 from core.models import Problem, ProblemVersion, Submission, TestCase, ValidationResult, ValidationRun
 
 from . import executors
-from .executors import ExecCase, ExecutionUnavailable, RunResult, SUPPORTED_LANGUAGES, get_executor
+from .executors import ExecCase, ExecutionUnavailable, RunResult, SUPPORTED_LANGUAGES, TransientExecutorError, get_executor
 from .harness import build_checker_program, build_program, checker_stdin
 
 logger = logging.getLogger(__name__)
@@ -212,7 +212,7 @@ def _preflight(code: str, language: str, problem: Problem | None, total: int) ->
     return None
 
 
-def grade(code: str, language: str, problem: Problem, samples_only: bool = False) -> dict:
+def grade(code: str, language: str, problem: Problem, samples_only: bool = False, raise_transient: bool = False) -> dict:
     """Run ``code`` against the active version's test cases and return a verdict dict."""
     version = active_version(problem)
     cfg = _settings_of(version)
@@ -234,6 +234,11 @@ def grade(code: str, language: str, problem: Problem, samples_only: bool = False
         results = get_executor().run(program, language, exec_cases)
     except ExecutionUnavailable as exc:
         return _error_result(Submission.Status.INTERNAL_ERROR, str(exc), total)
+    except TransientExecutorError:
+        if raise_transient:
+            raise
+        logger.exception("Sandbox temporarily unavailable while grading %s", problem.slug)
+        return _error_result(Submission.Status.INTERNAL_ERROR, "Tekshiruv tizimi vaqtincha band. Birozdan so'ng qayta urinib ko'ring.", total)
     except Exception:  # noqa: BLE001 - sandbox/network failure must not crash the request or worker
         logger.exception("Executor failure while grading %s", problem.slug)
         return _error_result(Submission.Status.INTERNAL_ERROR, "Tekshiruv tizimida vaqtinchalik xatolik. Birozdan so'ng qayta urinib ko'ring.", total)
@@ -311,9 +316,9 @@ def run_custom_input(code: str, language: str, problem: Problem, custom_input: s
     }
 
 
-def judge_submission(submission: Submission) -> Submission:
+def judge_submission(submission: Submission, raise_transient: bool = False) -> Submission:
     """Grade a stored submission and persist the verdict."""
-    result = grade(submission.code, submission.language, submission.problem)
+    result = grade(submission.code, submission.language, submission.problem, raise_transient=raise_transient)
     submission.status = result["status"]
     submission.passed_cases = result["passed"]
     submission.total_cases = result["total"]

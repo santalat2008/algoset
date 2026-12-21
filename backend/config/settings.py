@@ -303,3 +303,25 @@ LOGGING = {
         },
     },
 }
+
+# ------------------------------------------------------------------------------
+# Background jobs (Celery + Redis)
+# ------------------------------------------------------------------------------
+# Without REDIS_URL, tasks run eagerly in-process (local dev and tests).
+REDIS_URL = os.environ.get("REDIS_URL", "")
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_RESULT_BACKEND = None
+CELERY_TASK_ALWAYS_EAGER = not bool(REDIS_URL)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "requeue-stale-submissions": {"task": "judge.tasks.requeue_stale_submissions", "schedule": 300.0},
+}
+
+# ------------------------------------------------------------------------------
+# Learning content and points
+# ------------------------------------------------------------------------------
+CONTENT_ROOT = Path(os.environ.get("CONTENT_ROOT", BASE_DIR.parent / "content" / "uz"))
+POINTS_BY_DIFFICULTY = {"Easy": 10, "Medium": 25, "Hard": 50}

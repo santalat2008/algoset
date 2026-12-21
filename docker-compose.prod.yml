@@ -1,3 +1,6 @@
+include:
+  - docker-compose.judge0.yml
+
 services:
   db:
     image: postgres:16-alpine
@@ -22,10 +25,15 @@ services:
     restart: unless-stopped
     env_file: .env
     command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "2", "--timeout", "60"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JUDGE0_URL: http://judge0-server:2358
+      CONTENT_ROOT: /content/uz
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - /var/www/algoset/staticfiles:/app/staticfiles
+      - ./content:/content:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/stats/"]
       interval: 10s
@@ -35,6 +43,56 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    container_name: algoset_redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: algoset_worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JUDGE0_URL: http://judge0-server:2358
+      CONTENT_ROOT: /content/uz
+      RUN_MIGRATIONS: "0"
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "4"]
+    volumes:
+      - ./content:/content:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      judge0-server:
+        condition: service_started
+
+  beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: algoset_beat
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JUDGE0_URL: http://judge0-server:2358
+      RUN_MIGRATIONS: "0"
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   frontend:
     build:
