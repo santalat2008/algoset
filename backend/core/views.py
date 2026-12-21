@@ -81,6 +81,8 @@ from .services import (
     publish_problem_version,
 )
 from judge.grading import (
+    active_version,
+    version_cases,
     generate_testcase_outputs,
     grade,
     language_error,
@@ -1096,6 +1098,8 @@ class ProblemViewSet(viewsets.ModelViewSet):
         err = language_error(language, problem)
         if err:
             return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
+        if custom_input is None and not version_cases(active_version(problem), samples_only=True):
+            custom_input = ""  # no public samples (e.g. "predict the output" tasks): just run the program
         if custom_input is not None:
             result = run_custom_input(code, language, problem, custom_input)
         else:

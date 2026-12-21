@@ -167,3 +167,69 @@ class ImportContentTests(APITestCase):
 
     def test_content_root_exists(self):
         self.assertTrue((Path(default_content_root()) / "README.md").exists())
+
+
+class ImportedPythonTrackTests(APITestCase):
+    """End-to-end on the real curriculum: import, gate, solve, unlock."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("import_content", stdout=StringIO())
+
+    def test_every_python_lesson_has_three_required_problems(self):
+        for lesson in Lesson.objects.filter(module__track__slug="python"):
+            required = lesson.lesson_problems.filter(is_required=True).count()
+            self.assertGreaterEqual(required, 3, lesson.slug)
+            diffs = [lp.problem.difficulty for lp in lesson.lesson_problems.filter(is_required=True).order_by("order")]
+            rank = {"Easy": 0, "Medium": 1, "Hard": 2}
+            self.assertEqual(diffs, sorted(diffs, key=rank.get), f"{lesson.slug}: required problems must go easy -> hard")
+
+    def test_lesson_problems_are_published_stdio_with_samples(self):
+        problems = Problem.objects.filter(lesson_links__lesson__module__track__slug="python").distinct()
+        self.assertGreaterEqual(problems.count(), 120)
+        for p in problems:
+            v = p.versions.get(is_published=True)
+            self.assertEqual(v.execution_mode, ProblemVersion.ExecutionMode.STANDARD_IO)
+            self.assertTrue(v.reference_solution.strip(), p.slug)
+            self.assertTrue(v.test_cases.exists(), p.slug)
+
+    def test_import_never_overwrites_user_problems(self):
+        user = User.objects.create_user(username="owner", email="o@x.uz", password="pw-123456!")
+        Problem.objects.filter(slug="py-salom-dunyo").update(author=user)
+        with self.assertRaises(Exception):
+            call_command("import_content", stdout=StringIO())
+
+    def test_student_walks_first_lessons(self):
+        student = User.objects.create_user(username="walker", email="w@x.uz", password="pw-123456!")
+        self.client.force_authenticate(student)
+        lessons = services.ordered_lessons(Track.objects.get(slug="python"))
+        first, second = lessons[0], lessons[1]
+        self.assertEqual(self.client.get(f"/api/learn/lessons/{second.slug}/").status_code, 403)
+        detail = self.client.get(f"/api/learn/lessons/{first.slug}/").data
+        self.assertEqual(detail["required_total"], 3)
+        self.assertFalse(self.client.post(f"/api/learn/lessons/{first.slug}/read/").data["completed"])
+        with use_executor(LocalTestExecutor()):
+            for item in detail["problems"]:
+                v = Problem.objects.get(slug=item["slug"]).versions.get(is_published=True)
+                res = self.client.post(f"/api/problems/{item['slug']}/submit/", {"code": v.reference_solution}, format="json")
+                self.assertEqual(res.data["status"], Submission.Status.ACCEPTED, item["slug"])
+        self.assertEqual(self.client.get(f"/api/learn/lessons/{second.slug}/").status_code, 200)
+        student.refresh_from_db()
+        self.assertEqual(student.xp, 30)
+
+
+class ReferenceSolutionTests(APITestCase):
+    """Every authored problem's reference solution must pass its own tests through the real grader."""
+
+    def test_all_reference_solutions_accepted(self):
+        from judge.grading import grade
+
+        call_command("import_content", stdout=StringIO())
+        failures = []
+        with use_executor(LocalTestExecutor()):
+            for p in Problem.objects.filter(lesson_links__isnull=False).distinct().order_by("slug"):
+                v = p.versions.get(is_published=True)
+                result = grade(v.reference_solution, "python3", p)
+                if result["status"] != Submission.Status.ACCEPTED:
+                    failures.append(f"{p.slug}: {result['status']} {result.get('error', '')[:200]}")
+        self.assertEqual(failures, [])

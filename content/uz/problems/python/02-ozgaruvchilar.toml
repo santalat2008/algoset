@@ -1,0 +1,787 @@
+# Python yo'nalishi — 02-ozgaruvchilar. Avtomatik tekshiriladigan masalalar.
+# Har bir test natijasi mualliflik yechimini ishga tushirib olingan.
+
+[[problem]]
+lesson = "py-ozgaruvchilar"
+slug = "py-narx-hisobi"
+title = "Xarid summasi"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Bir dona mahsulot narxi `p` so'm. Xaridor `q` dona oldi. Jami qancha to'lashini hisoblang.
+
+Sonni o'qish uchun dastur boshida `a = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Birinchi qatorda `p`, ikkinchi qatorda `q` (1 ≤ p, q ≤ 10^6)."
+output_format = "Bitta son — jami summa."
+solution = """
+p = int(input())
+q = int(input())
+jami = p * q
+print(jami)
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+4500
+3
+"""
+output = "13500\r\n"
+
+[[problem.tests]]
+sample = true
+input = """
+12000
+1
+"""
+output = "12000\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+1
+1
+"""
+output = "1\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+1000000
+1000000
+"""
+output = "1000000000000\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+17612
+73
+"""
+output = "1285676\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+8272
+33
+"""
+output = "272976\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+15456
+64
+"""
+output = "989184\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+99741
+58
+"""
+output = "5784978\r\n"
+
+[[problem]]
+lesson = "py-ozgaruvchilar"
+slug = "py-almashtirish"
+title = "Qiymatlarni almashtirish"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Ikki o'zgaruvchi `a` va `b` berilgan. Ularning qiymatlarini almashtiring va avval yangi `a` ni, keyin yangi `b` ni bitta qatorda chiqaring.
+
+Sonni o'qish uchun dastur boshida `a = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Birinchi qatorda `a`, ikkinchi qatorda `b` (|a|, |b| ≤ 10^9)."
+output_format = "`a b` — almashtirilgandan keyingi qiymatlar."
+solution = """
+a = int(input())
+b = int(input())
+a, b = b, a
+print(a, b)
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+3
+7
+"""
+output = "7 3\r\n"
+
+[[problem.tests]]
+sample = true
+input = """
+-5
+0
+"""
+output = "0 -5\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+1
+1
+"""
+output = "1 1\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+853513164
+823332324
+"""
+output = "823332324 853513164\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+-878556849
+-803323159
+"""
+output = "-803323159 -878556849\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+-817738770
+-224634981
+"""
+output = "-224634981 -817738770\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+794220178
+-636895710
+"""
+output = "-636895710 794220178\r\n"
+
+[[problem]]
+lesson = "py-ozgaruvchilar"
+slug = "py-ozgaruvchi-izi"
+title = "O'zgaruvchilar izi"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Butun son `x` berilgan. Quyidagi amallar ketma-ket bajariladi:
+
+```python
+y = x * 3
+x = y - x
+y = y + x
+```
+
+Oxirida `x` va `y` qiymatlarini bitta qatorda chiqaring.
+
+Sonni o'qish uchun dastur boshida `x = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Bitta butun son `x` (|x| ≤ 10^9)."
+output_format = "`x y`."
+solution = """
+x = int(input())
+y = x * 3
+x = y - x
+y = y + x
+print(x, y)
+"""
+
+[[problem.tests]]
+sample = true
+input = "2\n"
+output = "4 10\r\n"
+
+[[problem.tests]]
+sample = true
+input = "0\n"
+output = "0 0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-7\n"
+output = "-14 -35\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-488974850\n"
+output = "-977949700 -2444874250\r\n"
+
+[[problem.tests]]
+sample = false
+input = "272686665\n"
+output = "545373330 1363433325\r\n"
+
+[[problem.tests]]
+sample = false
+input = "168723365\n"
+output = "337446730 843616825\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-719919180\n"
+output = "-1439838360 -3599595900\r\n"
+
+[[problem]]
+lesson = "py-sonlar"
+slug = "py-turtburchak"
+title = "To'rtburchak"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+To'g'ri to'rtburchakning tomonlari `a` va `b`. Uning perimetri va yuzini alohida qatorlarda chiqaring.
+
+Sonni o'qish uchun dastur boshida `a = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Birinchi qatorda `a`, ikkinchisida `b` (1 ≤ a, b ≤ 10^9)."
+output_format = "Birinchi qatorda perimetr, ikkinchisida yuz."
+solution = """
+a = int(input())
+b = int(input())
+print(2 * (a + b))
+print(a * b)
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+3
+5
+"""
+output = """
+16
+15
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+1
+1
+"""
+output = """
+4
+1
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+1000000000
+1000000000
+"""
+output = """
+4000000000
+1000000000000000000
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+3868
+4970
+"""
+output = """
+17676
+19223960
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+1691
+6490
+"""
+output = """
+16362
+10974590
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+7846
+2540
+"""
+output = """
+20772
+19928840
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+1477
+1090
+"""
+output = """
+5134
+1609930
+"""
+
+[[problem]]
+lesson = "py-sonlar"
+slug = "py-soat-daqiqa"
+title = "Soat va daqiqa"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Kun boshidan `n` daqiqa o'tdi. Bu necha to'liq soat va necha daqiqa ekanini toping. `//` (butun bo'lish) va `%` (qoldiq) amallaridan foydalaning.
+
+Sonni o'qish uchun dastur boshida `n = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Bitta butun son `n` (0 ≤ n ≤ 10^6)."
+output_format = "Ikki son: soatlar va qolgan daqiqalar."
+solution = """
+n = int(input())
+print(n // 60, n % 60)
+"""
+
+[[problem.tests]]
+sample = true
+input = "150\n"
+output = "2 30\r\n"
+
+[[problem.tests]]
+sample = true
+input = "59\n"
+output = "0 59\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0\n"
+output = "0 0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "60\n"
+output = "1 0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000\n"
+output = "16666 40\r\n"
+
+[[problem.tests]]
+sample = false
+input = "653159\n"
+output = "10885 59\r\n"
+
+[[problem.tests]]
+sample = false
+input = "267853\n"
+output = "4464 13\r\n"
+
+[[problem.tests]]
+sample = false
+input = "777820\n"
+output = "12963 40\r\n"
+
+[[problem]]
+lesson = "py-sonlar"
+slug = "py-uch-xonali-raqamlar"
+title = "Uch xonali son raqamlari"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Uch xonali musbat son `n` berilgan. Uning raqamlari yig'indisi va ko'paytmasini chiqaring. Satrga aylantirmasdan, faqat `//` va `%` bilan yeching.
+
+Sonni o'qish uchun dastur boshida `n = int(input())` qatoridan foydalaning (`input()` haqida 7-darsda batafsil).
+"""
+input_format = "Bitta uch xonali son `n` (100 ≤ n ≤ 999)."
+output_format = "Ikki son: raqamlar yig'indisi va ko'paytmasi."
+solution = """
+n = int(input())
+a = n // 100
+b = n // 10 % 10
+c = n % 10
+print(a + b + c, a * b * c)
+"""
+
+[[problem.tests]]
+sample = true
+input = "123\n"
+output = "6 6\r\n"
+
+[[problem.tests]]
+sample = true
+input = "100\n"
+output = "1 0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "999\n"
+output = "27 729\r\n"
+
+[[problem.tests]]
+sample = false
+input = "505\n"
+output = "10 0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "912\n"
+output = "12 18\r\n"
+
+[[problem.tests]]
+sample = false
+input = "687\n"
+output = "21 336\r\n"
+
+[[problem.tests]]
+sample = false
+input = "941\n"
+output = "14 36\r\n"
+
+[[problem.tests]]
+sample = false
+input = "182\n"
+output = "11 16\r\n"
+
+[[problem]]
+lesson = "py-satrlar-asoslari"
+slug = "py-toliq-ism"
+title = "To'liq ism"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Birinchi qatorda ism, ikkinchi qatorda familiya berilgan. Avval familiyani, keyin ismni bitta bo'sh joy bilan ajratib chiqaring.
+
+Satrni o'qish uchun `s = input()` qatoridan foydalaning.
+"""
+input_format = "Ikki qator: ism va familiya (faqat harflar)."
+output_format = "Bitta qator: `Familiya Ism`."
+solution = """
+ism = input()
+familiya = input()
+print(familiya + \" \" + ism)
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+Ali
+Valiyev
+"""
+output = "Valiyev Ali\r\n"
+
+[[problem.tests]]
+sample = true
+input = """
+Nodira
+Karimova
+"""
+output = "Karimova Nodira\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+Bobur
+Mirzo
+"""
+output = "Mirzo Bobur\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+A
+B
+"""
+output = "B A\r\n"
+
+[[problem]]
+lesson = "py-satrlar-asoslari"
+slug = "py-satr-uzunligi"
+title = "Satr uzunligi"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Satr berilgan. Uning uzunligini va satrni ikki marta takrorlab (oralarida bo'sh joysiz) chiqaring.
+
+Satrni o'qish uchun `s = input()` qatoridan foydalaning.
+"""
+input_format = "Bitta satr (uzunligi 1 dan 100 gacha, bo'sh joysiz)."
+output_format = "Birinchi qatorda uzunlik, ikkinchisida ikki marta takrorlangan satr."
+solution = """
+s = input()
+print(len(s))
+print(s * 2)
+"""
+
+[[problem.tests]]
+sample = true
+input = "salom\n"
+output = """
+5
+salomsalom
+"""
+
+[[problem.tests]]
+sample = true
+input = "a\n"
+output = """
+1
+aa
+"""
+
+[[problem.tests]]
+sample = false
+input = "Python3\n"
+output = """
+7
+Python3Python3
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+cbxzaayacyaybaaxxabayxayabzzyayyxabaybcxbyaycyzbayyzbcayzayaybxzyxcxyxccbbzbaycyxczxcyaayxbcbxxazayy
+"""
+output = """
+100
+cbxzaayacyaybaaxxabayxayabzzyayyxabaybcxbyaycyzbayyzbcayzayaybxzyxcxyxccbbzbaycyxczxcyaayxbcbxxazayycbxzaayacyaybaaxxabayxayabzzyayyxabaybcxbyaycyzbayyzbcayzayaybxzyxcxyxccbbzbaycyxczxcyaayxbcbxxazayy
+"""
+
+[[problem]]
+lesson = "py-satrlar-asoslari"
+slug = "py-ramka"
+title = "Ramka"
+difficulty = "Medium"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+So'z berilgan. Uni yulduzchalardan iborat ramka ichida chiqaring. Masalan, `Hi` uchun:
+
+```
+******
+* Hi *
+******
+```
+
+Yuqori va pastki qatordagi yulduzchalar soni `len(s) + 4` ga teng.
+
+Satrni o'qish uchun `s = input()` qatoridan foydalaning.
+"""
+input_format = "Bitta so'z (uzunligi 1 dan 50 gacha)."
+output_format = "Uch qator — ramka."
+solution = """
+s = input()
+print(\"*\" * (len(s) + 4))
+print(\"* \" + s + \" *\")
+print(\"*\" * (len(s) + 4))
+"""
+
+[[problem.tests]]
+sample = true
+input = "Hi\n"
+output = """
+******
+* Hi *
+******
+"""
+
+[[problem.tests]]
+sample = true
+input = "Python\n"
+output = """
+**********
+* Python *
+**********
+"""
+
+[[problem.tests]]
+sample = false
+input = "a\n"
+output = """
+*****
+* a *
+*****
+"""
+
+[[problem.tests]]
+sample = false
+input = "AlgoSet\n"
+output = """
+***********
+* AlgoSet *
+***********
+"""
+
+[[problem]]
+lesson = "py-input-va-turlar"
+slug = "py-ikki-barobar"
+title = "Ikki barobar"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Butun son `n` berilgan. `2 * n` ni chiqaring. Esda tuting: `input()` doim satr qaytaradi, uni `int()` bilan songa aylantirish kerak.
+"""
+input_format = "Bitta butun son `n` (|n| ≤ 10^18)."
+output_format = "Bitta son."
+solution = """
+n = int(input())
+print(2 * n)
+"""
+
+[[problem.tests]]
+sample = true
+input = "21\n"
+output = "42\r\n"
+
+[[problem.tests]]
+sample = true
+input = "0\n"
+output = "0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-7\n"
+output = "-14\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000000000000000\n"
+output = "2000000000000000000\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-513152871\n"
+output = "-1026305742\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-204546574\n"
+output = "-409093148\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-193900234\n"
+output = "-387800468\r\n"
+
+[[problem]]
+lesson = "py-input-va-turlar"
+slug = "py-ortacha-uch"
+title = "O'rtacha qiymat"
+difficulty = "Medium"
+required = true
+checker = "float_tolerance"
+time_limit_ms = 1000
+statement = """
+Bitta qatorda uchta butun son berilgan. Ularning o'rta arifmetigini chiqaring. Bir qatordagi sonlarni o'qish uchun `input().split()` dan foydalaning.
+"""
+input_format = "Bitta qatorda uchta butun son (|x| ≤ 10^6)."
+output_format = "Bitta haqiqiy son. Javob 10^-6 aniqlikda tekshiriladi."
+solution = """
+a, b, c = map(int, input().split())
+print((a + b + c) / 3)
+"""
+
+[[problem.tests]]
+sample = true
+input = "1 2 3\n"
+output = "2.0\r\n"
+
+[[problem.tests]]
+sample = true
+input = "1 2 2\n"
+output = "1.6666666666666667\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-5 0 5\n"
+output = "0.0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000 1000000 999999\n"
+output = "999999.6666666666\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-29004 286005 -217109\n"
+output = "13297.333333333334\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-439779 -709462 -609626\n"
+output = "-586289.0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "817311 419024 -986505\n"
+output = "83276.66666666667\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-290480 54410 -27506\n"
+output = "-87858.66666666667\r\n"
+
+[[problem]]
+lesson = "py-input-va-turlar"
+slug = "py-tovar-hisobi"
+title = "Tovar hisobi"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Bitta qatorda tovar nomi, bir donasining narxi va soni berilgan. `nom: jami` ko'rinishida chiqaring. Masalan, `olma 4500 3` uchun `olma: 13500`.
+"""
+input_format = "Bitta qator: `nom narx soni` (nom — bo'sh joysiz so'z, 1 ≤ narx, soni ≤ 10^6)."
+output_format = "Bitta qator: `nom: jami`."
+solution = """
+nom, narx, soni = input().split()
+print(nom + \":\", int(narx) * int(soni))
+"""
+
+[[problem.tests]]
+sample = true
+input = "olma 4500 3\n"
+output = "olma: 13500\r\n"
+
+[[problem.tests]]
+sample = true
+input = "non 3000 1\n"
+output = "non: 3000\r\n"
+
+[[problem.tests]]
+sample = false
+input = "daftar 1 1000000\n"
+output = "daftar: 1000000\r\n"
+
+[[problem.tests]]
+sample = false
+input = "shakar 56216 62\n"
+output = "shakar: 3485392\r\n"
+
+[[problem.tests]]
+sample = false
+input = "shakar 27014 60\n"
+output = "shakar: 1620840\r\n"
+
+[[problem.tests]]
+sample = false
+input = "choy 36376 84\n"
+output = "choy: 3055584\r\n"

@@ -1,0 +1,8521 @@
+# Python yo'nalishi — 11-modullar. Avtomatik tekshiriladigan masalalar.
+# Har bir test natijasi mualliflik yechimini ishga tushirib olingan.
+
+[[problem]]
+lesson = "py-import"
+slug = "py-butun-ildiz"
+title = "Butun ildiz"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Manfiy bo'lmagan butun son `n` berilgan. `√n` ning butun qismini chiqaring. `math` modulidagi `isqrt` funksiyasidan foydalaning (katta sonlarda `math.sqrt` xato beradi).
+"""
+input_format = "Bitta butun son `n` (0 ≤ n ≤ 10^30)."
+output_format = "Bitta son."
+solution = """
+import math
+
+print(math.isqrt(int(input())))
+"""
+
+[[problem.tests]]
+sample = true
+input = "17\n"
+output = "4\r\n"
+
+[[problem.tests]]
+sample = true
+input = "0\n"
+output = "0\r\n"
+
+[[problem.tests]]
+sample = false
+input = "16\n"
+output = "4\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000000000000000000000000000\n"
+output = "1000000000000000\r\n"
+
+[[problem.tests]]
+sample = false
+input = "999999999999999999999999999999\n"
+output = "999999999999999\r\n"
+
+[[problem.tests]]
+sample = false
+input = "589189703657632732837709518373\n"
+output = "767586935569927\r\n"
+
+[[problem.tests]]
+sample = false
+input = "694642997410748329341470936590\n"
+output = "833452456598904\r\n"
+
+[[problem]]
+lesson = "py-import"
+slug = "py-ekuk"
+title = "EKUK"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Ikki musbat son berilgan. Ularning eng kichik umumiy karralisini (EKUK) chiqaring. Formula: `EKUK(a, b) = a * b // EKUB(a, b)`, EKUB uchun `math.gcd` dan foydalaning.
+"""
+input_format = "Bitta qatorda `a b` (1 ≤ a, b ≤ 10^12)."
+output_format = "Bitta son."
+solution = """
+from math import gcd
+
+a, b = map(int, input().split())
+print(a * b // gcd(a, b))
+"""
+
+[[problem.tests]]
+sample = true
+input = "4 6\n"
+output = "12\r\n"
+
+[[problem.tests]]
+sample = true
+input = "7 13\n"
+output = "91\r\n"
+
+[[problem.tests]]
+sample = false
+input = "10 10\n"
+output = "10\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1 1\n"
+output = "1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000000000 999999999999\n"
+output = "999999999999000000000000\r\n"
+
+[[problem.tests]]
+sample = false
+input = "388557 485761\n"
+output = "188745836877\r\n"
+
+[[problem.tests]]
+sample = false
+input = "996342 408570\n"
+output = "67845908490\r\n"
+
+[[problem.tests]]
+sample = false
+input = "209764 952753\n"
+output = "199853280292\r\n"
+
+[[problem]]
+lesson = "py-import"
+slug = "py-kombinatsiya"
+title = "Kombinatsiyalar soni"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = "`n` ta har xil narsadan `k` tasini necha usulda tanlash mumkin? `math.comb(n, k)` dan foydalaning.\n"
+input_format = "Bitta qatorda `n k` (0 ≤ k ≤ n ≤ 1000)."
+output_format = "Bitta son."
+solution = """
+import math
+
+n, k = map(int, input().split())
+print(math.comb(n, k))
+"""
+
+[[problem.tests]]
+sample = true
+input = "5 2\n"
+output = "10\r\n"
+
+[[problem.tests]]
+sample = true
+input = "10 0\n"
+output = "1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "10 10\n"
+output = "1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000 500\n"
+output = """
+270288240945436569515614693625975275496152008446548287007392875106625428705522193898612483924502370165362606085021546104802209750050679917549894219699518475423665484263751733356162464079737887344364574161119497604571044985756287880514600994219426752366915856603136862602484428109296905863799821216320
+"""
+
+[[problem.tests]]
+sample = false
+input = "52 5\n"
+output = "2598960\r\n"
+
+[[problem.tests]]
+sample = false
+input = "64 41\n"
+output = "146721427591999680\r\n"
+
+[[problem.tests]]
+sample = false
+input = "50 15\n"
+output = "2250829575120\r\n"
+
+[[problem.tests]]
+sample = false
+input = "49 7\n"
+output = "85900584\r\n"
+
+[[problem]]
+lesson = "py-collections"
+slug = "py-harflar-sanogi"
+title = "Harflar sanog'i"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+So'z berilgan. Har bir harf necha marta uchraganini alifbo tartibida `harf son` ko'rinishida chiqaring. `collections.Counter` dan foydalaning.
+"""
+input_format = "Bitta so'z (kichik harflar, uzunligi 1 dan 10^5 gacha)."
+output_format = "Har bir har xil harf uchun bitta qator."
+solution = """
+from collections import Counter
+
+sanoq = Counter(input())
+for harf in sorted(sanoq):
+    print(harf, sanoq[harf])
+"""
+
+[[problem.tests]]
+sample = true
+input = "banana\n"
+output = """
+a 3
+b 1
+n 2
+"""
+
+[[problem.tests]]
+sample = true
+input = "a\n"
+output = "a 1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "mississippi\n"
+output = """
+i 4
+m 1
+p 2
+s 4
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+gdjvxixnbueumyvgwpmrahxflnkunwffyyllbgydgeojetuqiwfuqvxwmxcxqadovlhnzcnngvveaszlkzrrjdvrqzubgmfaadoxnecjgowoqmnecezgnphpdcgsajkhekjuhdpecsuaxmapbkzmhmamcpzfrjoybpslllpfvenlpqnbreuucprvryktorkgeelvewcilnbausprriqvqnsttsnrxgjaiokeqfknuunwjvwothutolxvqffcjtvjtgatotjbouazrashtliexxxyoopreyqsbholdfclbkztgngskrqlopmycqnqsemiibwpkrjprnvkjjseynpzmrypsrkuveyccsayhyujppjkoglycqettlkriomwdkobxfwwwpvtubhlycsjxunltnolkgqifscqkybhnmouawqghofnsrhggxlstvbedmfbrrxwcknzrrntxenflxrfffmvfnwuwlxfimaxfuxgcijvrporhurzfuzickzrclioazfpjscqvskoagweduncormvufsiccoiwavdrsxmznxrppywqnlisnvazsapqiukvizerhdgwlxnmocghakodbowwaiesioutonkyvfbihhbfasmhvqcrcpnrhhiotypbuamxjqehostppjjgfcntlylwqfdjgcvpgbyhxvtiyxtfjakvuqcmswullmvmghvvtgwxqewnwjuplzltogirechqzwscbfouyanwgrykyqcuvrofcetkuytyxsokmpjqxiofbwliufnhkmeqwbmaymnouefjdkqdzkgznooulizyerzqrelyrdlgvvtywugwhsvuhqwwzrogsxdtdbjlqqhmbnwvrdxfvavfjkawvxxbsavymfjplbafoljfilxumdxkauhithnuryedfseqdzwqdtfpfhnhzriivjlvcuwxpcrkalvkrvkxvcouxwhawmjjdnmhctfkwxhoxjggplgcstjnuxhfhaoniqcfvkekzjcycjjdkbefxkzejzhsdgnttecmrmddpllqijvqfrlczvwtvrnlslfnesatavkdocvtgqhjjkiiwzyigzfobvmjjudvhhtusvqhpysmbcyypmiazjttkljbhzyfbwonwrqrunaamqsahvfihwnxjffipwbihutdaezfsoztrqctloljvvevvdyrkmkyubjdgtvbowjiswdrivrbxatkkcxirvhkzrfmuwbslzcjincffnanjbovxahubcnravizpibdeansgxsbjjdyvnuqzlsznjvaezehegyvosoatfnnqvpqhpxthrnqgkgchjxkdmlpygxpgmcorchqveyxjogzryhvcozqkasumkaaevscaetpxhewwoewmizvaoulpuefmoishuifkvqxrxuebwclzzmgfoexbmkkjcfusdsyuesvpdnthfgdtnawluahukgfbonzobhlgmcelekiekoelnedixcipqivsehyvktihucbxghftbuslgapezebsskzvzcvhcmjeibzglckbaymwrckmnvmojxrknuwsfqijfgpnpkoshhvmnotpzacgsfgitvujoiuscsiebgdgzgletaruamhntjtwzteltbfzkvmmpwzfmzpfqnjgblkrulagfufxiptcywuqxepcrvlvvhaxgvxjedvqywywtjqsfyzywzajlfeeywoavautfcedksvtaglxmcqvowfwguzyziiioxclokbfuqinnciziddonwrmlvlbwofdgxdtdiuarultnxajbanrfquawzuypdoytmberyzouzthrieqdfbkhbfpzloqvefvwhttsgfqskmnyetcjqmesmgwmndubpvxocohwqjmdpajeuheylmslyobjjbacymwhfzdnjlwkuzvccdesujsdmiitmzgoamsppphtnutyalbfkvgkkrjezdjkiiewqwzqbwpadzddizefooeupgnaqynfoocpyynuntzezqwwpnnhujtndbludrhjknbheunyrvwywzxobktpyzzhddqpfnqujcumvqghjbzbbgxijrqpeiklrxgkmwbucgzybmxpbptvydywvbmqckjljfaetxshqlumokzfkbtulfqibgismtwphtccplatjwckfasrhpmlczdjzchcjvfqsjwapghgwvjisblatahdvgiebiqcorvwtnktogntkwegkltuxnvozyviynkmkettihvsokzhftnzixacpqfsltffymakueaxylrmtizrigqgzphxyazmpkoqdazkngtszbpyobefwsedicvcrcyexmmhnoxfqqidcjbofbvoujbrlkrgcwrqbcklpryxmhgnoxsefsbgmfavwhazjsoqgmuecqqgzuwdssrhgichwlnigkauzodltdyzwvsenuvzovwtziakgxsasnjaxgenvwovzanxehxceomhrqwiuhpqhmngfhvkmaeyyxrnctsscacpujffphpjeqldlrtuqltroqtpksiwgazdfmevmerryllrrkgupscgrhmzibcugapoltexfigvyqkxkqqsnbuxevlzhiajkfnrginesvzwfztcrdqkvrubpquqhzwpsopagbycjrvmlgdtkstmqekmqlmltrvnwyjsahaoggvdrxkocogbootczpxwbzsenrdnladgmmgcgcevqrlxhxrbrihavlfzcqrjaddqswsdenewpvbbemhvphtuiankqotyrtmvqvsyfajisjxsalqnlsdyomiijvtnmgspofpvszpkzdnvdwyjkqbczvesuejywxhladuwhpdykxpdwwkfrerqixvlinxdomwhrfhreutkykolcgnngfassqsozibshickzqakiokxugkbyyzbdhmttgpomnwizezzneahzphvukvpyeoxawvfayfuuukpozrchscsryucturotjwuwoyncyxvhiconeoclhcwjmcmjzendqkfwfbrbitbjsjsuwqtveuuqwhylukyiruaychgqruvtskfmfgzbrsynkkqyoylbgcllvxeftrtixdfdscizzmwzkawjkmngotzurxizrckqucwgvqeizvfjomtwlokjpsrmvdfgkmvqljgibiwakwwgimgoiikymshftwfczzkiixttcgjojnxtobmjxpchiioqqshgjpjfhlqzcxpzicpxmaacpttqnxrgrlribhwgxroncvwdohwzrdhuxbzvbbwnvypweuaruafbrrhzmbqwzeuedmpeptblekbcxmuipfthmmasiwitlqrsplppdlrqwqzbstfcahyelhfkherogoymnkzqiauxfvajwkwabuvtshmfoytolmwobfxhwfxkkqmyhnktigkcydedczwngonuohjxacaeuydxwkmatygvdpuklzeensnxkqohzatlhhedrucslpxppjkqxpekkdyevjbchgmusxlfdenoksvyzisuswncnyhespoicqcxyjbyxwqzdbafhvdyttutjgudfwksfjvjhqqbojowczzqoctkhzbkhjoazgdweseakjldjiqvlmpeimoumsaovwcfaohlhprjihbnodhcjzkxwwumdnpqlhtgxywclmbbgwjjsvwjjbetuhfroghsgmgtlzysujeqollgrpspzcyaeujaxebqzgnqyzqrgyovgjrfbanduiblfcbibqyzmkqlvwshvnihhdwbewhkysgnehjiktsijvchbayficnfchbjfuxiwoimkjrrmcznqjlyewggtfwhkxwkqlybpageypllvesgmowptaferfldlmkxylweracxgktokfibykziigsrgqzagwmknuoqfyjbgmpswbqfopduwpswuwkrycprapbsdcnfdnqffjdhriisyeabxxyyknscebystzagyejkrdgiqxtkdatkrlfaafmrqldbeyexbpftmlncmyadflojykkbfhcsknuspadwtjfkgznbsgfcfyvhrxzpdlsnwwlmozlpmfeupokthgsfqoqlqfyycuskeiomcaqqjdtbibvzauyllenbmcyaechmzpcdmmgaosfsqzkhbtrjvcvjemcryaqiqcrtnctyqoxdivhtalvauhxelnmjvooqeoatcwdzdejukqlbnkyriizrdlwfwfwxibhisxtzqiizocbyjzgexvtanljdagaszknfpkfvcnftlaxlgpuagglovzwfypwabaghbcdkrqddevfcboeuaxktzgxvypbvuknmtvlrcyncvrzddcprrlsjjzulnunnvarpgckdxidaihlhbfnjdqgptvozdjjgqsuivldmaxxzkyclravilggnonfzqfdabnmdxdwtkbizqkhgrnaishgxgrlmjqxlucrcfjqarsefbgocetaaaujvfhhvgojdypxzpnbzqevrcqcovkclgiqanqozvqeiowmdddjwqjczmkjgiatxlluxkluyaoxzlotbigkgazsaiyjvzzzvmdhaudezbjxmfdgtxrflitngnnnjzdwyqqjcaiuwwxaigluynxtmtuxsbmrdjdeighllefdjusbmerekmndoqkkguzowfhefnyztwnftgkklvitenvicrwxtulqgakqawddyhokkxxwtwdetshuqzpmgmdqeqoectzstkwqmowbccwfyurqnpiyxdvquzjrtuljqnpjebqcdlsimuscyfswdvwpewqfhjnnyvfzzzkrsgjjqznikmwqllsvkxessheqlgvevscntnynldusejyedojerdhgdmhynvalhzgwdaqgvvkhjwwftmzfpjywxqjcnucahdqvoynjpbodjjfvqvvwcxualqifafzzatsndseuolxlyugtjmexrkunxavjkcdossxzetqhprcfnflmbpkrylylvifuckzqoyqsogfvojcebuxkoakuyafthdeeixrnakxctygplytkwgjjdzogorqiypekdobsfrvujivvjkwnfxmqsrzrgqhccqdcqdryoqcrmolmrgvyxuzifrmnqbjtbvxsdkqzzjhjdhhxuirrdwhyphpldijvxzrzdguczjkcgbnesvagfqszhucnvbekvhdgqzgeenwlllfrunsmvrzndbappisooennzzjhxqtdvxxhzymyfuvrmtpqrhjivnzzgdpbwdwfrxkvwxatkdajamczzovyfdkbgshzkqaupwxbevonpufrdqwfglriegbgpnmdtctrskgzwxcvibcoslaidafqvqqumikojtuodfxcainmikbnzocsjsrcfqvrqtvrngqzsnwefjhdkznvzuqxckqwlmrfsjeekqnsecophdkmhmarxmabzaurutohjxjwnjzsqbpvdvlmnyiaxabjijbhhnculwxmrrgkjjcwbffmalrpwmedzfbtucolthogaloyggoaxovpwpvyfdseyqcqqczajasmbqbldxcuaswfcyfyospztemeogtkwuoaccbsfvvibjwcncvvrithhscoswnhyhelihibpjulqpqjpkbzpuxidluqzpgosnzlupxeptazotlvywofiuegrjqxwbvzsfvmhbobxdqrxsahetdvcxrkqexnzravtumvbhihqyolykvqubgfelqughzzcgyvaghzcqiaorfrxgwaqhahvqgpqkzqwtzzbazfbocobngptrqiccwvcygpsmgphnbzkykvoodiqveuwncvakmelcomnxchicajsdjaeqvryeoekhmlykdsczipmvwrdzpiyptlwfgasvxuaalmxbzwihqmchrbafkyhxqanicdfzqcskmlecsuxppmutjnjvtmchpubnejzdgiradilpwowkpuaybvnftdmzdcqxlrkrdacwgjboaxrrawrhhwypkdwucyqzavljojmcjiphxilakdhgpqpdipfipyvsakitdazozscbkxenffqyemubkxwwqyfoocizwcobgyuruguyxdwrrjtommfydurhvtereuhlkbrlawkqddvqwsglynoqxddraqyzauegxtzdgtqkxyzjxbektcvuocikwxgsizbhncjbigadgykxnxcjduxqdgbpuwoijtsmkgoeopyiwytfmonjjlxvdakskgxllbzctmomuuyderywjilqfshnrxiajbnvnztwsbkyjpkhghcjotvzrbwpjtlpabthkfnllrypmukhyvpnanswyvcslsfbpioyvohnszzraujijspqheoqypzjmoogzwikwdvwpgsjcgvdacpzixrfnisfslxmvskuvsrjslaepmnwqeuzwvegficuhnjtdvftakrcvqikigjtwxrydwavwzlswhlrdurftjsmegtfffemizexcxmkseefxtbhdfyturemahddxdzyzmttkdabqfomnhmwhyaqsprkawyqzayzflmaodixxmqtgxlcqrmnwobgqamwueinodencsbnqlhodlcsebacavguijeedjexuckkoktlobwgohxqgbbrvlphlaqkomeoeeejokgnhwnfactvcmhmpopuhuacgbllnqztcukcawbqrpsqwqryvbatelcuvqmoyntfacfpbbjsdgvrenmfnzuogrmqmsflxbfwmbcrujlvqijgausdcdftnalwtesruqthlxaqzrfyzinbchbrjirsyzpdkbdpaniuirzeximaiprgrdthipsrwjljvhpkzjxwvhdbndzpmmogdvpdckrryycdymlxbaelznulkzqlednhnxloqetsqkvfnzhunlncdrtwnfspsiamwdoraavhxuuubghhrdfctknkhfgdwcsjgzgprrbvmjkxsxzighxbfobpfjeaegxzvnruxpkmmxmqjuglfhjihuppqkkzmaptmnxxlaikfydchriefzlmawjlygaxplxapnanktotxcakjstlvsdoigzyuyxutoojphvnsqafnnhlajnhruiqizvrdpvsigphbntdwvjrvdkhvpcstyrltlnksgjqtpyltxndkusppjrtaxpcixrwhxnoldaquxpswxsluqznrbweyhnbqykglftzebdvffckwmyhlthqewcsdpeienzwhqabdxpmoedmbalgnohsquoyiyybbwnlntqalzwnjagydflddndljhlobbxiuknwomxksvbdrfndvxhobjpbjfhuiklayxnpzfgdcmnpxestvscidmrccqliosxcscyygigpllnbevtdxuqfhphfphhddosxmqtecxfmmibqsxmaaemovmnbilfgarwwvbhpmaqdjpkqbynlfknvjuhlggdchhwfbedpmddbmnijsokrpnkoetgwjhjonkxhznvfytsjmdmdnpkhhcvdlkmkntxhseezzdebcuxzgwifmqytfqleikobgpjflwvwwvlrxyuijkgkemgvnhvmthntkynfzfertwmbbafsfnlzwuebkkxhpwuloqgamdjtksgwrmgzgexvfimghphzedbjogpvcdemfqpqdwlpcvhkfhylfnivfloblyjwxafphmjwlflzwvtdkofjlzjymjcpiyyviovryogisvgdquotzwlhmaocjrkaetjpbxckmovjxrmjlvriqiibxyaxnasctmvodpizkzujqmzrnwmugetvxfzrfhyevnidhfvuwvuwavtdlsgohtwwvdkwgcbknfainlzevxrzzjlsuurkodzjbyqjgdikfczjhlkibteevscqpluzgrhqwyxapnuvmkzazrprfvvcccmvbpjddpoelnucrkynrolhsushtijlaeamwhcaopbgekdsurjlmhhgsbeoryuxcsfamanqqmckbuulzmyexlurojqowduvjdaqycjamnpzctczwhrtjxepadnwsjabarofzvaslwywhncktdyhfdblmepdpqvlsfiofqgfllxoluyfamqwtjjfalvhojnpabokqtssnnqnzpjpdjkudlxmpxekwmseqwujybniueeiwmzeksmyqdlyccnurtprbircighrankpakrdkebsymqcoavbujubyhjrfafpmoaoenaubvgtksmmwygsyitarcxneougwuczjmcmjiuaiqzwszapsubmexccqaynuviuedythdujlxzvcdrggyxgmpeakzdttagzknjcwrnfgobldpvhipslxitucqcgwnzekmitveagwxnaiuqsaipwxuxbavxwxesejsvakimqkrhvdomqdhfobaqnaozvosqjmltzdrzjmsfjkronnjbrzqdhhffrbvkfxxosfrskgajuuowpypfqgtwzhnlaaykilpwdxohsgtwdazvyaecyhuqnutqhgnyjmqnaprjifesyalvkqsukcyjusrrwhmukvkrfvwysjcwjbsxwcupqeiqlduxqtwsmsrhowuwleqvjldpirtkylpapgprehwshzugkpmwiisxemvywjzmmxxfkreqsknzxqxisfhqrpndjlsqrdrajmistolnvjvjtbnxdkyokmxmjsvmfijeyhzwelawjdhcgwpdtqxzdxktmyptiomhhgjqkprrmciloznjpthezjssemgmybuffdxpcodvvsduplwjnuhcvgjaeranffhyhoazgpqzxxsclbgmkbpgzjsapyfkytoqoqyjtlaqpkyvuiybwqrucnlmxzrshyunqumqleiwhtijqebrwpqtethcklkhjhqrpncnvgqvfhrkfxznxskjaikyyqrqnpahxnkkcjpxmfejuyzvjfltgsyfewuebjxttqzryvgsmmqaocoyormoafbprubplcmpvpekhajuwgfirfgesexittotmgkrudiwdrudyvkvmmaeyhnkkvumplmxyfmrnktijtkuqlhcztglghqrfyrcgoolfpqdbsrbsmxxbgujppefzmqlodlmacjchspjtfuxqnrtabffivrsbeqqdweaeucnbxfcfrcvqpifwspshsgwldocrcmnipgesegrqsfymvhjqrbdwnbfbldiysbocfvspftmijfymaxtmxitjwamcqlgdhbjowmxhgrhhydexgpgndnsgktufzgkxnuuuzbjotkrqldrkegaznxfyrzovgwfhraxlejqlhyyogsiptfvrbyydkrjftowzzfyfeylmamzyaoopxrqalosgbjzeexpceoboiylkjnsxabfyyfrzbyaxmegvcbtrcfoeapvrrtsharyhmlbvhgmmldudhwefyrbmiixprwymybghakktmwtorcbjkeirnfunmbbpgcgathbkbtvhtkaoojvrtiiemsmfpybwjbnvpovqxxvrzghyclctpakochnrruiqvqjmkcilpppyimzavsxmhjdzperjygfmdkhtnzgqrcsqmyugvztztxsgntrbmdtpajzknhztmkvjpmgiwqihccnmeglnnlhhpojwnhsuchzhbjctozqthkwekdsxmrldeumkzyxlnyxjzaoryinjtwjgxdbwdockfgbxoqtgdotklyqxsjodddtrdcsahxsxhxtoojexpckgpbajoadofkvttwkblmhstaqpevgtsbengouhnhfpwqkklstdrpmojatqejqpauzrcwjtmmjetwqeurggiroadiyubotbazlognnurnsbxsximuppotvujqvehhiukgjiqrjhkiqtjonfnjdnwgztdcayzmwioazsocjisrkljyjxzgjrxeswqsciumpqxmhrcsbiihgcjzcjerhpvukavvyvwcirgdxnvgzayhqghzoiwslzuvqilalanrcyifasyvxmiqiprgrdwqcljjmpvibnpaydwookhopyxxebolnrcdkpnbmgndmfoxchsshszleupbqbfdduqksmsbozexlpochldbbdghdokxsdtafidnbtthnneyggcnawzltyhodwqwhnrnkzackcaciddwvklsgyffiyovfshlgguybxonxcbuewvkrqrxqnxqhdvivgfsbvplzagmrihupgsdgadhtmhgilzjuzcdofconizshxdkeqqguqjxcibxjbxigrtxfywmtdkhzqmfbcfuiuiniqopulmgmglhfaxoclzhxqqopbzbxvtfngiwhrcuoqhdpomqbmgdyojagwamwybtzwsvhzhdmemntglgqxusuimgcealvoevmmlrlcdmhzpjxzpmhlhelebqaejyzkgkezhashsivbpnmnutczpiuogsriuiqbqrfooywsrvtapzgjjrsuzutqaeyaoxpcicceanmahxpurgiyexoiwnntpmcnbnwrxhdkzcvppaimkqxekrxuhidpkfvyaqxrwlektubqmvygytepttwvvgxupxcqjkysxuasayyazxawjjqcnbbugxpedlpjojmnntlzfgbxqrkmsmgoghaylxbzwlmwxckclexjnozpcappfxxsvhyprpdbfskgzevdylysxmunatwxvihpyeicmnlsvbtsnrcpjomlrtwpycjuttpokhrubljdhodxonhckgsryztlrimhcwrmtsvuakbhfifrwqfrtrrfpgqgcglezwtprgqjbbdlovlzhfizmvcuzqbukmtvjxtccgblufxyvceipdhponjivqyjgmpmrndutrxfrjwafmclaxzwwdbfpsnqmvvcnbphppnfmkjabcdnjtgutacrzavdaaqtipyldbyhlauhsfbithzstlogtabsbqltcxyvgrgwjlppenhljxrpijunohufnfhljzgjpqopkjwxtjetvhjhcniyzskehoacgwjroxqtebnczyhgqyzktmpknvmuwsjmkllydmjglfudnmqnbfnzjsadahbcbgzoczphohfkiyefhzueqyajomebeiuowcwxzyfqjyglkdmwrviwczdfdjmxhpomvamknzglqfnodjzsvmywkwwmsavqvquwtekuofyhmkaqrmkglpfvpljohcdpufcodgvqhapihrpdzhsbgphbcavvnpqxgyctxhashwhektklaqvvhksjnjfzxvzccbkgjxvsscsnzhjpmjgvepagvhdgwocntzrypbljemrjqoktwtxiptxwscmmwaviypiqwuewgipngkouzkfduuzutoqvimaxhjwdykbqxtwikvabfxhxtkbsntdjxtahaglnawrmqkkiahutapnbagcnnwqdloiqssvbmyhwmaazkavrabgzghajyxxosxvgszingkfzkunfjepjkmltlhhuubvenpgyqxvimqupgcekbodzsacnwkyisgjzezbszizejqnwzkahokgbslkxmpvgyinyflhtyuxekkvzuolrdeirymwwskmzwkxzaxajfcakrzqxncemplayhgzjjlyngigxiaaqtnronsopstmpdhteqnifljfdwbryhgpaanidtokaipovmtrcmtlrxxyijbsirdsqsfmpzhqiqfqfopodthgbvtmdxsoaiysvheqrduiuarggqebnagjsqtqjqwokysnpyjavhtypafowuxyynrvadvflwgjymooaprtsvwaalazltnoqzlwnqatkckwivqlgonnbfbnwekbvhdiwjtiegatljfxzgxrucrlcwewizipcptarytqznemmyoctgbuuukudblwnfnrczkmxvepmselesenenvhcxfcsmtnxnnfoaoybjomtysnghehhbkbuqxrkincavgheblchlsxqacomtrbjvhjpbwvlfcyobfligcmjwlmaiqnvzaqfvmuyaeivobisbrughvrlnchngxvrxvaiahwigklnzvfrwkguykcvijtlckzubivcbfwgxcahfffseslpwhazpivodtxacmptwnjkchzixinptbwtnxuehkvgywoihmvsapczrrnehjamjodyjpzvkjtmqqianjlsemcqhrfvfevnujkhtoyjdmopwtuznvtzavmpxidicmmlylyvfasuiznlsyjiljdmmtoktxtwhkfdeblefarfupqtriougmecctbfwkkrujihvvnwyvwbgeaztcvnowvabitsvwyllgfpzasafuddgmfcvcinevhairvovtuobfpmtzzqlxlxqistbwzvpchlyrupdzcfcsfpfuikouopjialyenqsawdpqxclqncrdkvhswfjugjirronhvfsokdagskortymrqygodyojppvwiqkyvhgxmmhjejnyeukxxhtkicjxfgplcpoumodnwwmmponhfcdjmsflnzuthneugvsphtlhpnrpsqivdmnwnklngyxcfrxbeacpiwqpifktyrktcovauubwehesjwzuddowhfnsyxpqnwwqyljvcicwrkxxocssgcwgrzmuggtrlxlyxxatbvovntgrfkvxzgqpwyhjcsvjkpilonsrxnbcvdbtbosanfbyzqbwsoshsqprjxjpywsxieqfzaxqnlpsjlduohxamhlvjpjdstzgxixwteluyldaacufwrjdljcqzuzsrjhuuhnzewdonavdzvpqraaxcesqagimbzfuczcpgypkzmpyrxiafqilvuyveyqpkayvqmlmqmwyimwqetvukixfjpjhnvnlwazegjhcqysvcjtdosyntrtimhtnrokfljcghumlvyesgesdnzxunxafmanpvjgtbcrkytrivbaplkwtzsurlitfidwxqbnkkipcilbnlzcknhazwxicrkkxmkyjqlkxntzionrcvbzqwhlrciskefuvjueedkfitbozmglfgzmeehfjtzixpcjlijqncqklhbkjhqfbuazfbykfxifxodwxrchpdfefoxyshbavmpjcftwmqfgudaapmrqfinfcczjsywyvmfjokxrzfbwjbinnuqdphrvwkvhwiykgjkwfcpkkrbzbqrukfjworpirnxohqvpnjjnrmmhdyhmbnavhmrtjsjpboivwgvqcspcykrytghkhyeiyggpthozejenqfxhklsxueienevipqhwwwyzdqguzhjykkzuzgnbdhnnjhncuwhffqmnipiufurqowgapqdyhbvimqtgjcgnokkcrcfgoemyzvkjxscemgzoojscqpxnspkcgyujanoixkizsfcsteunvqqieiyxybjnlflwgtcgvwtebkxzmqklghyooavbtbxjhilikzximpwtxjkxaudzirbfbfkiohuxsbgqktfizxcmonttljimhglhdxgjzgnfzvdvswmngkzdyjeukypzpybgjfqeztjbpmrgzbvskroejcghabdaocndlnulksynklnitapnpsypraorvbtsgtqviarheeqklbcoudquzjpyqevehctwuhrglnrfzbignloivxvzigwktppcugjuqgfihasquszkvajeqkyasuyhhtvzdelrnpuroqwyrrdtlqicsywycomuqjferpqjpcdlobducdukuumjqwtzdcuxzamlzjnhlmeonvqtsgblhesawdmpcwguumtliaggknxjyejvfydnrxodtvyjyuijxqqojlqifjoxpuvqaludscxnzwregetzqttsysifvgpboepezgttraubjmpgnrtrhrnshquokhbdqhdxeqxvtdpxhktypmbxnravuczyecgeuqmrjkirtehrdpfmxbwzcvyivwyjpehqrnimtyvdecnleorhzblzhffgngbrizldeinrthqongudnlpisfymkfmjsyhagarxdqzashyhtzactnjgnivocgzbjjfezvzcglloxellluwvljikdkkqsqalwqctqzfxtjfcocetzmkkzmrkwkzysrjfdhbhdmuhwnfpnksmmupvqrdlvcjrvmwuvfqgoqbzdtrmdepvbixbqvjejpogrsjcsvlqempeywaptknkhpbbpglvigufpkxcidsggfobemjdeczjqufkznkmxzyfpkocmtkcthybtnobgyizcltnfibczqmpsmzueapulougdzvmrpmhfbukdowbvsfhdcdvjygdjxbgqbwjsdjwasvoxgmrviyfqvngwqunblzpuepgxejbcmomgvgqaprvxzoyxemnzwiwfkwfekilincarlvyxuzbdbsorqqjehxrtbywlzgmspdrjzcdgvooaaortcgezfhufilhqsmrrvjpiproehjuagjhkjdkljhybxziathavqcgeemkmouojhwjmbfoichtmxtzebhpkaglouuuofgmsswilngxohpqwnwiljranozvdjldaypjuvctejpdgbwyhlvjxfpkbafskutipkfxjlpygbeclalbpzzotooxolpjajthsktiigssjwrkhfabmrhmhnmgnkyzczoqgujplxjxirrcavacjrdyuuzmwljtbivgaihxbmupsflxnvqhhpkqoggonxamjrwacbcrgrzwhhgvgxepkljvaidebhbtzjfkinzcohoaadynkiskbvnuuxsffcwybvlumjnbgkpbtzrssnlxyotaheakntspaipysaxcvgjensqxkblwocivdhrrkiyosnvwlkixanjlxqrypcloyvhuivcwfumuhtkwjsgyxevxpgignmowfngutkeiovbrdilnklaphaifloetucuopnoaccedpwkflnxjbrvslugqimkpnwsgmivkocyohrpshbejhulshikqizzzsgpfcbynplipcjgabgjikexfjbwkttqacxcsvuebthkahdrlxoohzeqwffdqzodsrsgeakqeijvsldfygkuwxdkmghmelhtrmpxqmfnfwswnfmlnfvffhhkiirtffgtrhvkpyrtwegczafutdljeffrhxwhikpgcpssscevufcadmixzzvmhzbcfsccvvbiacldxiyllgtoevjxnfjhdjiywllpolsixidfonhsnzhbhajyopofjqqoafquwrdkqqevdyfxkjqrfbavbycxkxzkvuuvmjazwqadbwczrihybzjpxijtejdobuuxfuxwfioqlzifmercjgjhptsaokqgvigkwzhujujrdyhmkvqwltcickmnalmovfwccjnbnhtojlfhpxlnijiusdwsnpkdxelhztafrhuvffkmzbyqjjioozccvpfoqbrelbtfzwecsquutswrervgfhwnwqdxeosjkantfdpdoovmxsmnthmkqhtizufttgvjiauyxmlatxbgzulknuumtmjbrqcsxacwzvnnqjgkxiyebxcqjuawwejndnsyioithgzfzmtxxhtvfdmhtttttlnlkcvyfdritaafghvlsyquwzlaivqfnihtwbcftwylrcbxnbkvcdcgvmzzoxpqzpnsxjjjiiqkqybynggxhoywivdrtdexiqfecqfyxlfgyovcbeormcgkitwwduvmdqeuhsqcnfxkuqayacaukqdfmerowunpohrxunzhiyjiwdnollmzluqgndqedecnplbkiupmjyoypindiuxvqnxpauejqctgbkvhwldvsgaouzvvudlxyugtvtbnpunnoltyotslqvrkvtwtmandkelhiplmtjhjwiycymlqrayxcisycdiwnlztcnjdtaelibhapzjwhzsqnhkhtesafsudzwuqqgckafmzmkcnrkbdahjnuprpuutxcdhnhgkexbcsiaarkmrvwwdkqgftrwvxkctfvqnymztpisgjhffdggdtvtrvvskpwumdyisrnbpjwvpxvwthqyerksrexjouatxczxvdaamapelnefezytzjsnfqywilzemexavhukwpduezfbulmeximgvbtnmeerpzojveajttzpiaicgzajpusdwpzxxmerrlpqezgavmfflhzsifltghdgwamjshirsftcktlxcxwdyphyfobwoehbbgslmdhiglbsdhyivqpitvdlugsiyjioojsdjwszqojtpczfnluxcymgpxyxuykbjacjhftnwdezivhjtunfupnmdpqiayuxzcmgyhxkppzpinfuspvumwfzrvhibplrdgqttihtdsurbennikisgfalsazvlconrrucnhkcxrzdzippfeaguvhnlukeauivtxkcsibiigkxzuvzrmqzeizrbfpnwiyxbtgsdhryzkhazwpeanncaolofdfyzertymqdririncyvmjtyhlxkyqunzfsnugjxfwjdxxaghndzzcqztpgtvtdbrktodxloqbsmnvabtrertnmiynfjyyzfzuywtxgpwxlgvkmoflbstbkrvnerigxkbzemnxyqavsxqfdlzcpvdunvnrbzqmjeezexcufizjmivxktrqtbgrgneyybvyuptxqftgnlkyuhrwscfcdfvhtuhuwydmjmvlxsyrsibeblnnkcsbdofbrmuxapcbrkvqirlehyawhrmydskiyngcsedxvxsndbexdrkivcnxiahsryicsswodywjmucxvtmtjaxxbiddivqjpbclvyagfnlnybkznmffycccqerhaheorzilvbrmclndyggismawfbyyghfilvfmguiynodzxualtkwxpmhbplqyfpmvriohkgesxeqmdiyegptfcycavlkqwgkcajoyblqrjnzrfysnciucsbpvayakkgmnrsuypdesgpjynaqqghthivrmkqrtiymwuftybxejzftjnkcsqdzuwvwcvzqfdkzorxogtpspzzrymwfoqgauzcxkzbiehntafuhmuadhngdmkoreofpnyuwqmiobyckdcoyqidkhmvxztfspengavwlejccwjuvohynskhdltkmsilzdnjkfwjmxppoljwmedhtmwlojierxqcwhzxokrnnqrlkptgcvitiytdcrwyhpndocuhuuwdunsmzfpjqjtpflotpudboxnocungbljtuzxzoicoyajgqmnlbvyywfmdpwijxvreagnqqfljgayhlzmsgwjuubhyuldihcegjldekqetqsjiyczmcvzriynqoflghcgpfmzfttslsowpupoijckpekthzuhkyhxyvbeoyqryjrbhtmpwwpmhxkiegxuyvghkkoprabrafqebzymgqeqnyvvyldushbfeslkvgwjhsrjstihizhicqhsazljixqtddutlyrdtwahzomgadjeglzdwgaruhldzwtxeevternndizalskxoyfablgnngykefpjuivkqtjaotplcbuiuwqblnjrxiemwiulbjixcgxajkjyvikdylmmlgbirmuopzngrfabwknvgnjcvsdyjqmukjtktktlohhnearvxdpiqqounhplgbjzghlberzgwhigxjyfbsjuboytfswikslgiapzalargoncxvtgsenkhngfhdupfmppyvqobltkmrrpaygvctlevdgdfjmiyvzeubijvfnttzemaihlidgokkprpohlyjmussldoihmgmkjopxczveyaqeiafxdkcavwlkshddanacqvkebypxhysqpbnwtvokayuzaeuxqsnalmmlqofawquyuamkywhykmwvtuysqocckfazkqgvbhmpczmbvohyugtkwcveysjbuadzrxyqspnumtsljlhuhvtvbhjcnkvzrzqdpgizkiqvjsiluhsuttvphgcgnjozajacfgprhlkdevsqomepnjsdzbjrncjxfhnpodefgiaibeblpxwggfoswqqkkkihhmntxxcbkypfsqtvsqpyppvuamivjxjfijndfimuwtswksifmcqmtpofcilkefevfdkbxepvihdlygwvjzerydctwyysskgsjznqpxtshdvmtppjssbiiqdgfsmhupxqzpbdssssexnkcckvbookvneoaihitzwlxpneuxwobczvphxmwxakblpcxhtbyubzpfotbzydstkmvoclchmasotfgcbpsxakyxypjwuckszvxgjjithmwimmqtxjlzwvlgoiorszaufxyfyydlwmrufaglxkjyhetzguahpjooojssqyrfvamsfbosqzfpjgmtwdrbfqdmafyooirllrmeysgxbvycjpdcvbrvyxnbbsldaidtpmoilvjlenfhkpgpykqwtddkqlzhpgkyxretqkyxqislzgghjwozkxomugnvzabahxhokqbdqxizlsscwesgtwcrqcnafncynunauoppiqyqlrppkisbytswcvqlxlzuukqsjatfovliksrynfvwapcngkhdaoimuxmoiioveesyidlognyhkhimqsvdxbajqhmkkexuziuuxtquassvjpsblftobdzvvdgoqedlgnlytevnoygxqutvxyzzwteuknnejcvfkjrvfsuvozyleamdvvofwecsysrxdjhaysnodrvlcfrmgxatsesbxutcnjatuefjpxtjtxfzehvyeeisdsfcwetwrzafhfipeyllzgcbatfedkyxncbqexittlhkvgpkaggpaotvugfamwvcggzydhoylkzwfdzbpoaxflrbhchwdwtjgtxzglqexappmcyrbsmyevsafogmgobmqrvxknmfraqpvqouuapgjcjtcbtyyoztriimctrkitbodgmutautmrtccvwmisfiygiisfdjroijgbrohwvuugzlgvrcczwhwbeobrdkkuqbclqyshokwhidbrlymdnwjdlzutgaybluiucszpyovaxemgoaeukzfgpxosrrjqyqrmrskrsnfjwkjgvvolmbxtrprkvofkmmwjkuaerctyxptdznxyliauyphcdygwxukrxdcsammjophhqkxhjcdngqsydwnhjxvebtqltpdygdvrjxifclfuwairhnbhfgdogvuvzejdhkpwngflsjbsqbeldkxfmtyhhczjukkpocpacvfcqpvanyxblcsrdlcpzmgoiykutfoxzcylsdncfyyyoklcspkizqmdwkcejdcuqhezpxourrhvtnnvakwicqlbhnjeqgothgxsfgeovkrnmurkpvcsadkufekqirylbwdmkmiukrkehgtpouvuwififrtzaxkyhczdnrforwlnfitbapmbjaxlxaraimnrwnzdbswguwxawdbgvsijpxqlydaghxmmjvwzhsocrvbvmjyaktznpbzgbujbepehohduyujmstlllnicfeijxdmseyiayqnmbrhphnnkpzuzxmcsbxultjckhcuwwvsstwxuefhkqselhkkorrpzauxttvsrzlsaudgxrmmnspwzkjjwpemvarzeietjqqhbjyfctrrssibcecvizaboxdmqgobwezxcrqzojpfydftopnbhmdilgxxwtcvgpwqzmfgexqgkmwycemhvbommdaabjgdzuatpvudzjjcxzqwvtzindchbxvabhjbezqenefjixdiwdqnnxtyenjbebbcyzroqtihwsgngejyhmssatgksievrpyogeqijhmbahpohfpihavmgixsuirdfzgfopoozmobahgawgipxbifuxgqycgojmxpzatoyoollnrcykzhxfztfaheytdnkfulpdbkodadwagbjridtrkdotfcbuxkrctngtdczbyetdtzibjfoxtbqbsgepetbwieojnzovhjmwhpjxvhnazihrubzrhrgysybpfjbrzmmdwvikrjpgmxocubbxrxuxpfbxdhznpvepumzkmuzrtjnoolrgetfroqkjxvzdrkcpzwhcrfkabezuifddfyqgjnlyvgfevcvjihkztehwzhyilmwjsnexxybegmncwfbmtbritnswfgqlwbblahpmulvvvlinieofeicjvrrcqxuecyxptegbgrlcnnycwhvuoivplimwnvqdslwlxtmpjqzksackboinoa
+"""
+output = """
+a 785
+b 719
+c 791
+d 734
+e 722
+f 759
+g 792
+h 827
+i 778
+j 804
+k 808
+l 766
+m 773
+n 804
+o 757
+p 759
+q 766
+r 758
+s 734
+t 780
+u 740
+v 819
+w 724
+x 766
+y 752
+z 783
+"""
+
+[[problem]]
+lesson = "py-collections"
+slug = "py-top-k"
+title = "Eng ko'p uchraganlar"
+difficulty = "Medium"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+`n` ta so'z va `k` berilgan. Eng ko'p uchragan `k` ta so'zni chiqaring: chastota bo'yicha kamayish, teng bo'lsa alifbo tartibida. Har birini `so'z son` ko'rinishida yozing.
+"""
+input_format = """
+Birinchi qatorda `k`, ikkinchi qatorda so'zlar (1 dan 10^5 gacha). `k` har xil so'zlar sonidan oshmaydi."""
+output_format = "`k` qator."
+solution = """
+from collections import Counter
+
+k = int(input())
+sanoq = Counter(input().split())
+tartib = sorted(sanoq.items(), key=lambda t: (-t[1], t[0]))
+for soz, son in tartib[:k]:
+    print(soz, son)
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+2
+olma nok olma uzum nok olma
+"""
+output = """
+olma 3
+nok 2
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+1
+salom
+"""
+output = "salom 1\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+3
+d c b a
+"""
+output = """
+a 1
+b 1
+c 1
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+5
+beta delta gamma eps beta beta beta zeta zeta delta beta alfa gamma alfa beta alfa zeta delta zeta gamma beta delta delta eta zeta gamma eps eta alfa delta alfa gamma eta delta alfa zeta zeta gamma zeta zeta delta zeta alfa alfa delta alfa zeta alfa beta beta delta gamma gamma beta zeta gamma delta gamma beta alfa alfa eps zeta zeta eps gamma alfa beta gamma beta zeta gamma gamma eta alfa eps eta zeta zeta beta eta eps eps eps zeta alfa eps zeta eta eps gamma alfa eta eta delta alfa zeta alfa alfa zeta zeta zeta beta delta zeta delta delta beta beta gamma eta beta eta zeta eps eps beta zeta zeta beta delta alfa eps eta alfa gamma eta eps beta delta eps alfa beta eta eps zeta delta zeta beta alfa eta beta gamma delta gamma delta zeta beta beta zeta gamma gamma beta beta alfa alfa eps gamma delta alfa eta alfa zeta alfa zeta delta zeta zeta zeta gamma zeta zeta gamma gamma delta eta eps gamma eta gamma eps eta gamma gamma eta beta gamma zeta gamma zeta beta beta zeta eta beta eps alfa zeta delta eta eps eta eta eps gamma eps beta eps delta eta zeta delta zeta eps eta eta alfa delta zeta delta beta zeta delta zeta delta delta eps gamma eps alfa beta alfa delta beta gamma beta eta beta gamma eta zeta delta eps zeta alfa gamma delta beta alfa gamma delta gamma gamma eps alfa beta zeta zeta beta delta beta gamma gamma eps zeta eta delta eta eta delta gamma zeta eps alfa eta delta eps eta eps eps beta delta beta alfa gamma zeta beta zeta gamma beta delta beta eps alfa eps alfa gamma gamma eta eta alfa alfa gamma zeta delta eta eps eta gamma beta eps delta zeta beta gamma beta zeta gamma delta zeta eps eps eta eta gamma zeta delta eta delta gamma gamma eps beta alfa eta delta zeta beta eps gamma alfa delta beta zeta zeta beta eps beta eta eta eta delta alfa beta eps eps delta eta zeta eps alfa beta eta gamma zeta beta gamma delta beta beta zeta beta eta zeta alfa gamma alfa eps gamma eps delta eps gamma gamma zeta delta gamma delta alfa gamma gamma zeta gamma beta zeta delta alfa alfa eps eps beta eps alfa zeta eps eps eps delta eta zeta delta delta delta gamma delta gamma eta gamma eta eps eps alfa eta beta zeta zeta delta eps alfa gamma eps eps gamma delta beta beta zeta gamma eps eta zeta zeta zeta beta delta zeta beta beta beta gamma beta alfa gamma zeta eta gamma gamma zeta gamma zeta gamma eps zeta alfa alfa gamma gamma gamma gamma gamma zeta beta eta gamma eps delta zeta eta eps eps gamma eps zeta zeta alfa eta alfa zeta beta delta eps beta beta beta delta alfa beta delta delta zeta alfa gamma gamma zeta eps delta zeta zeta eps beta beta zeta zeta eps eps alfa alfa eta beta eta alfa beta delta gamma eta beta delta alfa eps delta gamma beta eps eps delta beta delta delta eps alfa delta alfa eps beta alfa eta eta zeta beta gamma gamma eta eps delta alfa beta delta beta eta zeta gamma eps gamma eps delta alfa gamma alfa eta gamma beta eta delta delta gamma eta gamma beta eps eps eta delta beta alfa eta eta gamma beta eps beta beta alfa beta gamma gamma eta eps eta alfa beta beta eta alfa eps gamma beta beta eta alfa zeta beta gamma beta eta gamma gamma zeta zeta gamma delta eps eps alfa gamma zeta delta beta gamma alfa gamma alfa beta beta delta zeta eta zeta zeta gamma beta eps alfa delta eps beta alfa eta eps beta gamma beta gamma beta beta alfa beta delta zeta delta beta eps beta delta eps eta alfa zeta alfa gamma eps eps zeta gamma eta zeta gamma eta eta eta delta delta eps delta eta eps eta eps delta alfa delta alfa gamma eps gamma beta eps zeta gamma zeta gamma alfa beta gamma delta zeta eps delta eps gamma zeta eta delta eps alfa eta eta eta beta delta zeta beta alfa zeta beta delta gamma eps gamma gamma beta delta eta eta eps beta alfa beta eta eps zeta beta beta zeta zeta gamma beta gamma zeta alfa delta gamma delta eta zeta delta eta eta eps gamma zeta alfa eta eps gamma beta beta gamma beta eps delta zeta alfa delta beta alfa delta delta delta eta alfa delta eps eps zeta delta eta alfa eps alfa beta eta zeta eta delta eta alfa eps beta delta beta eta eps delta gamma gamma eps eps gamma beta delta beta zeta alfa eta delta beta eps eps beta delta gamma eps zeta beta beta delta zeta eps zeta delta zeta beta eta delta gamma delta delta alfa beta eps eps beta beta eta beta beta eps beta eta eps zeta zeta zeta eta delta eps eta delta delta beta gamma zeta beta zeta eta gamma eta gamma delta zeta eta gamma beta alfa beta delta zeta eps beta zeta alfa gamma gamma eta eta beta eta eps alfa zeta eta gamma beta alfa beta gamma alfa eta delta delta delta gamma eps alfa beta eps alfa alfa zeta beta eps eps gamma eta gamma beta zeta zeta eta gamma gamma zeta beta gamma gamma eta eps delta gamma alfa eta eta beta alfa eta delta eps eta delta gamma eps eps eta eps beta delta eta eta zeta eps gamma beta delta zeta alfa alfa delta zeta beta delta delta beta delta eps beta delta zeta gamma delta zeta gamma zeta eps eps alfa beta eta eps alfa eta eta delta eta beta gamma eps eps alfa delta gamma alfa zeta zeta eta eta alfa gamma zeta delta delta eta delta eps beta alfa beta zeta gamma zeta eps zeta eps eta gamma alfa gamma gamma gamma delta eta gamma alfa alfa gamma eta delta zeta zeta beta gamma alfa eps eps delta alfa gamma gamma beta alfa zeta zeta beta zeta beta zeta eps gamma eps alfa eta alfa eps delta eps beta gamma eta beta zeta gamma eta gamma alfa alfa zeta delta alfa gamma beta eps eps eps eta zeta beta eta zeta gamma delta eps beta eps eta alfa eps delta gamma delta delta eta gamma zeta beta beta delta zeta delta alfa eta eps beta beta zeta delta gamma zeta zeta gamma eta alfa eta zeta delta delta eta alfa gamma eps eta zeta gamma eps eps alfa eps delta alfa gamma eps alfa beta gamma eta gamma zeta gamma gamma zeta eps alfa gamma alfa beta eps delta alfa eps gamma alfa zeta eps zeta zeta eps eps alfa gamma zeta delta zeta eps eta eta alfa eps delta delta zeta eta beta eta zeta gamma beta gamma eps zeta eps beta gamma beta eta eps alfa beta eps eta gamma gamma zeta delta beta eta alfa alfa eps beta beta eta delta gamma alfa gamma zeta delta beta gamma gamma delta gamma alfa eps eps eps alfa eta beta beta eps gamma eps delta gamma beta gamma alfa delta delta gamma gamma alfa gamma alfa eta alfa delta eta eta alfa eta alfa delta eta eta zeta eta eps eta delta eta zeta delta eps zeta beta gamma eps beta alfa gamma alfa eta delta gamma beta gamma gamma zeta gamma gamma zeta eps beta zeta eps zeta alfa eta zeta eta alfa beta beta alfa eps eps gamma beta alfa eps zeta eta eta eps eps alfa eps zeta alfa eta alfa eta gamma alfa zeta delta beta eta gamma alfa beta alfa eps beta gamma eps beta zeta alfa beta eps alfa delta eps eps alfa gamma beta eps beta eta eps zeta zeta delta gamma beta beta eta delta eps beta eps alfa beta zeta alfa delta beta eps gamma zeta beta eta eta beta delta zeta beta zeta beta beta delta delta eps eta alfa beta zeta beta eps alfa beta beta beta beta eta zeta gamma zeta eps eps eps beta zeta alfa gamma eps delta eta alfa eps eta eps delta gamma eps zeta eta beta beta eps eps delta gamma alfa zeta alfa alfa zeta zeta beta gamma eta eps gamma beta gamma delta delta beta delta gamma gamma gamma eta eta eta alfa alfa delta beta alfa eps eta gamma delta zeta alfa beta eta gamma gamma gamma gamma beta alfa alfa alfa zeta beta zeta delta beta alfa alfa beta alfa zeta beta alfa alfa delta zeta delta zeta eps zeta alfa eta gamma eps zeta delta gamma delta zeta zeta eps alfa eta zeta beta beta eta delta beta eps beta gamma alfa delta eps alfa gamma alfa delta eps gamma alfa eps eps beta zeta eta gamma delta eps delta zeta gamma gamma eps delta alfa gamma gamma alfa eta gamma beta zeta eta gamma gamma delta alfa beta zeta delta beta zeta alfa zeta zeta eps eps eps delta gamma eta alfa delta eta gamma delta zeta eps eps zeta zeta zeta beta beta alfa beta gamma eps beta alfa alfa delta alfa eps eta beta gamma alfa gamma alfa gamma eta delta beta alfa zeta beta delta beta zeta delta alfa beta zeta eta eps gamma eta gamma eta eps gamma beta eta zeta eps beta beta alfa alfa eta zeta zeta eta zeta alfa eta gamma eps zeta zeta zeta eta delta gamma delta zeta eta beta eta eta gamma beta zeta beta delta gamma zeta gamma delta gamma beta gamma eta beta gamma eta alfa delta zeta eps eps gamma eta beta eta beta zeta alfa delta delta eta eta eta beta delta delta delta eps eps beta eps delta alfa eta alfa beta alfa gamma eps eta beta zeta delta zeta alfa alfa alfa beta zeta zeta eta alfa gamma eps zeta beta eps delta beta eta eta beta eta eta alfa eps alfa zeta eta delta gamma zeta delta eps delta eps beta eta eps gamma eta eta delta zeta zeta delta beta zeta eps eta gamma alfa alfa eps beta beta eta delta delta alfa zeta alfa eps zeta eta eta zeta delta alfa gamma beta delta zeta beta alfa alfa alfa eta eta eps zeta alfa delta eta gamma eta gamma delta zeta zeta alfa eta alfa eta eps gamma zeta gamma delta gamma eta delta beta zeta gamma alfa beta delta zeta eps eta eta eps eta alfa gamma alfa alfa zeta eta eps eta gamma eta gamma eps beta eps gamma delta alfa beta alfa eps beta alfa eps zeta zeta eps eps alfa gamma delta beta alfa delta eps zeta beta gamma eps eta gamma alfa gamma eps eta gamma zeta eta eta beta zeta delta eta beta beta eta gamma alfa gamma gamma eps zeta zeta delta gamma delta eta alfa alfa delta delta eta eta alfa delta beta zeta eps alfa delta eta gamma zeta alfa delta eta beta beta alfa alfa zeta eta alfa beta eta beta eps eta eta beta gamma zeta delta gamma alfa alfa beta eps zeta zeta gamma zeta gamma zeta eta delta eta gamma eta eta beta gamma gamma alfa gamma gamma zeta eps gamma alfa zeta zeta zeta delta delta alfa beta eps gamma eta zeta alfa eps delta beta delta delta eps beta gamma beta zeta beta gamma eta delta alfa alfa delta gamma eta delta gamma zeta eps eta beta eps zeta beta delta zeta eps delta beta delta gamma eta eta gamma alfa eta eps alfa delta gamma gamma zeta delta gamma alfa beta gamma delta beta eta eta eta alfa eta alfa zeta eta alfa alfa delta beta beta beta zeta delta gamma eta eps zeta alfa eps alfa beta eps delta beta eta beta eps gamma eps gamma zeta zeta eta alfa beta beta eps alfa eta zeta eps delta zeta delta eta alfa gamma beta delta eta delta gamma alfa eps gamma eps eps eta eps zeta alfa beta eps delta beta eta zeta alfa alfa eta alfa beta eps beta zeta delta eta eta alfa zeta delta eta gamma eta beta eps eta eps gamma alfa gamma delta delta gamma zeta alfa gamma eps delta zeta eps eps eta gamma gamma gamma beta alfa eps beta zeta eta beta beta eta zeta zeta delta gamma gamma eta eps delta eta eta gamma eps alfa zeta zeta eps alfa zeta eps alfa alfa eps zeta eps delta gamma gamma gamma delta zeta eta zeta delta alfa gamma delta gamma delta eps gamma delta eps zeta beta eps eta delta delta eta eps beta eta eta zeta eta zeta delta eps eps eta eta alfa alfa alfa beta delta eta eta eta gamma zeta beta zeta alfa zeta eps eps alfa eta alfa eps zeta eta alfa delta delta beta alfa alfa delta zeta gamma alfa alfa eps gamma beta delta beta delta alfa beta zeta alfa beta alfa beta eta eps eps eta delta delta delta gamma gamma zeta alfa zeta eta gamma alfa eps eps gamma zeta gamma gamma beta alfa beta delta beta beta gamma zeta eps gamma eta alfa beta eps alfa gamma delta eta alfa alfa delta zeta eta eta delta eps eps delta delta alfa delta beta zeta alfa eta gamma eta eps beta gamma beta beta alfa eps beta alfa eta zeta eps alfa gamma eps eta delta zeta beta beta beta zeta gamma eps alfa alfa delta zeta beta beta eps zeta gamma eta alfa zeta delta zeta alfa eta alfa alfa beta delta eta beta eta alfa zeta eta zeta eps delta gamma gamma beta delta delta beta beta alfa alfa delta eps eps delta alfa eta eta zeta eta gamma eps zeta eta gamma beta eps eta eps gamma delta zeta eps zeta alfa eps eta delta zeta beta alfa zeta alfa alfa alfa gamma eps eps alfa eta beta beta beta delta delta gamma delta delta eps gamma delta zeta alfa delta zeta gamma gamma delta eta zeta eps alfa gamma zeta zeta eta beta alfa eps eta alfa alfa eps delta delta beta beta zeta eps eps eta eta beta beta zeta eps gamma beta alfa zeta delta zeta eps alfa beta eps eta beta delta gamma zeta eps eps eta eps zeta beta eps zeta eta delta zeta gamma gamma eps zeta eps gamma eps beta eta zeta zeta alfa eps zeta eta zeta alfa delta delta zeta eps eta gamma beta delta zeta eps delta delta eps zeta gamma eps eps beta eps beta delta gamma alfa eta eta zeta eps eps alfa eta delta alfa alfa alfa alfa gamma delta delta eps beta eta eta alfa eta beta beta alfa eps eps gamma eta eta delta beta gamma beta zeta delta beta delta alfa eps gamma gamma delta zeta beta beta eta alfa alfa alfa zeta gamma gamma gamma delta eps eps delta alfa alfa eta eps zeta alfa beta zeta eps gamma beta eps zeta gamma alfa eta alfa gamma eps gamma alfa zeta eta zeta eps beta beta delta zeta gamma eta gamma eta beta zeta zeta zeta gamma alfa eta gamma eps zeta zeta gamma alfa eps eta gamma beta beta beta beta eta delta gamma gamma eps beta delta alfa eta alfa delta delta alfa eta eps beta eps eps delta eps alfa alfa delta eps gamma delta beta alfa zeta alfa alfa zeta delta zeta alfa delta delta beta eps gamma eta gamma eta zeta eta alfa eta alfa alfa gamma eps zeta eta delta zeta eps gamma zeta alfa eta beta zeta delta delta zeta beta beta eps gamma delta eta zeta gamma delta beta gamma beta eta delta gamma beta alfa eta beta beta eta delta gamma delta gamma zeta alfa eps alfa alfa eta delta gamma eta eta alfa gamma delta eps zeta eta eps delta delta delta beta gamma gamma alfa zeta eta eta delta eta zeta alfa gamma eps alfa delta zeta eps gamma eta eps zeta gamma eta gamma alfa alfa zeta gamma eps beta delta delta zeta alfa eta eta beta alfa eta zeta alfa alfa zeta beta beta eps eps eps gamma beta beta eps alfa beta alfa delta delta alfa gamma alfa beta eps alfa eta zeta delta eta delta zeta eta zeta delta delta alfa delta eta eps delta beta zeta zeta beta alfa zeta gamma beta gamma eta delta eps eps delta zeta zeta eps eta delta gamma gamma zeta zeta delta delta gamma eps delta beta eta gamma beta eta delta eta beta eta beta beta eta delta eps eta gamma beta gamma gamma eps zeta beta eps delta beta eta delta eta eps eps alfa alfa beta delta zeta eta gamma eps eta eps eps zeta alfa zeta alfa eps delta delta beta eps gamma eta zeta alfa gamma delta zeta delta delta beta beta alfa alfa eps beta beta eps eta eta alfa beta zeta gamma delta alfa beta eps eta beta delta gamma beta eta delta zeta zeta delta eta eta eta gamma zeta alfa beta zeta gamma delta eta delta beta alfa beta zeta eta eps zeta eps eps eta alfa gamma eta zeta eps gamma eps beta gamma alfa eta eta eps beta alfa eta eps alfa eta eta gamma beta eps eta eps zeta zeta eta eps zeta eps beta alfa eps eps delta beta beta delta gamma gamma zeta beta beta beta zeta eps zeta alfa zeta beta eta eps zeta alfa beta eta gamma gamma gamma eta delta delta beta alfa gamma gamma gamma beta delta eps zeta gamma delta delta eps alfa gamma eta eps delta zeta zeta delta beta zeta gamma zeta eps eta eps gamma alfa beta delta gamma eps zeta zeta beta eps delta eps delta gamma zeta eta zeta delta alfa alfa alfa gamma alfa beta delta gamma gamma eta eta gamma zeta eps delta delta zeta eps gamma alfa alfa zeta alfa beta eps delta delta beta gamma eps eta eta eps eps zeta gamma beta eta gamma gamma eps eps beta beta alfa eps beta eta beta gamma eta beta gamma alfa eps delta gamma beta gamma eps eps eps eta alfa eta eps alfa alfa delta alfa eta eps beta alfa beta beta beta eta eps eta eta gamma gamma alfa gamma eta zeta alfa zeta gamma gamma zeta eta eps delta beta delta alfa alfa eps gamma zeta zeta delta beta alfa gamma eta zeta eta delta delta zeta zeta beta alfa zeta zeta eta delta zeta eta alfa beta alfa delta alfa eta alfa beta zeta beta gamma gamma beta gamma delta eps delta gamma delta eta zeta eps eta beta eps eta delta beta eps gamma eta zeta zeta zeta zeta eps beta gamma alfa eps delta beta beta beta beta gamma beta beta delta gamma eta eps alfa alfa zeta alfa beta delta alfa beta beta zeta alfa alfa delta zeta eta eta zeta eps alfa zeta eps eta beta alfa eps delta beta delta eps eta gamma eps delta alfa eps gamma zeta zeta delta eta zeta gamma beta delta alfa eps eps eta gamma eta eta zeta gamma eps alfa gamma gamma zeta gamma gamma eta delta zeta delta beta beta gamma beta beta delta delta eta delta beta zeta gamma delta zeta beta gamma delta alfa eps zeta gamma alfa alfa eps eta eps eps eta zeta gamma eps gamma zeta delta gamma delta alfa zeta eps eps eps delta zeta delta alfa eps eps zeta gamma delta eps eta beta eps beta beta gamma zeta beta eps beta gamma eta alfa delta eta alfa gamma delta zeta delta delta delta gamma eps eps eta eta eta delta zeta gamma alfa eta delta gamma eps gamma zeta eps alfa eta beta alfa zeta delta eta alfa delta delta delta eta gamma eta eps gamma eps eta eps alfa eps zeta delta delta alfa eta delta beta gamma zeta alfa zeta gamma gamma beta zeta beta eta delta beta alfa zeta alfa eps delta beta delta gamma alfa zeta gamma eps eps eta beta gamma eta beta zeta beta beta beta eta delta zeta delta delta eta alfa eta delta delta zeta zeta eta zeta eta alfa delta beta eps zeta alfa delta eta eps alfa eta beta eps delta alfa beta delta alfa gamma eps eta zeta eps alfa zeta beta zeta zeta delta delta eta zeta delta eps delta beta gamma delta gamma alfa eta beta alfa delta delta eps gamma gamma gamma gamma eps delta eta delta eta delta gamma alfa eps gamma eps gamma alfa beta delta delta eta zeta delta eta eps eps gamma gamma zeta alfa zeta beta beta gamma beta gamma alfa eta delta alfa eta alfa delta alfa zeta alfa eps eta eps eps eps eps zeta beta gamma eta eps eps beta gamma eta eta eta beta beta alfa alfa alfa eps alfa delta beta zeta gamma zeta zeta eps gamma zeta alfa gamma delta beta delta delta beta eta gamma beta delta zeta beta eps alfa zeta alfa gamma alfa beta alfa eta delta alfa eta alfa beta gamma zeta alfa eps eps beta zeta eta eps eta gamma eta beta eta beta delta zeta beta delta gamma eps eps alfa gamma alfa delta beta gamma zeta zeta gamma eps gamma alfa beta alfa gamma eps gamma gamma gamma gamma beta alfa gamma beta beta eps eta gamma beta delta eta alfa gamma zeta eta zeta alfa eps eps zeta gamma beta eps alfa zeta alfa eta eta beta eps eta eps alfa beta gamma zeta alfa alfa alfa eta alfa eps gamma alfa alfa eta eps beta eps eta alfa delta beta eps gamma zeta beta beta delta alfa zeta beta delta delta delta eps eta eta gamma gamma gamma beta gamma eps alfa delta gamma eta eta eta alfa eps delta beta gamma delta eta beta zeta eps eta eps eps alfa gamma eps eta alfa alfa eta beta gamma eps eta alfa beta delta gamma eta zeta eps eps delta delta eps eta alfa gamma eta alfa beta delta alfa gamma eta beta zeta zeta alfa eps beta eps delta beta zeta eps alfa eps eta beta delta zeta gamma zeta zeta gamma zeta eta beta eta beta gamma gamma eps beta alfa beta eps alfa gamma zeta gamma eps eps zeta beta delta beta beta eps delta alfa beta eps alfa delta gamma gamma beta beta eps eps eps beta eta gamma zeta eta delta eta eps alfa zeta delta beta eps beta beta eta gamma delta eta beta gamma alfa gamma alfa eta eta gamma eta zeta delta gamma gamma eps eps beta zeta eta eta beta delta delta gamma zeta beta delta eps zeta alfa alfa gamma eps beta gamma eps eta delta gamma beta beta zeta zeta eps gamma eta eta zeta zeta delta zeta alfa eps delta delta delta eta beta zeta gamma gamma gamma zeta eta eta delta zeta beta eps eta zeta alfa delta alfa beta zeta zeta eps delta eps eps delta delta alfa eta gamma gamma gamma zeta delta eta beta eps gamma gamma eta alfa zeta eta eta zeta beta alfa alfa zeta gamma eps eps zeta eta beta eps delta alfa delta alfa eta eta alfa delta gamma gamma beta eps eps alfa gamma zeta delta gamma beta gamma eps alfa zeta zeta beta gamma beta zeta zeta alfa eta beta alfa eta beta eps eta beta zeta eps zeta beta gamma beta delta eps gamma delta beta zeta zeta delta delta eps alfa eps alfa eta eta gamma beta delta eps zeta delta delta alfa zeta eta eps delta delta delta delta alfa zeta gamma eta zeta eta zeta delta alfa eps zeta beta eta gamma gamma delta zeta delta beta zeta alfa gamma delta zeta gamma alfa alfa eps zeta beta delta eta zeta eps delta eta alfa beta zeta beta zeta beta gamma alfa gamma beta beta zeta eps gamma delta eta beta delta zeta eta zeta beta gamma eps gamma eta gamma eta eps beta beta eps eps eps delta zeta beta zeta delta delta alfa gamma delta gamma eta delta gamma gamma delta beta eta eta eps beta zeta delta delta beta zeta gamma beta zeta zeta eps alfa alfa delta delta alfa eps eps alfa alfa gamma eps gamma beta delta beta eps alfa eta zeta eta beta eps alfa alfa alfa gamma gamma gamma zeta alfa beta eps eps zeta beta eps zeta beta gamma alfa eta alfa zeta zeta eps beta delta delta beta beta delta eps zeta zeta alfa eps beta eta beta zeta beta alfa beta eps alfa alfa eta alfa delta beta zeta eps zeta gamma eps alfa beta eps beta alfa delta gamma alfa zeta alfa beta gamma gamma beta eta eta alfa delta zeta alfa delta alfa alfa eta gamma zeta gamma zeta eta beta gamma eps delta eps eta gamma beta beta alfa beta eps delta alfa gamma zeta alfa zeta alfa alfa alfa beta gamma eta eta eta alfa eta beta eps beta alfa beta gamma alfa gamma zeta eta eta gamma gamma alfa alfa eps beta eta eps beta eta beta zeta zeta eps zeta eps eps beta beta gamma gamma eps beta zeta delta eps eta delta delta eta eta eta delta alfa delta eta gamma alfa eps zeta delta alfa beta beta delta beta delta eps alfa eps beta beta eta gamma zeta eps zeta eps beta zeta beta zeta eps alfa alfa alfa beta eta eta gamma gamma eta zeta beta beta eta beta delta zeta gamma delta gamma gamma gamma gamma zeta zeta delta delta eta delta alfa alfa zeta gamma eta zeta beta delta eps beta eta zeta gamma zeta eta gamma alfa alfa delta gamma gamma gamma beta delta zeta beta zeta gamma gamma gamma beta eta alfa alfa eta alfa delta zeta alfa eps eps zeta eps delta zeta alfa eta gamma zeta eps beta alfa alfa gamma delta eta delta zeta eta beta alfa delta delta beta gamma beta gamma zeta eta delta gamma eta alfa eta zeta eps gamma zeta beta eta delta delta beta eta beta eps delta beta beta zeta beta delta beta alfa beta alfa delta zeta delta eps zeta zeta alfa beta gamma eps zeta alfa eta eps gamma eta zeta alfa zeta gamma alfa zeta zeta alfa alfa gamma zeta beta gamma beta delta alfa delta delta zeta eta alfa eps eps eps eps alfa zeta alfa alfa gamma delta delta delta zeta zeta alfa zeta gamma eta eta zeta alfa zeta delta gamma eta alfa alfa zeta eta zeta beta eps zeta zeta beta gamma eta zeta gamma zeta beta eta beta zeta alfa beta delta eps gamma delta eps delta gamma gamma zeta eps eps eta eta zeta eta eps eps eps beta eta eta alfa alfa zeta eps eta alfa alfa delta beta eta zeta beta eps delta gamma gamma gamma gamma gamma delta zeta alfa eps beta alfa delta beta zeta eps beta eps gamma delta eps delta zeta beta eta gamma zeta delta delta delta delta delta gamma gamma gamma gamma zeta eps zeta zeta zeta eta eps eta eta gamma zeta eps eps eps alfa eps gamma delta beta beta delta eps gamma zeta gamma gamma zeta eps eta eps eta delta zeta eta eps eps delta alfa gamma beta alfa delta eps eta delta gamma eta gamma eta alfa zeta zeta alfa eps gamma zeta delta alfa delta delta eps eps eps gamma delta gamma beta beta beta zeta beta alfa eps delta delta gamma beta beta gamma zeta delta delta eps beta eta zeta delta zeta gamma eps beta zeta delta zeta beta delta zeta eta alfa alfa alfa zeta eps delta gamma alfa eta delta zeta gamma beta eta zeta beta gamma beta delta delta eps beta alfa alfa eps gamma zeta alfa eta beta gamma eps gamma zeta eps alfa beta gamma delta eta zeta gamma beta beta zeta zeta zeta gamma delta zeta eps zeta alfa alfa eta eps zeta beta zeta zeta beta zeta beta zeta delta zeta alfa eps zeta beta eta eta zeta eta zeta beta delta eta delta eps eps gamma gamma beta eta gamma beta gamma eta zeta alfa zeta alfa zeta gamma alfa gamma beta alfa eta delta eps gamma zeta zeta delta delta delta delta gamma zeta beta beta eta delta gamma zeta gamma eps eta beta alfa alfa eps zeta eps delta beta delta zeta zeta zeta zeta gamma eta eta delta zeta eta eta alfa eps beta delta beta delta zeta eps eta gamma delta eps zeta gamma alfa alfa eps beta delta eta eta delta beta eps gamma beta eps delta alfa delta zeta alfa delta zeta beta beta eps gamma delta delta eps delta eta eps alfa eps delta eps delta gamma eps eta eta delta zeta alfa beta alfa gamma eta zeta gamma alfa delta delta gamma gamma zeta gamma eta zeta alfa eps gamma eps zeta beta eta gamma delta zeta gamma zeta beta zeta eps zeta beta eps eta beta eta zeta alfa eps delta delta eps alfa eps eta alfa zeta beta alfa beta eta eps gamma eps delta eta zeta beta gamma gamma gamma eta alfa eps eps beta eta zeta eta zeta delta zeta beta beta eta delta gamma eta alfa zeta eps zeta alfa zeta delta gamma eta beta eps beta beta eps alfa zeta gamma zeta eta eps alfa gamma eps zeta eps alfa beta eps eps eps eta eta delta delta eta eta eta delta eps beta
+"""
+output = """
+beta 741
+zeta 741
+gamma 733
+eps 721
+delta 694
+"""
+
+[[problem]]
+lesson = "py-collections"
+slug = "py-navbat-deque"
+title = "Navbat"
+difficulty = "Hard"
+required = true
+checker = "exact"
+time_limit_ms = 2000
+statement = """
+Bo'sh navbat (`collections.deque`) bilan quyidagi buyruqlarni bajaring:
+
+- `push x` — `x` ni navbat oxiriga qo'shish;
+- `pop` — navbat boshidagi elementni olib, chiqarish (navbat bo'sh bo'lsa `bo'sh`);
+- `front` — boshidagi elementni olmasdan chiqarish (bo'sh bo'lsa `bo'sh`);
+- `size` — elementlar sonini chiqarish.
+"""
+input_format = "Birinchi qatorda `n` (1 ≤ n ≤ 10^5), keyin `n` qatorda buyruq."
+output_format = "Chiqishi bor buyruqlar uchun qatorlar."
+solution = """
+import sys
+from collections import deque
+
+kirish = sys.stdin.read().splitlines()
+n = int(kirish[0])
+q = deque()
+natija = []
+for buyruq in kirish[1:n + 1]:
+    qism = buyruq.split()
+    if qism[0] == \"push\":
+        q.append(qism[1])
+    elif qism[0] == \"pop\":
+        natija.append(q.popleft() if q else \"bo'sh\")
+    elif qism[0] == \"front\":
+        natija.append(q[0] if q else \"bo'sh\")
+    else:
+        natija.append(str(len(q)))
+print(\"\\n\".join(natija))
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+6
+push 1
+push 2
+front
+pop
+pop
+pop
+"""
+output = """
+1
+1
+2
+bo'sh
+"""
+
+[[problem.tests]]
+sample = true
+input = """
+1
+size
+"""
+output = "0\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+3
+push 5
+size
+front
+"""
+output = """
+1
+5
+"""
+
+[[problem.tests]]
+sample = false
+input = """
+5000
+push 7
+front
+size
+push 1
+pop
+size
+push 3
+pop
+pop
+front
+pop
+push 278
+push 327
+pop
+front
+push 6
+front
+pop
+push 8
+push 379
+front
+front
+push 1
+size
+push 217
+push 12
+front
+push 1
+size
+size
+pop
+size
+push 661
+size
+push 5
+push 5
+size
+push 3
+size
+push 571
+front
+size
+push 10
+push 4
+front
+front
+push 902
+pop
+push 968
+front
+size
+push 192
+pop
+front
+pop
+size
+size
+size
+push 7
+push 603
+size
+pop
+front
+front
+push 3
+pop
+push 550
+push 771
+front
+push 7
+pop
+size
+size
+front
+push 297
+pop
+front
+push 129
+size
+push 78
+size
+front
+push 289
+push 115
+push 4
+front
+pop
+push 2
+push 279
+push 29
+push 415
+pop
+pop
+push 371
+push 6
+front
+push 357
+push 4
+push 3
+front
+pop
+push 5
+pop
+push 512
+pop
+push 2
+pop
+size
+push 277
+push 246
+size
+front
+pop
+front
+front
+pop
+size
+push 2
+push 2
+size
+pop
+size
+size
+pop
+push 754
+size
+size
+pop
+front
+push 655
+push 588
+push 2
+push 3
+size
+size
+size
+push 502
+push 560
+size
+front
+push 104
+pop
+push 3
+front
+size
+pop
+push 5
+pop
+size
+front
+size
+pop
+pop
+front
+push 1
+push 8
+push 601
+size
+size
+push 499
+push 932
+size
+front
+push 589
+push 3
+push 7
+pop
+size
+size
+push 6
+push 995
+push 6
+front
+push 5
+push 9
+front
+pop
+front
+push 850
+push 5
+pop
+front
+push 5
+push 156
+push 864
+push 833
+pop
+push 922
+pop
+front
+front
+size
+push 102
+front
+front
+pop
+size
+size
+pop
+push 310
+push 986
+front
+size
+pop
+push 873
+size
+pop
+pop
+size
+push 3
+push 2
+size
+push 45
+pop
+size
+size
+front
+push 143
+push 9
+pop
+size
+pop
+push 89
+front
+size
+push 3
+pop
+push 6
+push 6
+front
+pop
+pop
+pop
+pop
+pop
+front
+push 5
+pop
+push 850
+push 965
+push 413
+push 884
+front
+push 89
+pop
+size
+size
+push 193
+push 8
+push 797
+size
+size
+push 858
+pop
+front
+push 1
+pop
+pop
+size
+size
+push 8
+size
+push 2
+push 590
+front
+front
+size
+front
+size
+size
+size
+push 1
+pop
+size
+front
+pop
+pop
+size
+size
+push 9
+size
+front
+push 2
+front
+push 6
+push 4
+size
+front
+push 957
+front
+pop
+push 593
+push 3
+pop
+push 948
+front
+push 834
+front
+front
+front
+push 799
+size
+push 1
+pop
+size
+front
+push 490
+front
+size
+push 235
+front
+front
+size
+push 2
+pop
+size
+pop
+front
+pop
+front
+size
+push 714
+front
+pop
+size
+size
+front
+push 9
+pop
+pop
+push 8
+front
+front
+push 9
+push 230
+pop
+size
+size
+size
+push 69
+push 4
+push 629
+front
+push 8
+pop
+size
+front
+front
+size
+pop
+push 327
+front
+push 414
+size
+pop
+pop
+push 4
+push 9
+size
+pop
+push 191
+push 210
+push 494
+push 172
+push 5
+size
+front
+push 395
+size
+size
+front
+pop
+size
+push 3
+push 702
+front
+size
+push 990
+push 1
+size
+front
+size
+pop
+push 2
+pop
+push 8
+size
+size
+size
+pop
+size
+front
+pop
+front
+front
+front
+push 4
+push 6
+push 906
+pop
+size
+push 159
+push 716
+push 3
+pop
+push 3
+push 4
+size
+push 137
+size
+push 117
+push 224
+push 1
+pop
+size
+front
+pop
+size
+pop
+front
+push 9
+size
+size
+push 898
+front
+front
+size
+front
+push 6
+front
+pop
+front
+front
+push 2
+size
+size
+push 427
+front
+push 6
+pop
+pop
+front
+size
+push 455
+pop
+front
+pop
+pop
+push 384
+size
+pop
+pop
+front
+front
+size
+push 5
+size
+front
+size
+pop
+front
+pop
+size
+front
+push 661
+pop
+push 16
+front
+size
+size
+pop
+front
+size
+push 1
+push 489
+size
+push 4
+pop
+front
+size
+pop
+size
+size
+push 5
+size
+push 47
+front
+push 4
+front
+push 615
+size
+push 87
+size
+pop
+front
+front
+front
+push 3
+pop
+size
+size
+push 188
+push 7
+push 2
+pop
+pop
+pop
+push 107
+push 250
+push 7
+push 5
+push 380
+push 663
+front
+pop
+size
+pop
+front
+front
+pop
+push 7
+size
+front
+front
+push 773
+front
+push 803
+pop
+front
+push 2
+size
+pop
+push 318
+front
+push 1
+push 357
+pop
+pop
+front
+push 819
+pop
+push 103
+size
+front
+front
+push 769
+size
+push 260
+pop
+size
+push 760
+push 127
+push 845
+push 6
+push 132
+push 9
+size
+front
+size
+front
+size
+front
+front
+front
+front
+pop
+size
+push 913
+pop
+size
+push 499
+pop
+pop
+push 671
+size
+size
+size
+front
+push 6
+push 8
+push 804
+front
+front
+size
+push 1
+push 196
+pop
+front
+pop
+pop
+push 8
+front
+push 581
+pop
+size
+front
+front
+push 7
+pop
+front
+push 503
+pop
+push 1
+front
+size
+push 182
+push 910
+front
+front
+front
+front
+push 431
+push 3
+size
+size
+front
+size
+size
+pop
+size
+push 15
+push 951
+pop
+push 53
+push 9
+push 441
+size
+push 536
+size
+push 9
+push 804
+front
+push 279
+size
+push 5
+push 562
+push 6
+push 4
+pop
+front
+size
+front
+push 468
+push 7
+size
+push 281
+front
+pop
+push 5
+push 8
+push 198
+front
+push 160
+size
+push 8
+pop
+push 3
+push 8
+push 368
+pop
+push 9
+pop
+push 3
+front
+front
+front
+pop
+push 154
+pop
+size
+size
+push 120
+front
+size
+front
+push 465
+push 1
+front
+push 6
+push 5
+front
+front
+pop
+push 986
+pop
+front
+pop
+push 5
+front
+front
+push 599
+front
+pop
+size
+pop
+push 766
+front
+pop
+push 79
+push 970
+push 2
+size
+size
+front
+front
+push 285
+pop
+pop
+push 4
+push 3
+front
+pop
+front
+push 703
+push 6
+front
+push 2
+pop
+front
+pop
+front
+push 6
+push 5
+size
+size
+pop
+size
+push 144
+front
+push 2
+pop
+push 991
+push 201
+push 250
+front
+pop
+push 534
+front
+front
+front
+size
+front
+push 9
+push 3
+push 901
+push 2
+size
+push 21
+front
+pop
+size
+pop
+push 681
+size
+push 8
+push 2
+front
+push 9
+pop
+push 3
+push 731
+size
+push 697
+pop
+pop
+size
+front
+pop
+pop
+size
+pop
+size
+push 7
+push 7
+pop
+pop
+front
+push 525
+push 6
+push 671
+push 79
+front
+front
+front
+push 871
+size
+front
+pop
+push 782
+pop
+push 863
+push 17
+push 138
+push 824
+size
+pop
+pop
+size
+push 472
+push 260
+pop
+pop
+size
+push 6
+push 2
+front
+push 1
+pop
+size
+size
+push 804
+size
+pop
+push 408
+pop
+push 971
+pop
+push 2
+front
+push 495
+push 732
+pop
+pop
+front
+push 362
+size
+push 291
+front
+size
+pop
+push 549
+push 4
+size
+front
+front
+push 9
+size
+size
+pop
+pop
+push 8
+push 1
+front
+push 577
+push 7
+pop
+size
+front
+size
+pop
+push 697
+size
+size
+size
+push 3
+push 393
+pop
+size
+push 2
+push 689
+size
+push 525
+push 420
+size
+push 13
+pop
+size
+pop
+pop
+front
+pop
+push 108
+push 249
+push 956
+size
+pop
+size
+front
+push 3
+size
+front
+pop
+push 285
+front
+push 7
+front
+push 542
+size
+size
+front
+size
+front
+pop
+push 451
+front
+push 5
+size
+size
+front
+push 6
+push 2
+push 424
+push 641
+front
+size
+pop
+push 10
+pop
+size
+push 1
+push 328
+size
+front
+front
+front
+size
+front
+push 706
+push 192
+push 223
+push 887
+size
+push 9
+front
+push 404
+pop
+push 438
+push 2
+push 735
+push 5
+push 410
+pop
+push 948
+push 224
+push 349
+push 385
+pop
+push 9
+size
+push 29
+push 263
+push 8
+push 391
+front
+push 462
+pop
+push 627
+push 9
+size
+push 327
+front
+size
+size
+front
+push 3
+push 419
+push 7
+pop
+push 9
+push 6
+push 4
+size
+size
+push 735
+pop
+size
+pop
+pop
+size
+push 671
+push 5
+pop
+push 967
+size
+size
+push 782
+push 8
+push 491
+front
+push 3
+pop
+push 974
+size
+pop
+pop
+push 845
+push 959
+push 908
+front
+push 1
+push 327
+size
+front
+front
+front
+size
+pop
+front
+push 374
+size
+size
+pop
+pop
+size
+push 771
+pop
+size
+size
+push 932
+pop
+size
+size
+push 9
+size
+push 109
+front
+pop
+size
+push 9
+push 6
+size
+push 6
+pop
+push 97
+push 4
+push 2
+push 5
+push 672
+front
+size
+pop
+size
+front
+push 351
+pop
+push 77
+push 1
+front
+push 651
+push 47
+size
+front
+front
+size
+push 765
+push 4
+push 664
+pop
+size
+push 95
+pop
+push 8
+pop
+size
+front
+size
+push 5
+push 646
+push 38
+push 2
+push 4
+size
+push 621
+front
+front
+size
+front
+front
+size
+push 465
+front
+push 954
+push 6
+push 108
+size
+pop
+pop
+size
+push 403
+front
+size
+push 5
+push 363
+pop
+push 188
+size
+front
+size
+size
+size
+push 1
+push 6
+push 1
+push 313
+front
+push 923
+size
+front
+push 615
+pop
+size
+size
+size
+push 9
+push 1
+size
+pop
+push 5
+front
+front
+push 8
+pop
+front
+pop
+size
+front
+push 2
+push 939
+push 282
+pop
+pop
+push 1
+pop
+front
+size
+front
+pop
+front
+push 3
+front
+pop
+push 4
+push 4
+push 409
+front
+size
+pop
+push 693
+front
+push 760
+size
+pop
+push 969
+size
+pop
+pop
+pop
+push 752
+push 709
+front
+size
+front
+push 7
+size
+push 965
+push 392
+size
+size
+size
+pop
+pop
+pop
+push 7
+front
+front
+pop
+push 6
+push 455
+push 7
+pop
+front
+size
+push 6
+push 164
+push 2
+pop
+front
+size
+pop
+pop
+pop
+pop
+push 2
+front
+push 515
+pop
+front
+size
+size
+pop
+size
+push 2
+front
+front
+front
+push 688
+push 9
+front
+pop
+size
+size
+push 6
+front
+push 343
+size
+front
+push 9
+size
+pop
+front
+push 5
+pop
+size
+size
+push 3
+push 964
+push 81
+size
+size
+pop
+pop
+push 3
+front
+push 292
+size
+push 612
+push 3
+push 745
+push 4
+front
+front
+push 4
+pop
+pop
+front
+push 3
+push 7
+pop
+pop
+size
+push 703
+push 431
+push 440
+push 957
+pop
+push 3
+pop
+push 527
+size
+front
+front
+pop
+push 83
+size
+pop
+push 64
+size
+push 2
+front
+size
+front
+pop
+size
+size
+pop
+front
+push 3
+front
+pop
+pop
+push 9
+push 4
+pop
+push 565
+front
+push 69
+front
+front
+push 7
+pop
+front
+push 7
+front
+push 299
+front
+pop
+front
+size
+pop
+size
+front
+size
+pop
+push 680
+push 504
+size
+front
+front
+push 2
+pop
+front
+pop
+push 522
+front
+front
+push 3
+push 7
+front
+front
+front
+push 12
+push 3
+pop
+front
+front
+size
+size
+pop
+pop
+size
+front
+push 847
+push 220
+push 5
+pop
+size
+push 5
+push 4
+pop
+pop
+push 8
+push 165
+size
+push 6
+size
+push 1
+push 596
+push 136
+size
+front
+front
+front
+pop
+pop
+front
+push 8
+front
+push 6
+front
+size
+size
+size
+push 6
+front
+front
+front
+pop
+push 2
+pop
+front
+front
+front
+size
+size
+push 974
+size
+push 918
+size
+push 6
+push 2
+pop
+front
+pop
+push 5
+pop
+size
+push 974
+size
+front
+push 868
+pop
+front
+push 620
+pop
+pop
+push 244
+pop
+push 5
+push 7
+push 8
+front
+front
+push 252
+push 5
+push 552
+pop
+front
+push 2
+pop
+push 7
+push 5
+push 8
+size
+front
+push 8
+push 999
+front
+front
+push 4
+size
+push 1
+size
+front
+size
+push 239
+push 5
+push 9
+size
+front
+pop
+pop
+size
+push 159
+pop
+push 969
+push 4
+push 7
+pop
+front
+front
+size
+push 271
+push 4
+size
+push 573
+size
+pop
+push 3
+push 771
+push 6
+push 855
+push 1
+front
+size
+push 4
+size
+pop
+push 117
+push 287
+size
+pop
+push 3
+size
+push 1
+push 474
+front
+front
+pop
+pop
+size
+push 798
+push 819
+pop
+push 5
+size
+pop
+push 278
+front
+push 8
+front
+front
+front
+size
+pop
+push 44
+push 171
+pop
+pop
+size
+size
+front
+push 4
+push 561
+pop
+push 534
+push 219
+push 5
+push 4
+size
+front
+front
+size
+pop
+front
+size
+pop
+push 829
+push 5
+size
+pop
+push 9
+pop
+push 8
+front
+push 4
+size
+front
+front
+front
+push 891
+push 3
+front
+front
+size
+push 672
+push 840
+front
+front
+push 272
+front
+push 879
+front
+push 270
+push 6
+pop
+front
+pop
+push 7
+pop
+pop
+front
+push 5
+front
+push 6
+size
+pop
+push 8
+push 7
+pop
+push 9
+push 4
+front
+push 6
+push 6
+pop
+front
+pop
+front
+front
+push 837
+push 502
+push 58
+push 388
+size
+push 3
+push 5
+push 807
+pop
+push 2
+size
+size
+push 389
+pop
+push 9
+push 748
+size
+pop
+push 998
+size
+size
+front
+push 4
+front
+push 5
+pop
+pop
+push 7
+push 315
+push 2
+pop
+push 926
+push 551
+pop
+size
+front
+front
+size
+size
+front
+push 8
+push 7
+push 4
+push 2
+push 882
+size
+push 304
+push 2
+push 6
+push 613
+front
+push 1
+push 410
+push 4
+push 662
+front
+pop
+push 48
+push 7
+pop
+pop
+push 5
+push 676
+push 1
+push 8
+push 251
+size
+push 549
+front
+front
+push 1
+push 1
+pop
+pop
+front
+front
+front
+size
+push 525
+push 6
+push 578
+front
+push 6
+size
+push 3
+size
+push 8
+push 7
+size
+size
+push 311
+pop
+push 437
+push 531
+push 568
+pop
+push 2
+front
+push 8
+push 780
+push 7
+pop
+push 5
+pop
+push 634
+push 6
+size
+front
+push 6
+size
+pop
+front
+front
+pop
+push 6
+size
+pop
+push 7
+push 74
+front
+pop
+push 3
+push 865
+push 1
+pop
+pop
+push 7
+size
+push 6
+push 44
+size
+push 219
+push 9
+front
+front
+size
+front
+push 590
+pop
+front
+pop
+push 98
+pop
+size
+push 3
+front
+front
+push 726
+front
+push 57
+push 9
+push 167
+push 7
+push 5
+push 2
+front
+pop
+push 233
+pop
+push 43
+size
+push 510
+push 6
+push 2
+pop
+size
+front
+pop
+push 9
+pop
+front
+pop
+front
+size
+pop
+pop
+size
+front
+push 6
+push 947
+size
+size
+push 216
+front
+push 807
+front
+pop
+front
+pop
+size
+pop
+push 6
+front
+front
+push 6
+size
+front
+pop
+size
+size
+pop
+push 934
+push 1
+pop
+pop
+push 760
+size
+pop
+front
+push 581
+push 697
+pop
+push 2
+push 182
+size
+push 635
+push 7
+pop
+push 4
+front
+size
+size
+pop
+front
+size
+size
+front
+front
+pop
+size
+push 175
+size
+front
+push 742
+pop
+push 8
+pop
+pop
+push 9
+size
+front
+push 9
+front
+push 616
+size
+push 785
+size
+size
+front
+push 693
+size
+push 6
+front
+pop
+push 297
+pop
+push 47
+push 1
+size
+pop
+front
+push 7
+size
+front
+push 4
+push 638
+size
+front
+size
+pop
+size
+push 9
+size
+size
+push 388
+pop
+push 648
+push 7
+push 928
+pop
+size
+push 966
+push 7
+front
+push 2
+push 1
+size
+pop
+push 242
+push 4
+pop
+size
+push 5
+size
+front
+push 1
+pop
+push 8
+front
+front
+pop
+pop
+pop
+size
+pop
+size
+push 575
+push 7
+push 315
+pop
+size
+front
+pop
+push 752
+push 5
+pop
+push 438
+pop
+size
+size
+front
+pop
+push 571
+push 8
+front
+size
+push 715
+size
+pop
+size
+push 900
+size
+size
+pop
+push 999
+push 7
+push 787
+push 7
+push 175
+pop
+push 377
+size
+size
+pop
+push 202
+push 465
+push 965
+front
+size
+push 808
+push 6
+push 4
+push 8
+push 391
+size
+push 698
+push 733
+push 7
+push 27
+front
+push 1
+front
+push 668
+push 4
+push 188
+push 2
+front
+push 9
+push 7
+push 284
+pop
+front
+front
+pop
+push 28
+pop
+pop
+front
+push 5
+size
+pop
+push 7
+front
+push 663
+push 942
+push 9
+size
+size
+size
+push 5
+pop
+push 8
+size
+push 9
+push 633
+pop
+pop
+pop
+size
+front
+size
+push 7
+front
+front
+pop
+push 269
+pop
+push 742
+push 1
+pop
+front
+front
+size
+size
+size
+size
+pop
+size
+front
+push 6
+push 9
+front
+size
+front
+pop
+push 9
+size
+front
+push 159
+push 896
+pop
+pop
+push 7
+size
+push 962
+push 47
+push 892
+pop
+size
+size
+pop
+size
+size
+size
+pop
+size
+push 5
+size
+front
+front
+push 3
+push 936
+pop
+size
+push 1
+front
+size
+push 697
+push 430
+size
+pop
+push 7
+pop
+push 368
+push 3
+push 5
+push 513
+push 4
+pop
+pop
+size
+pop
+push 254
+push 5
+size
+push 5
+push 169
+size
+front
+pop
+front
+push 3
+size
+pop
+push 295
+size
+front
+pop
+pop
+front
+push 6
+push 857
+push 5
+pop
+push 349
+pop
+push 715
+push 211
+pop
+size
+push 402
+push 416
+push 377
+push 882
+push 920
+size
+pop
+front
+pop
+front
+push 627
+front
+push 4
+push 7
+size
+front
+size
+pop
+front
+push 7
+front
+size
+push 190
+size
+front
+pop
+size
+push 785
+push 899
+pop
+size
+size
+size
+push 780
+pop
+size
+front
+front
+pop
+front
+push 4
+push 248
+front
+pop
+push 4
+push 634
+push 230
+pop
+push 5
+push 2
+push 1
+push 1
+pop
+push 319
+front
+size
+push 5
+push 249
+push 564
+size
+pop
+size
+push 499
+push 2
+push 1
+push 9
+push 278
+push 9
+push 1
+push 518
+front
+pop
+pop
+front
+size
+pop
+pop
+size
+pop
+push 781
+front
+pop
+size
+push 21
+front
+size
+push 274
+front
+front
+size
+size
+push 264
+push 108
+push 8
+push 300
+push 640
+front
+push 668
+front
+push 509
+pop
+push 253
+push 5
+push 466
+push 296
+size
+size
+push 3
+push 93
+push 3
+push 4
+front
+size
+push 51
+size
+pop
+pop
+push 104
+pop
+push 6
+push 698
+push 794
+size
+push 776
+push 680
+push 866
+push 825
+push 4
+push 414
+pop
+pop
+push 1
+push 1
+push 1
+front
+size
+size
+push 643
+push 2
+front
+push 4
+pop
+size
+push 560
+push 1
+push 114
+front
+push 5
+push 547
+size
+pop
+size
+size
+size
+pop
+size
+push 51
+pop
+pop
+push 104
+size
+pop
+push 963
+pop
+size
+size
+size
+size
+pop
+push 789
+push 218
+pop
+push 4
+pop
+push 2
+push 2
+pop
+front
+push 823
+front
+push 3
+pop
+front
+size
+front
+push 172
+size
+pop
+pop
+push 4
+size
+size
+pop
+push 1
+size
+front
+pop
+pop
+front
+pop
+size
+front
+size
+size
+push 4
+front
+push 496
+pop
+front
+front
+push 2
+front
+size
+push 119
+pop
+push 110
+size
+push 995
+size
+push 9
+front
+push 275
+push 2
+push 987
+size
+pop
+pop
+front
+front
+push 6
+push 239
+pop
+front
+pop
+push 271
+size
+front
+pop
+size
+push 195
+push 54
+pop
+size
+front
+size
+size
+pop
+front
+size
+pop
+pop
+push 8
+push 513
+pop
+size
+push 710
+front
+front
+push 9
+push 6
+push 327
+push 7
+pop
+push 871
+pop
+front
+size
+size
+size
+pop
+pop
+pop
+front
+size
+front
+size
+front
+size
+size
+front
+pop
+size
+push 6
+front
+pop
+size
+size
+size
+push 3
+push 205
+push 7
+front
+pop
+front
+front
+push 4
+size
+size
+size
+size
+size
+push 801
+push 757
+push 4
+size
+front
+push 9
+push 55
+front
+front
+push 7
+push 3
+size
+push 1
+front
+size
+size
+size
+pop
+front
+front
+size
+pop
+size
+size
+pop
+front
+pop
+pop
+push 9
+size
+pop
+front
+pop
+pop
+pop
+push 789
+pop
+pop
+front
+pop
+front
+push 870
+push 827
+push 15
+size
+front
+front
+push 13
+front
+front
+push 5
+push 289
+push 502
+front
+front
+front
+size
+pop
+front
+size
+front
+size
+size
+size
+push 999
+push 24
+push 7
+front
+size
+front
+front
+push 2
+pop
+size
+push 9
+front
+push 202
+pop
+push 961
+pop
+size
+size
+push 330
+front
+pop
+push 4
+push 245
+size
+front
+front
+pop
+push 753
+size
+pop
+size
+push 5
+pop
+pop
+push 217
+push 1
+pop
+push 8
+pop
+push 3
+front
+push 20
+push 2
+front
+push 8
+push 1
+front
+pop
+pop
+push 661
+pop
+pop
+size
+front
+push 6
+front
+pop
+front
+pop
+push 4
+push 903
+front
+size
+front
+size
+push 1
+size
+push 4
+pop
+push 727
+pop
+front
+push 8
+push 3
+push 504
+push 2
+size
+push 6
+pop
+size
+push 3
+push 7
+push 1
+push 965
+front
+push 981
+pop
+pop
+front
+size
+size
+pop
+pop
+push 986
+pop
+front
+size
+front
+front
+front
+pop
+push 8
+push 8
+pop
+size
+size
+push 611
+push 72
+pop
+push 2
+push 2
+size
+front
+push 145
+size
+front
+pop
+pop
+size
+push 917
+size
+push 643
+pop
+push 2
+push 367
+push 228
+push 7
+size
+size
+size
+push 4
+push 4
+front
+front
+push 4
+size
+pop
+pop
+push 8
+front
+pop
+push 950
+front
+pop
+size
+size
+push 456
+push 9
+push 4
+pop
+push 4
+size
+pop
+push 942
+front
+push 366
+size
+pop
+push 229
+push 30
+size
+push 492
+front
+front
+size
+size
+size
+size
+pop
+pop
+pop
+push 7
+push 2
+pop
+push 64
+push 8
+front
+push 1
+push 1
+size
+size
+push 7
+push 643
+front
+push 744
+pop
+push 9
+size
+size
+size
+push 4
+push 301
+push 8
+push 726
+front
+front
+push 2
+pop
+pop
+push 9
+size
+push 2
+size
+push 3
+size
+size
+push 7
+front
+size
+pop
+pop
+push 6
+push 511
+push 6
+size
+push 9
+push 585
+front
+push 9
+pop
+pop
+push 4
+push 402
+push 4
+front
+size
+pop
+push 149
+front
+push 140
+size
+push 6
+front
+front
+pop
+front
+pop
+size
+front
+size
+push 6
+push 1
+size
+push 8
+push 670
+push 6
+pop
+front
+size
+push 499
+push 3
+push 5
+size
+size
+push 362
+push 5
+pop
+pop
+push 4
+pop
+size
+size
+front
+size
+push 141
+push 167
+front
+push 905
+size
+front
+push 6
+front
+pop
+push 9
+push 4
+size
+size
+push 213
+front
+size
+push 7
+size
+front
+push 745
+push 460
+pop
+push 590
+size
+pop
+push 7
+front
+push 7
+front
+pop
+push 323
+pop
+push 416
+pop
+push 1
+size
+pop
+pop
+size
+size
+front
+size
+size
+push 1
+push 4
+size
+size
+push 591
+pop
+push 1
+pop
+size
+front
+size
+size
+front
+push 572
+push 8
+size
+size
+pop
+pop
+pop
+front
+pop
+front
+size
+front
+size
+front
+front
+push 2
+front
+size
+pop
+push 4
+front
+pop
+pop
+push 4
+pop
+front
+push 3
+front
+push 530
+size
+size
+front
+size
+size
+push 9
+size
+size
+push 699
+pop
+size
+size
+push 17
+pop
+pop
+size
+pop
+push 800
+pop
+pop
+front
+pop
+pop
+pop
+front
+push 4
+push 340
+size
+front
+pop
+front
+push 7
+push 862
+size
+push 5
+size
+push 531
+pop
+push 6
+size
+push 4
+push 4
+size
+push 357
+pop
+push 3
+pop
+push 410
+size
+push 637
+push 5
+push 7
+push 1
+size
+pop
+push 8
+push 4
+front
+size
+pop
+size
+push 8
+size
+pop
+size
+push 271
+push 5
+push 586
+front
+size
+pop
+push 947
+front
+front
+front
+pop
+push 9
+size
+push 754
+size
+push 9
+push 415
+push 3
+front
+front
+push 4
+push 941
+front
+push 614
+push 487
+push 100
+pop
+front
+push 1
+push 8
+size
+pop
+front
+size
+push 136
+pop
+push 975
+push 930
+push 1
+pop
+push 229
+size
+push 19
+push 527
+push 990
+push 5
+front
+push 200
+push 27
+size
+front
+push 68
+front
+front
+pop
+push 112
+push 220
+push 9
+front
+size
+push 7
+size
+front
+size
+pop
+push 311
+push 415
+push 305
+pop
+push 434
+push 402
+push 685
+size
+size
+front
+pop
+pop
+front
+front
+front
+size
+front
+push 308
+push 841
+pop
+size
+pop
+push 7
+front
+push 4
+size
+push 586
+size
+front
+push 256
+pop
+push 864
+size
+push 340
+pop
+push 6
+push 2
+push 825
+size
+pop
+size
+front
+push 6
+push 4
+pop
+pop
+push 898
+pop
+size
+push 5
+push 354
+front
+pop
+push 735
+size
+push 570
+size
+front
+pop
+size
+pop
+push 6
+pop
+size
+push 1
+push 13
+pop
+size
+front
+push 5
+push 7
+size
+push 970
+size
+front
+push 9
+size
+front
+front
+push 4
+pop
+size
+push 341
+size
+push 4
+front
+pop
+push 425
+size
+front
+size
+size
+pop
+front
+pop
+size
+front
+front
+pop
+pop
+pop
+pop
+front
+front
+size
+pop
+push 676
+pop
+push 6
+pop
+push 9
+pop
+push 420
+front
+size
+pop
+push 3
+size
+push 2
+size
+pop
+pop
+front
+front
+pop
+push 339
+size
+push 4
+pop
+pop
+push 354
+pop
+push 950
+size
+pop
+front
+front
+front
+push 9
+push 290
+front
+pop
+front
+size
+pop
+push 9
+push 315
+push 343
+push 76
+size
+front
+size
+push 367
+push 5
+pop
+front
+front
+front
+push 845
+push 395
+pop
+push 6
+front
+push 9
+size
+front
+front
+size
+push 186
+size
+pop
+front
+pop
+pop
+pop
+push 8
+push 2
+front
+push 3
+front
+push 7
+push 4
+push 161
+pop
+push 135
+push 3
+push 777
+size
+push 5
+size
+push 182
+front
+push 5
+pop
+size
+front
+push 169
+pop
+pop
+push 8
+size
+front
+push 1
+pop
+size
+front
+front
+size
+front
+push 6
+pop
+front
+push 9
+size
+front
+push 899
+pop
+push 3
+pop
+front
+push 3
+pop
+pop
+push 100
+front
+pop
+pop
+size
+size
+push 253
+front
+push 716
+push 6
+front
+pop
+front
+push 9
+size
+push 808
+front
+size
+front
+front
+push 1
+push 4
+push 260
+push 6
+size
+push 1
+pop
+push 363
+push 698
+pop
+pop
+push 5
+push 8
+size
+front
+size
+front
+pop
+front
+front
+push 5
+front
+size
+size
+front
+push 894
+push 7
+push 4
+push 93
+push 138
+front
+size
+push 87
+size
+size
+front
+push 5
+pop
+push 3
+push 3
+size
+front
+push 623
+size
+front
+push 3
+push 951
+pop
+pop
+size
+push 310
+push 151
+front
+pop
+pop
+push 495
+size
+front
+pop
+push 8
+size
+pop
+push 9
+push 945
+push 1
+size
+front
+pop
+pop
+front
+push 6
+front
+front
+push 2
+front
+push 9
+front
+push 902
+pop
+size
+pop
+size
+front
+size
+push 6
+size
+front
+size
+pop
+pop
+size
+size
+size
+push 577
+front
+size
+size
+push 730
+push 8
+pop
+push 607
+size
+front
+push 8
+push 169
+push 514
+front
+push 484
+front
+push 294
+front
+size
+front
+size
+front
+pop
+front
+size
+size
+push 2
+front
+push 969
+size
+size
+push 3
+push 777
+front
+pop
+push 1
+push 619
+front
+push 90
+front
+size
+pop
+push 730
+push 862
+size
+push 458
+push 458
+size
+push 123
+push 3
+push 386
+pop
+pop
+pop
+size
+front
+push 797
+pop
+push 435
+size
+size
+size
+push 8
+size
+push 4
+push 575
+push 4
+pop
+size
+push 7
+push 981
+front
+front
+front
+pop
+pop
+pop
+size
+push 4
+front
+size
+push 873
+push 2
+pop
+pop
+front
+push 1
+push 3
+size
+pop
+push 1
+front
+size
+pop
+push 5
+push 9
+size
+push 5
+front
+front
+push 2
+push 193
+push 265
+front
+front
+size
+push 759
+front
+push 8
+push 198
+push 9
+push 3
+pop
+push 184
+push 3
+front
+push 464
+pop
+pop
+pop
+size
+push 774
+push 5
+front
+push 3
+size
+push 236
+front
+push 702
+pop
+pop
+push 751
+pop
+push 598
+pop
+push 20
+push 2
+front
+push 380
+push 9
+front
+push 92
+front
+push 4
+pop
+push 52
+size
+front
+pop
+size
+push 839
+front
+push 110
+push 668
+push 102
+push 460
+push 3
+front
+size
+size
+front
+front
+pop
+push 480
+pop
+size
+size
+push 7
+push 5
+pop
+push 1
+pop
+push 1
+size
+size
+push 8
+size
+push 2
+size
+front
+size
+size
+push 985
+pop
+push 927
+push 5
+pop
+push 6
+size
+pop
+front
+pop
+push 2
+front
+pop
+push 645
+push 2
+pop
+front
+front
+size
+front
+front
+push 904
+push 896
+push 9
+push 224
+size
+pop
+push 891
+push 673
+pop
+size
+push 9
+push 992
+push 3
+size
+push 307
+size
+push 681
+push 5
+pop
+size
+size
+pop
+pop
+size
+push 2
+push 3
+size
+pop
+push 8
+push 22
+pop
+front
+pop
+push 602
+pop
+push 6
+push 445
+size
+front
+pop
+push 7
+front
+push 471
+pop
+pop
+pop
+push 2
+pop
+front
+front
+push 1
+front
+front
+pop
+push 946
+size
+push 6
+pop
+push 131
+push 710
+pop
+size
+pop
+front
+size
+push 7
+front
+size
+size
+push 63
+size
+push 8
+push 8
+pop
+front
+front
+push 5
+pop
+pop
+size
+size
+pop
+push 9
+push 8
+size
+size
+pop
+push 1
+push 8
+front
+push 9
+push 4
+push 441
+pop
+size
+pop
+front
+size
+push 4
+front
+pop
+push 1
+size
+push 602
+push 1
+front
+size
+push 99
+push 26
+push 339
+pop
+pop
+size
+push 664
+push 980
+push 53
+front
+push 7
+front
+front
+push 737
+pop
+push 1
+front
+push 2
+front
+size
+pop
+push 477
+push 1
+front
+push 2
+pop
+size
+front
+push 278
+pop
+size
+pop
+pop
+pop
+push 2
+front
+size
+push 7
+front
+size
+pop
+push 277
+push 2
+pop
+push 6
+size
+size
+pop
+pop
+size
+size
+size
+push 471
+push 222
+push 1
+front
+push 3
+front
+front
+push 6
+front
+push 22
+push 4
+pop
+pop
+size
+size
+push 6
+pop
+push 319
+front
+push 1
+pop
+push 5
+push 3
+size
+size
+size
+pop
+pop
+front
+pop
+push 533
+pop
+front
+pop
+front
+push 9
+push 6
+push 6
+push 330
+size
+size
+push 827
+push 4
+push 4
+front
+front
+push 298
+push 1
+size
+pop
+pop
+pop
+push 995
+size
+pop
+push 5
+push 446
+push 485
+push 7
+front
+push 894
+pop
+front
+pop
+push 348
+size
+push 206
+pop
+size
+size
+pop
+pop
+front
+front
+push 9
+size
+pop
+push 3
+size
+front
+size
+front
+push 991
+size
+push 6
+push 2
+front
+pop
+size
+push 1
+push 256
+push 795
+pop
+front
+size
+push 7
+push 699
+size
+size
+front
+pop
+front
+pop
+front
+push 804
+push 325
+pop
+push 624
+push 549
+push 508
+pop
+front
+push 307
+size
+push 942
+pop
+push 9
+push 820
+push 571
+pop
+push 661
+push 569
+push 784
+pop
+front
+push 9
+push 5
+push 3
+push 363
+push 7
+push 9
+front
+front
+push 456
+pop
+push 947
+push 5
+push 9
+pop
+push 4
+push 207
+push 7
+pop
+front
+pop
+size
+push 2
+front
+size
+size
+push 637
+push 4
+size
+front
+pop
+size
+front
+pop
+push 6
+front
+front
+pop
+push 38
+size
+pop
+push 8
+front
+push 367
+front
+front
+front
+push 598
+push 416
+front
+pop
+push 1
+front
+pop
+front
+push 445
+push 547
+push 85
+pop
+front
+push 4
+pop
+push 4
+front
+pop
+push 1
+size
+front
+pop
+size
+front
+size
+front
+push 8
+push 5
+size
+front
+front
+size
+size
+pop
+pop
+pop
+push 9
+push 318
+pop
+front
+pop
+front
+front
+push 528
+size
+push 3
+size
+push 106
+pop
+pop
+front
+push 5
+push 1
+push 944
+push 67
+size
+push 522
+pop
+front
+push 9
+pop
+push 391
+push 556
+front
+pop
+push 8
+front
+front
+size
+push 690
+front
+pop
+pop
+push 18
+pop
+front
+pop
+size
+push 3
+push 290
+push 8
+pop
+pop
+size
+front
+size
+front
+size
+pop
+pop
+front
+size
+push 4
+pop
+pop
+front
+pop
+push 945
+front
+front
+push 896
+size
+size
+size
+size
+push 678
+push 691
+push 898
+size
+push 634
+size
+push 952
+pop
+front
+push 9
+pop
+push 7
+push 703
+size
+front
+size
+front
+size
+pop
+push 766
+push 1
+push 5
+pop
+size
+push 4
+size
+size
+push 285
+pop
+size
+pop
+front
+push 6
+size
+push 686
+size
+front
+front
+size
+push 2
+pop
+front
+pop
+push 1
+size
+pop
+push 609
+push 789
+push 790
+push 4
+push 9
+front
+push 239
+push 787
+front
+push 606
+size
+front
+push 653
+push 336
+push 9
+push 2
+push 79
+front
+push 898
+front
+push 145
+push 3
+size
+push 4
+pop
+push 1
+push 2
+pop
+push 3
+front
+pop
+push 7
+push 174
+front
+push 3
+pop
+push 6
+pop
+size
+push 872
+push 111
+front
+push 4
+pop
+push 860
+pop
+push 3
+size
+push 2
+push 861
+front
+pop
+push 1
+size
+front
+front
+front
+push 8
+push 890
+size
+pop
+push 1
+push 205
+front
+push 1
+front
+front
+push 688
+push 1
+push 882
+push 187
+size
+push 265
+push 3
+push 491
+front
+push 8
+front
+size
+front
+front
+pop
+push 4
+pop
+push 6
+front
+pop
+push 8
+size
+size
+pop
+size
+pop
+size
+pop
+front
+size
+size
+size
+pop
+front
+push 8
+front
+size
+push 44
+push 919
+pop
+push 6
+front
+pop
+size
+size
+front
+push 23
+push 726
+front
+front
+pop
+size
+push 4
+size
+push 6
+push 3
+size
+push 8
+pop
+push 725
+push 909
+push 836
+pop
+front
+front
+push 6
+push 574
+size
+push 2
+front
+front
+pop
+pop
+push 2
+pop
+push 7
+size
+front
+front
+push 5
+pop
+size
+push 8
+size
+pop
+pop
+push 3
+pop
+push 3
+size
+push 389
+size
+front
+push 328
+pop
+push 4
+front
+pop
+push 4
+push 2
+size
+size
+pop
+push 54
+push 269
+front
+push 576
+front
+push 4
+size
+push 978
+front
+push 537
+push 302
+push 2
+size
+front
+front
+size
+size
+front
+size
+pop
+size
+push 996
+front
+push 135
+pop
+push 953
+push 7
+front
+push 828
+front
+pop
+front
+push 2
+pop
+push 583
+pop
+size
+size
+size
+size
+push 8
+push 997
+push 9
+push 894
+pop
+push 466
+pop
+push 8
+front
+push 1
+push 279
+pop
+pop
+push 225
+size
+front
+size
+size
+front
+front
+size
+push 791
+size
+pop
+pop
+size
+push 272
+front
+size
+pop
+size
+push 125
+front
+front
+push 104
+size
+push 809
+pop
+push 7
+pop
+push 745
+front
+push 213
+pop
+size
+front
+size
+size
+push 505
+size
+pop
+push 7
+size
+pop
+push 970
+pop
+size
+size
+size
+push 658
+push 752
+size
+push 5
+pop
+pop
+push 971
+pop
+pop
+push 459
+front
+front
+size
+push 8
+push 306
+front
+front
+pop
+size
+front
+front
+push 342
+pop
+push 212
+front
+push 346
+size
+pop
+front
+pop
+push 9
+pop
+size
+pop
+push 74
+size
+push 991
+pop
+push 527
+pop
+push 371
+pop
+front
+size
+push 224
+push 119
+size
+pop
+size
+push 648
+push 811
+size
+size
+pop
+push 146
+pop
+pop
+size
+push 9
+push 7
+pop
+pop
+push 4
+push 661
+size
+push 702
+push 400
+push 3
+push 72
+pop
+push 5
+push 6
+size
+push 349
+size
+push 7
+push 42
+size
+push 2
+push 1
+push 6
+push 8
+front
+push 2
+pop
+push 7
+push 730
+front
+pop
+front
+push 8
+front
+push 298
+front
+size
+push 142
+size
+pop
+front
+push 884
+front
+front
+push 4
+push 6
+push 186
+push 9
+front
+size
+push 3
+push 579
+front
+pop
+push 299
+pop
+front
+front
+push 5
+front
+push 762
+size
+push 9
+push 9
+pop
+push 7
+push 9
+size
+front
+size
+push 255
+push 472
+size
+push 5
+push 430
+front
+push 276
+front
+size
+push 904
+push 1
+push 5
+front
+front
+size
+push 7
+front
+pop
+pop
+push 719
+push 520
+size
+size
+pop
+pop
+push 9
+push 8
+push 319
+push 9
+front
+push 6
+pop
+pop
+size
+front
+pop
+pop
+pop
+front
+front
+front
+size
+size
+pop
+push 5
+pop
+front
+push 561
+push 8
+push 763
+push 349
+pop
+pop
+size
+pop
+front
+push 2
+size
+front
+push 2
+pop
+push 840
+size
+size
+push 1
+pop
+push 567
+pop
+push 3
+push 710
+push 4
+push 5
+push 434
+size
+size
+size
+pop
+push 281
+front
+push 4
+front
+push 6
+front
+size
+push 297
+push 4
+size
+front
+push 2
+front
+front
+front
+front
+size
+size
+pop
+front
+push 447
+front
+front
+front
+push 9
+push 270
+size
+push 476
+push 574
+front
+pop
+push 736
+size
+front
+size
+pop
+pop
+front
+size
+push 933
+front
+pop
+push 748
+push 70
+size
+push 1
+front
+push 379
+pop
+size
+pop
+push 4
+front
+front
+push 186
+pop
+push 6
+push 7
+pop
+pop
+push 345
+front
+front
+pop
+pop
+size
+pop
+size
+size
+front
+front
+front
+front
+front
+front
+push 291
+size
+push 422
+pop
+pop
+push 3
+front
+push 8
+push 740
+push 9
+push 6
+push 2
+push 1
+pop
+front
+pop
+push 3
+front
+push 9
+front
+front
+push 8
+push 192
+size
+push 632
+size
+push 191
+push 189
+front
+size
+push 969
+pop
+push 9
+size
+front
+push 477
+push 1
+pop
+pop
+front
+push 475
+size
+push 196
+front
+front
+pop
+front
+pop
+push 1
+pop
+size
+push 432
+push 9
+size
+size
+front
+push 7
+size
+size
+push 494
+front
+pop
+push 622
+size
+push 7
+push 146
+push 785
+push 8
+front
+size
+push 335
+push 340
+front
+pop
+size
+push 839
+size
+size
+push 651
+push 988
+front
+front
+pop
+pop
+push 7
+push 5
+size
+push 5
+size
+push 72
+size
+front
+pop
+front
+push 1
+front
+front
+pop
+push 6
+front
+front
+push 1
+push 996
+push 1
+front
+pop
+push 7
+push 430
+push 953
+size
+size
+size
+push 808
+size
+push 1
+push 225
+front
+push 7
+size
+push 6
+push 124
+push 670
+pop
+size
+pop
+push 8
+pop
+push 6
+front
+size
+push 5
+size
+front
+front
+size
+push 1
+size
+pop
+push 662
+front
+push 1
+size
+size
+pop
+size
+push 2
+front
+push 9
+size
+push 6
+size
+size
+push 377
+push 205
+pop
+push 243
+push 5
+pop
+front
+pop
+pop
+front
+size
+push 6
+pop
+push 505
+front
+front
+size
+size
+front
+push 3
+push 6
+front
+push 1
+push 565
+size
+push 197
+push 3
+front
+pop
+size
+size
+front
+push 3
+pop
+pop
+push 5
+push 610
+pop
+size
+size
+front
+front
+size
+push 521
+size
+front
+size
+front
+size
+front
+pop
+size
+pop
+size
+front
+push 8
+push 4
+size
+size
+front
+pop
+front
+push 94
+front
+push 128
+front
+pop
+push 759
+size
+push 919
+push 253
+push 2
+push 50
+push 4
+push 8
+push 261
+size
+push 102
+pop
+front
+push 248
+push 239
+front
+push 135
+front
+push 811
+push 2
+size
+size
+push 2
+pop
+front
+pop
+pop
+push 640
+pop
+push 128
+push 737
+push 464
+front
+pop
+size
+pop
+push 543
+push 5
+front
+push 5
+pop
+front
+pop
+front
+size
+push 471
+front
+push 156
+size
+push 1
+size
+pop
+push 7
+pop
+push 6
+push 903
+size
+pop
+push 6
+push 3
+push 5
+pop
+push 5
+push 680
+push 6
+push 612
+push 5
+front
+push 968
+pop
+front
+front
+pop
+push 856
+pop
+pop
+front
+pop
+size
+push 5
+push 242
+size
+size
+push 427
+pop
+push 9
+front
+push 238
+size
+size
+size
+pop
+push 994
+size
+pop
+size
+push 5
+push 3
+front
+pop
+size
+pop
+push 234
+pop
+front
+front
+size
+size
+push 479
+push 2
+pop
+pop
+push 161
+size
+size
+push 5
+push 5
+size
+pop
+push 174
+push 7
+push 3
+push 608
+push 506
+size
+push 3
+size
+size
+size
+push 9
+front
+push 302
+pop
+pop
+push 9
+pop
+size
+pop
+front
+pop
+size
+size
+front
+push 8
+pop
+front
+push 62
+front
+pop
+front
+front
+size
+size
+push 2
+push 1
+pop
+pop
+front
+pop
+push 1
+push 7
+size
+push 14
+push 492
+pop
+push 14
+front
+size
+pop
+push 738
+push 949
+front
+pop
+front
+push 848
+push 787
+pop
+push 771
+push 6
+front
+front
+pop
+front
+front
+size
+front
+front
+push 447
+size
+pop
+push 8
+size
+push 576
+front
+push 9
+push 698
+push 859
+push 518
+front
+size
+size
+push 4
+front
+pop
+size
+pop
+size
+pop
+size
+front
+push 979
+push 5
+push 3
+pop
+size
+push 234
+size
+pop
+front
+pop
+size
+pop
+front
+push 4
+push 7
+size
+pop
+push 825
+pop
+pop
+front
+push 7
+push 258
+push 851
+pop
+front
+push 598
+pop
+front
+size
+pop
+size
+push 908
+push 4
+push 5
+push 380
+size
+push 8
+pop
+front
+size
+push 814
+push 328
+size
+size
+push 6
+size
+push 4
+push 1
+size
+push 960
+front
+push 7
+size
+pop
+front
+push 3
+pop
+push 167
+push 225
+front
+push 2
+pop
+pop
+front
+push 2
+front
+pop
+pop
+push 8
+push 669
+front
+front
+size
+pop
+size
+front
+front
+push 5
+front
+push 9
+front
+push 9
+push 934
+push 463
+pop
+push 684
+push 901
+size
+push 3
+front
+push 949
+front
+push 1
+size
+size
+push 4
+pop
+size
+front
+front
+push 732
+pop
+size
+push 7
+pop
+size
+push 146
+pop
+"""
+output = """
+7
+1
+7
+1
+1
+3
+bo'sh
+bo'sh
+278
+327
+327
+327
+6
+6
+4
+6
+7
+7
+6
+6
+7
+9
+10
+8
+11
+8
+8
+8
+379
+14
+379
+1
+1
+13
+13
+13
+15
+217
+12
+12
+12
+1
+1
+16
+16
+661
+661
+5
+17
+18
+5
+5
+5
+5
+3
+571
+571
+571
+10
+4
+902
+26
+28
+968
+968
+192
+192
+192
+26
+28
+7
+27
+27
+603
+27
+27
+3
+550
+30
+30
+30
+32
+550
+550
+771
+33
+771
+7
+32
+297
+32
+297
+129
+78
+33
+33
+35
+78
+78
+37
+37
+289
+289
+289
+115
+115
+4
+4
+2
+279
+279
+45
+279
+279
+279
+45
+45
+29
+415
+46
+415
+46
+371
+6
+44
+46
+357
+46
+46
+4
+4
+47
+3
+5
+47
+5
+512
+512
+2
+277
+246
+2
+2
+2
+754
+754
+48
+48
+51
+51
+655
+588
+588
+2
+50
+50
+51
+3
+3
+53
+3
+53
+53
+53
+3
+53
+502
+502
+560
+51
+51
+52
+104
+104
+55
+104
+104
+104
+3
+5
+5
+5
+5
+59
+5
+59
+1
+1
+60
+1
+1
+61
+1
+61
+8
+601
+601
+499
+59
+499
+499
+59
+59
+932
+932
+589
+3
+3
+3
+60
+60
+60
+7
+7
+63
+6
+6
+63
+6
+995
+64
+995
+6
+64
+5
+68
+9
+69
+69
+9
+9
+68
+850
+70
+72
+850
+72
+850
+5
+72
+72
+72
+5
+71
+156
+156
+864
+864
+864
+864
+72
+833
+76
+77
+922
+79
+102
+102
+78
+310
+986
+78
+78
+986
+986
+79
+986
+986
+986
+873
+873
+80
+80
+873
+873
+3
+2
+80
+2
+45
+45
+143
+79
+9
+89
+3
+3
+77
+78
+3
+78
+3
+6
+6
+76
+6
+6
+5
+77
+77
+5
+850
+76
+78
+850
+965
+78
+965
+77
+77
+78
+413
+413
+81
+82
+413
+884
+884
+884
+884
+81
+81
+89
+193
+8
+797
+797
+86
+858
+1
+1
+1
+85
+8
+8
+8
+8
+2
+87
+2
+590
+590
+1
+9
+9
+88
+2
+2
+89
+2
+89
+95
+6
+95
+6
+95
+6
+6
+6
+6
+6
+94
+4
+94
+957
+593
+94
+94
+94
+3
+3
+3
+97
+3
+948
+948
+834
+799
+799
+97
+1
+1
+1
+490
+490
+235
+98
+235
+235
+235
+235
+102
+102
+235
+102
+102
+235
+101
+2
+105
+106
+714
+109
+714
+9
+112
+9
+114
+9
+9
+8
+118
+8
+9
+230
+69
+69
+69
+69
+4
+120
+120
+629
+121
+629
+629
+629
+629
+629
+8
+327
+327
+414
+414
+414
+414
+124
+4
+9
+9
+126
+126
+191
+191
+191
+210
+494
+494
+172
+172
+172
+5
+5
+395
+129
+129
+395
+128
+3
+3
+702
+702
+990
+990
+990
+132
+990
+136
+990
+990
+136
+1
+136
+2
+2
+140
+8
+4
+139
+6
+6
+906
+137
+159
+136
+716
+3
+3
+3
+3
+3
+141
+3
+3
+4
+144
+137
+117
+142
+224
+1
+142
+9
+9
+144
+144
+145
+898
+6
+2
+427
+427
+6
+455
+146
+455
+147
+455
+148
+384
+384
+149
+149
+384
+5
+661
+661
+150
+16
+150
+16
+150
+150
+150
+1
+151
+153
+155
+489
+155
+4
+5
+47
+47
+155
+4
+154
+615
+155
+615
+615
+87
+87
+157
+157
+87
+157
+87
+87
+3
+158
+158
+3
+3
+162
+3
+188
+161
+163
+7
+7
+7
+163
+7
+167
+7
+7
+2
+107
+176
+250
+250
+182
+7
+183
+183
+7
+7
+188
+188
+5
+188
+380
+663
+186
+7
+188
+188
+773
+773
+192
+803
+2
+318
+195
+318
+318
+318
+195
+318
+1
+195
+195
+1
+357
+193
+819
+193
+193
+103
+193
+193
+194
+769
+769
+194
+196
+260
+760
+201
+760
+200
+127
+127
+845
+204
+845
+845
+204
+845
+206
+6
+132
+206
+9
+206
+211
+9
+9
+212
+9
+9
+212
+9
+216
+9
+913
+214
+499
+215
+499
+217
+671
+217
+217
+217
+671
+222
+671
+671
+222
+222
+222
+224
+6
+8
+8
+8
+804
+804
+223
+1
+1
+196
+8
+581
+224
+581
+581
+7
+7
+7
+503
+226
+503
+1
+227
+1
+227
+182
+910
+431
+3
+226
+3
+227
+229
+229
+229
+3
+15
+951
+53
+53
+53
+9
+441
+228
+441
+536
+230
+536
+9
+804
+279
+5
+5
+562
+227
+227
+562
+226
+6
+6
+6
+6
+6
+228
+228
+4
+230
+4
+231
+4
+468
+468
+230
+230
+233
+233
+7
+281
+5
+233
+5
+5
+5
+8
+198
+198
+160
+236
+8
+3
+240
+8
+8
+8
+240
+368
+240
+9
+241
+9
+9
+240
+240
+3
+154
+154
+154
+120
+465
+1
+1
+1
+1
+6
+6
+6
+6
+5
+242
+5
+241
+986
+241
+986
+242
+5
+5
+5
+599
+599
+766
+766
+766
+766
+766
+766
+79
+79
+245
+245
+79
+970
+243
+2
+2
+245
+285
+4
+247
+248
+251
+3
+3
+3
+3
+703
+6
+6
+6
+251
+251
+251
+6
+6
+6
+6
+2
+6
+6
+6
+251
+251
+252
+253
+6
+5
+5
+144
+253
+254
+2
+2
+991
+991
+201
+250
+534
+534
+534
+9
+9
+261
+3
+3
+3
+264
+265
+3
+265
+268
+3
+3
+901
+266
+2
+21
+681
+681
+268
+270
+271
+681
+8
+275
+276
+8
+277
+2
+277
+9
+9
+9
+3
+277
+731
+279
+697
+7
+7
+7
+7
+280
+7
+7
+525
+279
+279
+6
+6
+284
+671
+671
+284
+671
+79
+283
+79
+284
+871
+782
+863
+285
+863
+863
+863
+863
+863
+287
+863
+863
+863
+863
+863
+17
+17
+138
+824
+472
+472
+292
+472
+260
+6
+6
+2
+2
+1
+1
+298
+1
+301
+301
+804
+303
+408
+303
+303
+971
+971
+971
+2
+495
+732
+306
+362
+362
+306
+306
+362
+311
+362
+362
+362
+291
+549
+323
+4
+4
+4
+9
+8
+8
+8
+324
+8
+328
+329
+331
+331
+8
+1
+577
+577
+7
+338
+697
+339
+697
+3
+3
+3
+338
+393
+2
+2
+689
+525
+340
+342
+420
+420
+344
+420
+420
+13
+13
+108
+343
+249
+249
+249
+249
+249
+956
+351
+3
+353
+285
+285
+7
+542
+542
+451
+351
+451
+5
+349
+6
+351
+351
+6
+6
+6
+2
+2
+351
+424
+641
+641
+352
+641
+641
+351
+351
+10
+1
+328
+351
+706
+192
+192
+353
+223
+887
+355
+355
+887
+9
+354
+354
+9
+9
+9
+353
+354
+404
+404
+438
+2
+354
+735
+735
+356
+357
+357
+735
+358
+735
+735
+5
+360
+410
+948
+360
+948
+362
+948
+362
+948
+361
+362
+362
+224
+349
+364
+385
+368
+385
+9
+368
+369
+29
+29
+263
+263
+263
+8
+391
+367
+462
+366
+627
+368
+9
+9
+327
+3
+368
+368
+419
+419
+7
+369
+370
+7
+369
+370
+370
+9
+6
+374
+374
+4
+735
+376
+381
+735
+735
+735
+735
+671
+671
+671
+5
+967
+782
+391
+782
+8
+394
+394
+394
+8
+395
+491
+3
+974
+394
+845
+394
+845
+845
+845
+959
+908
+1
+1
+395
+395
+395
+395
+1
+394
+327
+327
+396
+327
+327
+396
+374
+374
+771
+397
+932
+399
+399
+9
+398
+398
+398
+109
+397
+398
+9
+9
+9
+399
+6
+400
+402
+6
+6
+97
+4
+404
+2
+405
+407
+5
+5
+672
+407
+672
+407
+351
+351
+77
+1
+1
+651
+47
+408
+413
+765
+4
+4
+664
+664
+414
+664
+414
+664
+95
+95
+414
+415
+95
+95
+414
+8
+415
+415
+415
+5
+415
+646
+646
+646
+38
+38
+38
+2
+4
+621
+421
+424
+621
+423
+465
+465
+954
+6
+429
+6
+108
+427
+403
+5
+5
+426
+363
+427
+363
+363
+428
+428
+363
+363
+363
+438
+438
+188
+442
+443
+188
+1
+6
+444
+1
+313
+923
+451
+451
+923
+923
+453
+615
+458
+615
+457
+457
+457
+9
+456
+1
+5
+456
+8
+2
+455
+455
+455
+455
+939
+282
+1
+3
+4
+4
+4
+4
+457
+4
+458
+4
+409
+457
+457
+693
+457
+760
+760
+969
+752
+752
+454
+709
+454
+454
+709
+709
+7
+7
+7
+456
+7
+457
+458
+965
+462
+965
+392
+7
+7
+7
+6
+6
+461
+455
+455
+460
+7
+461
+6
+461
+461
+6
+164
+460
+164
+2
+2
+459
+515
+515
+515
+2
+688
+463
+463
+463
+688
+9
+6
+343
+460
+343
+460
+343
+460
+460
+343
+343
+459
+9
+9
+459
+459
+459
+5
+5
+3
+3
+462
+462
+462
+462
+462
+465
+3
+3
+3
+469
+3
+470
+470
+470
+3
+964
+964
+469
+964
+468
+468
+81
+3
+3
+292
+466
+612
+3
+3
+745
+4
+4
+3
+7
+7
+703
+463
+703
+703
+703
+703
+703
+703
+703
+467
+703
+431
+466
+431
+466
+466
+466
+431
+469
+431
+431
+431
+469
+440
+440
+957
+470
+470
+3
+3
+472
+527
+527
+527
+472
+83
+471
+64
+2
+3
+9
+4
+4
+4
+4
+565
+69
+7
+473
+7
+7
+7
+299
+299
+680
+474
+680
+474
+475
+680
+504
+2
+479
+2
+479
+522
+522
+3
+7
+482
+482
+7
+12
+3
+847
+480
+847
+847
+847
+847
+220
+480
+480
+5
+483
+5
+484
+5
+5
+4
+482
+483
+8
+487
+487
+487
+165
+165
+490
+165
+6
+1
+1
+596
+596
+488
+488
+136
+491
+8
+6
+492
+6
+493
+6
+6
+494
+494
+494
+494
+6
+2
+974
+918
+6
+496
+496
+6
+6
+499
+499
+499
+2
+2
+2
+5
+503
+504
+505
+505
+974
+506
+974
+868
+507
+620
+620
+244
+5
+511
+5
+7
+512
+7
+7
+7
+8
+8
+511
+252
+511
+513
+252
+5
+515
+518
+518
+5
+552
+2
+518
+518
+7
+518
+7
+521
+7
+7
+7
+523
+523
+5
+524
+525
+5
+5
+527
+8
+8
+8
+8
+999
+4
+528
+1
+239
+526
+526
+5
+526
+526
+528
+528
+5
+9
+528
+159
+528
+528
+159
+530
+530
+159
+969
+4
+7
+7
+271
+526
+271
+526
+271
+271
+271
+527
+271
+4
+4
+573
+3
+771
+771
+527
+527
+771
+527
+527
+528
+528
+771
+528
+528
+6
+855
+527
+1
+4
+117
+287
+287
+3
+1
+474
+524
+474
+474
+798
+525
+526
+798
+527
+529
+819
+5
+530
+534
+278
+8
+535
+8
+534
+535
+44
+534
+171
+537
+171
+4
+4
+4
+4
+537
+538
+561
+561
+561
+561
+534
+547
+534
+219
+546
+219
+5
+549
+4
+555
+4
+4
+4
+4
+829
+558
+559
+829
+559
+829
+5
+563
+563
+9
+9
+8
+4
+4
+4
+561
+4
+4
+562
+891
+3
+563
+564
+3
+3
+565
+672
+568
+840
+567
+272
+272
+879
+270
+567
+6
+6
+569
+570
+7
+7
+569
+5
+6
+568
+8
+569
+7
+571
+572
+7
+573
+7
+7
+7
+573
+574
+9
+9
+575
+4
+575
+575
+4
+6
+6
+573
+6
+6
+6
+837
+502
+58
+388
+388
+569
+388
+3
+5
+807
+2
+569
+2
+569
+570
+389
+9
+748
+748
+748
+568
+998
+4
+5
+568
+7
+315
+315
+315
+315
+315
+2
+568
+2
+571
+926
+571
+926
+551
+551
+551
+551
+8
+575
+8
+8
+575
+576
+8
+7
+7
+4
+2
+882
+882
+882
+580
+581
+304
+304
+582
+2
+2
+6
+582
+613
+613
+582
+1
+1
+582
+1
+1
+410
+583
+410
+410
+4
+662
+662
+48
+7
+7
+5
+581
+581
+676
+676
+676
+1
+584
+1
+585
+1
+1
+589
+1
+8
+251
+591
+549
+591
+549
+549
+1
+1
+1
+591
+591
+1
+1
+596
+597
+597
+1
+1
+599
+1
+600
+1
+1
+525
+600
+6
+6
+578
+601
+6
+6
+601
+3
+603
+8
+8
+7
+311
+311
+311
+311
+311
+311
+604
+437
+603
+531
+603
+604
+531
+604
+531
+568
+602
+602
+602
+2
+603
+603
+2
+605
+8
+8
+8
+8
+610
+8
+610
+8
+8
+780
+609
+609
+780
+611
+611
+780
+780
+7
+7
+615
+7
+616
+618
+5
+634
+6
+618
+6
+6
+619
+619
+619
+620
+6
+622
+7
+7
+7
+7
+74
+3
+621
+865
+622
+865
+1
+7
+624
+7
+6
+624
+6
+625
+44
+44
+44
+44
+629
+44
+44
+219
+219
+9
+590
+633
+98
+636
+98
+98
+3
+726
+57
+9
+9
+9
+9
+642
+167
+167
+641
+7
+7
+647
+647
+7
+7
+7
+5
+646
+646
+2
+233
+648
+648
+649
+650
+43
+650
+650
+43
+510
+652
+6
+2
+2
+9
+9
+6
+947
+947
+651
+947
+947
+655
+947
+216
+655
+658
+659
+807
+660
+660
+6
+6
+658
+660
+934
+1
+760
+760
+581
+661
+697
+697
+2
+2
+182
+635
+7
+4
+4
+4
+4
+4
+660
+175
+742
+661
+8
+9
+660
+9
+661
+661
+662
+9
+9
+9
+9
+616
+662
+662
+785
+663
+663
+693
+6
+6
+666
+297
+47
+665
+47
+47
+666
+1
+668
+1
+7
+669
+4
+4
+4
+4
+638
+638
+675
+638
+9
+9
+676
+388
+388
+676
+648
+7
+928
+966
+674
+966
+675
+966
+7
+676
+676
+2
+1
+674
+674
+674
+242
+242
+242
+242
+242
+4
+679
+679
+5
+1
+1
+682
+682
+682
+8
+575
+7
+7
+315
+752
+752
+5
+682
+682
+5
+5
+687
+5
+438
+571
+685
+8
+715
+715
+900
+900
+688
+999
+688
+688
+7
+787
+7
+7
+687
+7
+687
+175
+687
+175
+688
+175
+175
+689
+377
+202
+691
+693
+693
+202
+202
+465
+465
+965
+965
+808
+6
+695
+6
+4
+8
+391
+391
+391
+391
+698
+733
+7
+7
+708
+27
+709
+709
+711
+27
+27
+710
+1
+1
+668
+668
+668
+710
+4
+188
+188
+188
+188
+188
+188
+2
+2
+9
+9
+7
+7
+284
+284
+715
+28
+28
+714
+5
+714
+5
+716
+5
+5
+716
+716
+5
+7
+663
+942
+9
+9
+5
+5
+714
+715
+5
+8
+9
+718
+9
+633
+633
+7
+7
+269
+269
+720
+269
+269
+742
+1
+6
+6
+718
+9
+9
+719
+159
+719
+159
+719
+159
+896
+7
+717
+7
+962
+47
+47
+892
+892
+717
+717
+717
+717
+720
+721
+892
+5
+5
+723
+3
+723
+3
+723
+3
+936
+724
+725
+725
+1
+725
+697
+430
+725
+726
+430
+430
+726
+430
+7
+7
+726
+368
+3
+3
+733
+3
+3
+3
+741
+3
+5
+513
+513
+4
+4
+254
+744
+5
+5
+5
+747
+169
+169
+749
+3
+3
+3
+751
+3
+295
+295
+295
+757
+295
+295
+761
+295
+295
+295
+6
+857
+857
+761
+761
+5
+760
+349
+759
+715
+211
+758
+758
+758
+211
+402
+402
+758
+402
+416
+416
+759
+759
+377
+377
+377
+377
+760
+761
+763
+882
+920
+627
+627
+767
+627
+627
+627
+4
+7
+767
+7
+7
+7
+767
+768
+190
+785
+899
+767
+768
+780
+780
+4
+4
+770
+770
+248
+4
+4
+773
+4
+777
+4
+4
+777
+777
+4
+777
+4
+776
+634
+634
+230
+230
+230
+5
+5
+2
+779
+779
+779
+779
+1
+1
+319
+319
+5
+784
+249
+784
+784
+249
+249
+784
+785
+249
+564
+783
+499
+784
+499
+783
+2
+2
+785
+2
+1
+9
+9
+786
+278
+786
+786
+787
+278
+787
+9
+1
+786
+786
+786
+788
+518
+781
+21
+274
+264
+264
+787
+264
+264
+264
+788
+108
+108
+108
+8
+790
+8
+300
+300
+640
+788
+668
+788
+509
+253
+5
+466
+788
+790
+466
+789
+791
+791
+296
+3
+93
+789
+3
+4
+791
+51
+796
+797
+799
+104
+104
+6
+6
+698
+698
+698
+806
+807
+698
+794
+794
+794
+794
+811
+794
+794
+776
+680
+680
+680
+814
+680
+817
+866
+817
+819
+866
+866
+822
+866
+866
+825
+866
+866
+825
+826
+826
+4
+414
+1
+1
+1
+827
+1
+1
+643
+2
+4
+4
+4
+824
+824
+4
+560
+1
+1
+114
+825
+5
+547
+825
+547
+547
+826
+826
+51
+104
+831
+831
+831
+963
+789
+789
+789
+833
+835
+789
+789
+789
+789
+789
+836
+836
+789
+218
+218
+218
+218
+838
+218
+218
+840
+4
+840
+4
+2
+2
+838
+2
+2
+840
+823
+823
+841
+3
+172
+172
+172
+4
+1
+4
+4
+4
+496
+840
+2
+839
+839
+119
+119
+119
+119
+119
+119
+840
+119
+110
+995
+995
+9
+9
+275
+275
+275
+848
+849
+275
+851
+275
+852
+2
+2
+987
+6
+853
+6
+6
+6
+239
+239
+271
+852
+854
+854
+195
+855
+855
+195
+195
+856
+54
+860
+54
+54
+861
+862
+862
+8
+8
+8
+513
+864
+865
+866
+710
+710
+9
+9
+9
+9
+6
+6
+6
+6
+871
+871
+871
+872
+327
+875
+327
+877
+7
+871
+6
+877
+878
+6
+6
+878
+879
+6
+3
+880
+880
+3
+879
+205
+881
+882
+882
+205
+7
+4
+4
+801
+757
+882
+757
+4
+4
+883
+883
+4
+4
+887
+4
+4
+888
+888
+9
+9
+55
+7
+888
+888
+3
+3
+888
+889
+3
+889
+3
+889
+3
+3
+888
+1
+887
+9
+889
+889
+9
+9
+789
+789
+789
+789
+890
+897
+870
+827
+827
+827
+902
+902
+827
+15
+15
+13
+5
+289
+289
+902
+502
+999
+999
+24
+24
+7
+902
+7
+904
+905
+7
+2
+906
+9
+202
+961
+961
+330
+330
+330
+4
+245
+753
+753
+909
+911
+911
+5
+217
+913
+913
+913
+217
+913
+1
+912
+8
+8
+913
+3
+20
+2
+2
+912
+912
+2
+8
+913
+913
+915
+1
+919
+920
+920
+920
+661
+661
+6
+4
+920
+903
+1
+1
+918
+918
+4
+4
+727
+727
+727
+8
+8
+918
+918
+8
+3
+504
+504
+919
+2
+6
+921
+6
+3
+3
+7
+7
+1
+1
+1
+965
+965
+923
+965
+965
+924
+965
+924
+981
+981
+929
+929
+981
+981
+929
+986
+928
+8
+927
+8
+8
+929
+930
+611
+72
+72
+928
+2
+2
+929
+2
+145
+917
+643
+643
+2
+2
+367
+929
+367
+928
+932
+228
+7
+932
+934
+934
+935
+937
+7
+939
+7
+4
+4
+4
+4
+4
+8
+8
+8
+950
+456
+456
+940
+456
+939
+9
+9
+9
+9
+9
+945
+4
+4
+948
+948
+4
+948
+4
+4
+4
+948
+942
+948
+366
+"""
+
+[[problem]]
+lesson = "py-collections"
+slug = "py-qavslar-balansi"
+title = "Qavslar balansi (bonus)"
+difficulty = "Hard"
+required = false
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Faqat `()[]{}` belgilaridan iborat satr berilgan. Qavslar to'g'ri joylashganmi? Har bir ochilgan qavs o'z turidagi qavs bilan, to'g'ri tartibda yopilishi kerak. To'g'ri bo'lsa `HA`, aks holda `YO'Q`. Stek uchun ro'yxat yoki `deque` dan foydalaning.
+"""
+input_format = "Bitta satr (uzunligi 1 dan 10^5 gacha)."
+output_format = "`HA` yoki `YO'Q`."
+solution = """
+s = input()
+juft = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}
+stek = []
+ok = True
+for ch in s:
+    if ch in \"([{\":
+        stek.append(ch)
+    elif not stek or stek.pop() != juft[ch]:
+        ok = False
+        break
+print(\"HA\" if ok and not stek else \"YO'Q\")
+"""
+
+[[problem.tests]]
+sample = true
+input = "([]{})\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = true
+input = "([)]\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "((\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "]\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "{[()()]}\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+"""
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = false
+input = """
+(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((()))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))]
+"""
+output = "YO'Q\r\n"

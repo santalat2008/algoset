@@ -85,8 +85,11 @@ class Command(BaseCommand):
                 if p.get("checker", "normalized") not in CHECKERS:
                     errors.append(f"{where}: unknown checker")
                 tests = p.get("tests") or []
-                if not tests or not any(t.get("sample") for t in tests):
-                    errors.append(f"{where}: needs tests with at least one sample")
+                takes_input = any(str(t.get("input", "")).strip() for t in tests)
+                if not tests:
+                    errors.append(f"{where}: needs tests")
+                elif takes_input and not any(t.get("sample") for t in tests):
+                    errors.append(f"{where}: problems with input need at least one sample test")
             else:
                 if p.get("platform") not in Platform.values or not p.get("id") or not p.get("title"):
                     errors.append(f"{where}: external needs platform, id, title")
@@ -174,6 +177,12 @@ class Command(BaseCommand):
     def _upsert_problem(self, entry, author) -> tuple[Problem, bool]:
         statement = self._statement_html(entry)
         starter = entry.get("starter") or "# Yechimingizni shu yerga yozing\n"
+        existing = Problem.objects.filter(slug=entry["slug"]).exclude(author=author).first()
+        if existing is not None:
+            raise CommandError(
+                f"Slug '{entry['slug']}' already belongs to a problem by '{existing.author.username}'. "
+                "Rename the content problem; user problems are never overwritten."
+            )
         problem, _ = Problem.objects.update_or_create(
             slug=entry["slug"],
             defaults={

@@ -1,0 +1,273 @@
+# Python yo'nalishi — 01-kirish. Avtomatik tekshiriladigan masalalar.
+# Har bir test natijasi mualliflik yechimini ishga tushirib olingan.
+
+[[problem]]
+lesson = "py-dastur-nima"
+slug = "py-salom-dunyo"
+title = "Salom, Dunyo!"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Har bir dasturchining birinchi dasturi ekranga salom yozadi. Ekranga aynan `Salom, Dunyo!` matnini chiqaring.
+
+Ekranga biror narsa chiqarish uchun `print(...)` buyrug'i ishlatiladi; matn qo'shtirnoq ichida yoziladi. U haqida keyingi darsda batafsil gaplashamiz.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Bitta qator: `Salom, Dunyo!`"
+solution = "print(\"Salom, Dunyo!\")\n"
+
+[[problem.tests]]
+sample = true
+input = ""
+output = "Salom, Dunyo!\r\n"
+
+[[problem]]
+lesson = "py-dastur-nima"
+slug = "py-algoritm-tartibi"
+title = "Algoritm tartibi"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Kitobdan kerakli ma'lumotni o'qish algoritmining qadamlari aralashib ketgan:
+
+- **A** — Kitobni oching
+- **B** — Kitobni javondan oling
+- **C** — Mundarijadan kerakli sahifani toping
+- **D** — Sahifani o'qing
+
+Qadamlarni to'g'ri bajarilish tartibida, harflarni bo'sh joy bilan ajratib chiqaring. Masalan, javob `X Y Z W` bo'lsa, dastur `print(\"X Y Z W\")` bo'ladi.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Bitta qator: to'rtta harf, bo'sh joy bilan ajratilgan."
+solution = "print(\"B A C D\")\n"
+
+[[problem.tests]]
+sample = false
+input = ""
+output = "B A C D\r\n"
+
+[[problem]]
+lesson = "py-dastur-nima"
+slug = "py-yildagi-soatlar"
+title = "Yilda necha soat bor?"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Kompyuter hisoblashni juda yaxshi biladi. `print()` ichiga matematik ifoda yozsangiz, u natijani hisoblab chiqaradi: `print(2 + 3)` ekranga `5` chiqaradi.
+
+Oddiy yilda 365 kun, har bir kunda 24 soat bor. Bir yilda jami necha soat borligini kompyuterga hisoblating va natijani chiqaring.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Bitta butun son."
+solution = "print(365 * 24)\n"
+
+[[problem.tests]]
+sample = false
+input = ""
+output = "8760\r\n"
+
+[[problem]]
+lesson = "py-birinchi-dastur"
+slug = "py-uch-qator"
+title = "Uch qator"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Quyidagi uch qatorni aynan shu tartibda chiqaring:
+
+```
+Men Python o'rganyapman
+Algo Set
+2026
+```
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Uch qator."
+solution = """
+print(\"Men Python o'rganyapman\")
+print(\"Algo Set\")
+print(2026)
+"""
+
+[[problem.tests]]
+sample = true
+input = ""
+output = """
+Men Python o'rganyapman
+Algo Set
+2026
+"""
+
+[[problem]]
+lesson = "py-birinchi-dastur"
+slug = "py-sana-nuqta"
+title = "Sana"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+`print` buyrug'iga bir nechta qiymat berish mumkin, ular orasiga qo'yiladigan belgini esa `sep` parametri belgilaydi.
+
+`21`, `12` va `2026` sonlarini bitta `print` bilan, orasiga nuqta qo'yib chiqaring: `21.12.2026`.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Bitta qator: `21.12.2026`."
+solution = "print(21, 12, 2026, sep=\".\")\n"
+
+[[problem.tests]]
+sample = false
+input = ""
+output = "21.12.2026\r\n"
+
+[[problem]]
+lesson = "py-birinchi-dastur"
+slug = "py-piramida"
+title = "Yulduzli piramida"
+difficulty = "Medium"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Balandligi 4 bo'lgan quyidagi piramidani aynan chiqaring (yulduzchalar oldidagi bo'sh joylar ham muhim):
+
+```
+   *
+  ***
+ *****
+*******
+```
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "To'rt qator."
+solution = """
+print(\"   *\")
+print(\"  ***\")
+print(\" *****\")
+print(\"*******\")
+"""
+
+[[problem.tests]]
+sample = false
+input = ""
+output = """
+   *
+  ***
+ *****
+*******
+"""
+
+[[problem]]
+lesson = "py-izohlar-va-xatolar"
+slug = "py-xatoni-tuzat"
+title = "Xatoni tuzating"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Quyidagi dastur ishlamayapti:
+
+```python
+# Salomlashish dasturi
+print(\"Salom)
+```
+
+Xatoni toping va tuzating. To'g'ri dastur ekranga `Salom` chiqarishi kerak.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Bitta qator: `Salom`."
+solution = """
+# Salomlashish dasturi
+print(\"Salom\")
+"""
+
+[[problem.tests]]
+sample = true
+input = ""
+output = "Salom\r\n"
+
+[[problem]]
+lesson = "py-izohlar-va-xatolar"
+slug = "py-ikki-xato"
+title = "Ikkita xato"
+difficulty = "Easy"
+required = true
+checker = "exact"
+time_limit_ms = 1000
+statement = """
+Bu dasturda ikkita xato bor:
+
+```python
+ism = \"Ali\"
+print(\"Salom,\", Ism)
+    print(\"Xayr!\")
+```
+
+Ikkalasini tuzating. Dastur quyidagini chiqarishi kerak:
+
+```
+Salom, Ali
+Xayr!
+```
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "Ikki qator."
+solution = """
+ism = \"Ali\"
+print(\"Salom,\", ism)
+print(\"Xayr!\")
+"""
+
+[[problem.tests]]
+sample = true
+input = ""
+output = """
+Salom, Ali
+Xayr!
+"""
+
+[[problem]]
+lesson = "py-izohlar-va-xatolar"
+slug = "py-xato-nomlari"
+title = "Xato nomlari"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Har bir qator alohida dastur deb hisoblang. Ular qanday xato beradi?
+
+1. `print(10 / 0)`
+2. `print(\"5\" + 5)`
+3. `print(narx)` (bu yerda `narx` hech qayerda e'lon qilinmagan)
+4. `print(\"ok\"`
+
+Har bir dastur uchun xato nomini (masalan, `ValueError`) alohida qatorda, berilgan tartibda chiqaring.
+"""
+input_format = "Kirish ma'lumoti yo'q."
+output_format = "To'rt qator, har birida bitta xato nomi."
+solution = """
+print(\"ZeroDivisionError\")
+print(\"TypeError\")
+print(\"NameError\")
+print(\"SyntaxError\")
+"""
+
+[[problem.tests]]
+sample = false
+input = ""
+output = """
+ZeroDivisionError
+TypeError
+NameError
+SyntaxError
+"""

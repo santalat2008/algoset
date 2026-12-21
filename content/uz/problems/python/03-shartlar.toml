@@ -1,0 +1,609 @@
+# Python yo'nalishi — 03-shartlar. Avtomatik tekshiriladigan masalalar.
+# Har bir test natijasi mualliflik yechimini ishga tushirib olingan.
+
+[[problem]]
+lesson = "py-taqqoslash-bool"
+slug = "py-juftmi"
+title = "Juftmi?"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Butun son `n` berilgan. Agar u juft bo'lsa `True`, aks holda `False` chiqaring. Taqqoslash ifodasining natijasini to'g'ridan-to'g'ri `print` qiling.
+"""
+input_format = "Bitta butun son `n` (|n| ≤ 10^9)."
+output_format = "`True` yoki `False`."
+solution = """
+n = int(input())
+print(n % 2 == 0)
+"""
+
+[[problem.tests]]
+sample = true
+input = "4\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = true
+input = "7\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-3\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-10\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-28522314\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "859167398\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "202102035\n"
+output = "False\r\n"
+
+[[problem]]
+lesson = "py-taqqoslash-bool"
+slug = "py-oraliqda"
+title = "Oraliqda"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Uchta butun son `x`, `l`, `r` berilgan. Agar `l ≤ x ≤ r` bo'lsa `True`, aks holda `False` chiqaring.
+"""
+input_format = "Bitta qatorda `x l r` (|x|, |l|, |r| ≤ 10^9, l ≤ r)."
+output_format = "`True` yoki `False`."
+solution = """
+x, l, r = map(int, input().split())
+print(l <= x <= r)
+"""
+
+[[problem.tests]]
+sample = true
+input = "5 1 10\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = true
+input = "1 1 10\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "10 1 10\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0 1 10\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = false
+input = "11 1 10\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-5 -5 -5\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "10 -12 16\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "2 -16 12\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-20 -9 15\n"
+output = "False\r\n"
+
+[[problem]]
+lesson = "py-taqqoslash-bool"
+slug = "py-ikkitasi-teng"
+title = "Ikkitasi teng"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Uchta butun son berilgan. Agar ulardan kamida ikkitasi o'zaro teng bo'lsa `True`, aks holda `False` chiqaring.
+"""
+input_format = "Bitta qatorda uchta butun son (|x| ≤ 10^9)."
+output_format = "`True` yoki `False`."
+solution = """
+a, b, c = map(int, input().split())
+print(a == b or b == c or a == c)
+"""
+
+[[problem.tests]]
+sample = true
+input = "1 2 3\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = true
+input = "1 1 2\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "2 1 1\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1 2 1\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "5 5 5\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-1 1 0\n"
+output = "False\r\n"
+
+[[problem.tests]]
+sample = false
+input = "2 2 3\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "3 1 3\n"
+output = "True\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1 3 1\n"
+output = "True\r\n"
+
+[[problem]]
+lesson = "py-if-elif-else"
+slug = "py-ishora"
+title = "Musbat, manfiy yoki nol"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Butun son berilgan. U musbat bo'lsa `musbat`, manfiy bo'lsa `manfiy`, nolga teng bo'lsa `nol` so'zini chiqaring.
+"""
+input_format = "Bitta butun son (|n| ≤ 10^9)."
+output_format = "Bitta so'z."
+solution = """
+n = int(input())
+if n > 0:
+    print(\"musbat\")
+elif n < 0:
+    print(\"manfiy\")
+else:
+    print(\"nol\")
+"""
+
+[[problem.tests]]
+sample = true
+input = "5\n"
+output = "musbat\r\n"
+
+[[problem.tests]]
+sample = true
+input = "-3\n"
+output = "manfiy\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0\n"
+output = "nol\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000000\n"
+output = "musbat\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-1\n"
+output = "manfiy\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-770587462\n"
+output = "manfiy\r\n"
+
+[[problem.tests]]
+sample = false
+input = "322589170\n"
+output = "musbat\r\n"
+
+[[problem]]
+lesson = "py-if-elif-else"
+slug = "py-baho"
+title = "Baho qo'yish"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Test bali `b` (0 dan 100 gacha) berilgan. Bahoni quyidagi qoida bo'yicha chiqaring:
+
+| Ball | Baho |
+|---|---|
+| 86–100 | 5 |
+| 71–85 | 4 |
+| 56–70 | 3 |
+| 0–55 | 2 |
+"""
+input_format = "Bitta butun son `b` (0 ≤ b ≤ 100)."
+output_format = "Bitta son — baho."
+solution = """
+b = int(input())
+if b >= 86:
+    print(5)
+elif b >= 71:
+    print(4)
+elif b >= 56:
+    print(3)
+else:
+    print(2)
+"""
+
+[[problem.tests]]
+sample = true
+input = "90\n"
+output = "5\r\n"
+
+[[problem.tests]]
+sample = true
+input = "86\n"
+output = "5\r\n"
+
+[[problem.tests]]
+sample = false
+input = "85\n"
+output = "4\r\n"
+
+[[problem.tests]]
+sample = false
+input = "71\n"
+output = "4\r\n"
+
+[[problem.tests]]
+sample = false
+input = "70\n"
+output = "3\r\n"
+
+[[problem.tests]]
+sample = false
+input = "56\n"
+output = "3\r\n"
+
+[[problem.tests]]
+sample = false
+input = "55\n"
+output = "2\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0\n"
+output = "2\r\n"
+
+[[problem.tests]]
+sample = false
+input = "100\n"
+output = "5\r\n"
+
+[[problem.tests]]
+sample = false
+input = "26\n"
+output = "2\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1\n"
+output = "2\r\n"
+
+[[problem]]
+lesson = "py-if-elif-else"
+slug = "py-uch-son-tartib"
+title = "Uch sonni tartiblash"
+difficulty = "Hard"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Uchta butun son berilgan. Ularni o'sish tartibida chiqaring. `sorted()`, `min()`, `max()` hali o'tilmagan deb hisoblang — faqat `if` bilan yeching.
+"""
+input_format = "Bitta qatorda uchta butun son (|x| ≤ 10^9)."
+output_format = "Uchta son, o'sish tartibida."
+solution = """
+a, b, c = map(int, input().split())
+if a > b:
+    a, b = b, a
+if b > c:
+    b, c = c, b
+if a > b:
+    a, b = b, a
+print(a, b, c)
+"""
+
+[[problem.tests]]
+sample = true
+input = "3 1 2\n"
+output = "1 2 3\r\n"
+
+[[problem.tests]]
+sample = true
+input = "1 2 3\n"
+output = "1 2 3\r\n"
+
+[[problem.tests]]
+sample = false
+input = "3 2 1\n"
+output = "1 2 3\r\n"
+
+[[problem.tests]]
+sample = false
+input = "2 2 1\n"
+output = "1 2 2\r\n"
+
+[[problem.tests]]
+sample = false
+input = "5 5 5\n"
+output = "5 5 5\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-1 -3 -2\n"
+output = "-3 -2 -1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-8 20 23\n"
+output = "-8 20 23\r\n"
+
+[[problem.tests]]
+sample = false
+input = "-28 6 -42\n"
+output = "-42 -28 6\r\n"
+
+[[problem.tests]]
+sample = false
+input = "14 -99 4\n"
+output = "-99 4 14\r\n"
+
+[[problem.tests]]
+sample = false
+input = "68 82 -34\n"
+output = "-34 68 82\r\n"
+
+[[problem]]
+lesson = "py-mantiqiy-amallar"
+slug = "py-ish-vaqti"
+title = "Ish vaqti"
+difficulty = "Easy"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Do'kon har kuni soat 9:00 dan 18:00 gacha ishlaydi (soat 18 da yopiladi). Hozirgi soat `h` (0–23) berilgan. Do'kon ochiq bo'lsa `ochiq`, aks holda `yopiq` chiqaring. Ikkala shartni `and` bilan birlashtiring.
+"""
+input_format = "Bitta butun son `h` (0 ≤ h ≤ 23)."
+output_format = "`ochiq` yoki `yopiq`."
+solution = """
+h = int(input())
+if h >= 9 and h < 18:
+    print(\"ochiq\")
+else:
+    print(\"yopiq\")
+"""
+
+[[problem.tests]]
+sample = true
+input = "10\n"
+output = "ochiq\r\n"
+
+[[problem.tests]]
+sample = true
+input = "8\n"
+output = "yopiq\r\n"
+
+[[problem.tests]]
+sample = false
+input = "9\n"
+output = "ochiq\r\n"
+
+[[problem.tests]]
+sample = false
+input = "17\n"
+output = "ochiq\r\n"
+
+[[problem.tests]]
+sample = false
+input = "18\n"
+output = "yopiq\r\n"
+
+[[problem.tests]]
+sample = false
+input = "0\n"
+output = "yopiq\r\n"
+
+[[problem.tests]]
+sample = false
+input = "23\n"
+output = "yopiq\r\n"
+
+[[problem]]
+lesson = "py-mantiqiy-amallar"
+slug = "py-fizzbuzz-bitta"
+title = "Fizz yoki Buzz"
+difficulty = "Medium"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Musbat butun son `n` berilgan. Agar u 3 ga ham, 5 ga ham bo'linsa `FizzBuzz`, faqat 3 ga bo'linsa `Fizz`, faqat 5 ga bo'linsa `Buzz`, aks holda sonning o'zini chiqaring.
+"""
+input_format = "Bitta butun son `n` (1 ≤ n ≤ 10^9)."
+output_format = "Bitta qator."
+solution = """
+n = int(input())
+if n % 3 == 0 and n % 5 == 0:
+    print(\"FizzBuzz\")
+elif n % 3 == 0:
+    print(\"Fizz\")
+elif n % 5 == 0:
+    print(\"Buzz\")
+else:
+    print(n)
+"""
+
+[[problem.tests]]
+sample = true
+input = "15\n"
+output = "FizzBuzz\r\n"
+
+[[problem.tests]]
+sample = true
+input = "9\n"
+output = "Fizz\r\n"
+
+[[problem.tests]]
+sample = false
+input = "10\n"
+output = "Buzz\r\n"
+
+[[problem.tests]]
+sample = false
+input = "7\n"
+output = "7\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1\n"
+output = "1\r\n"
+
+[[problem.tests]]
+sample = false
+input = "30\n"
+output = "FizzBuzz\r\n"
+
+[[problem.tests]]
+sample = false
+input = "999999995\n"
+output = "Buzz\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1000000000\n"
+output = "Buzz\r\n"
+
+[[problem]]
+lesson = "py-mantiqiy-amallar"
+slug = "py-shaxmat-ot"
+title = "Shaxmat oti"
+difficulty = "Hard"
+required = true
+checker = "normalized"
+time_limit_ms = 1000
+statement = """
+Shaxmat taxtasida ot `(x1, y1)` katakda turibdi. U bir yurishda `(x2, y2)` katakka bora oladimi? Ot \"Г\" harfi shaklida yuradi: bir yo'nalishda 2 katak, ikkinchisida 1 katak. Mumkin bo'lsa (yordam: `abs(x)` — sonning moduli) `HA`, aks holda `YO'Q` chiqaring.
+"""
+input_format = "Bitta qatorda `x1 y1 x2 y2` (1 ≤ har biri ≤ 8)."
+output_format = "`HA` yoki `YO'Q`."
+solution = """
+x1, y1, x2, y2 = map(int, input().split())
+dx = abs(x1 - x2)
+dy = abs(y1 - y2)
+if (dx == 1 and dy == 2) or (dx == 2 and dy == 1):
+    print(\"HA\")
+else:
+    print(\"YO'Q\")
+"""
+
+[[problem.tests]]
+sample = true
+input = "1 1 2 3\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = true
+input = "1 1 3 2\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = false
+input = "1 1 2 2\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "4 4 4 4\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "8 8 6 7\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = false
+input = "5 5 3 3\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "2 1 1 3\n"
+output = "HA\r\n"
+
+[[problem.tests]]
+sample = false
+input = "7 5 6 5\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "3 5 2 1\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "4 7 7 5\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "6 7 3 1\n"
+output = "YO'Q\r\n"
+
+[[problem.tests]]
+sample = false
+input = "3 4 3 4\n"
+output = "YO'Q\r\n"
