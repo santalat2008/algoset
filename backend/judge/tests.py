@@ -12,7 +12,7 @@ from core.models import Problem, ProblemVersion, Submission, TestCase as Problem
 from . import executors
 from .executors import ExecCase, RunResult, get_executor
 from .judge0 import Judge0Error, Judge0Executor
-from .tasks import enqueue_submission, process_submission, requeue_stale_submissions
+from .tasks import enqueue_submission, locked_submission_query, process_submission, requeue_stale_submissions
 from .testing import RecordingExecutor, use_executor
 
 
@@ -136,6 +136,16 @@ class Judge0ExecutorTests(TestCase):
     @override_settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL="")
     def test_no_url_means_disabled(self):
         self.assertIsInstance(get_executor(), executors.DisabledExecutor)
+
+
+class LockedSubmissionQueryTests(TestCase):
+    def test_locks_only_the_submission_row_for_postgresql(self):
+        # Regression: FOR UPDATE over the nullable contest join failed on PostgreSQL
+        # and left every live submission stuck in the queue.
+        qs = locked_submission_query(1)
+        self.assertTrue(qs.query.select_for_update)
+        self.assertEqual(qs.query.select_for_update_of, ("self",))
+        self.assertIn("contest", qs.query.select_related)
 
 
 class FlakyExecutor(executors.Executor):

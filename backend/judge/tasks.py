@@ -22,6 +22,17 @@ logger = logging.getLogger(__name__)
 MAX_RETRIES = 3
 
 
+def locked_submission_query(submission_id: int):
+    """Submission row locked for grading. contest is a nullable FK (LEFT OUTER JOIN),
+    and PostgreSQL refuses FOR UPDATE on the nullable side of an outer join, so lock
+    only the submission row itself (SQLite, used by the tests, ignores FOR UPDATE)."""
+    return (
+        Submission.objects.select_for_update(of=("self",))
+        .select_related("problem", "user", "contest")
+        .filter(id=submission_id)
+    )
+
+
 def process_submission(submission_id: int, raise_transient: bool = False) -> None:
     """Grade one submission and apply its side effects. Safe to call twice."""
     from core.services import apply_submission_result
@@ -29,12 +40,7 @@ def process_submission(submission_id: int, raise_transient: bool = False) -> Non
     from .grading import judge_submission
 
     with transaction.atomic():
-        sub = (
-            Submission.objects.select_for_update()
-            .select_related("problem", "user", "contest")
-            .filter(id=submission_id)
-            .first()
-        )
+        sub = locked_submission_query(submission_id).first()
         if sub is None or sub.is_final:
             return
         sub.status = Submission.Status.RUNNING
