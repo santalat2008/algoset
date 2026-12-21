@@ -55,9 +55,13 @@ async function request(endpoint, options = {}) {
         }
       }
 
-      throw new Error(errorMsg || `So'rov bajarilmadi (status: ${res.status})`);
+      const error = new Error(errorMsg || `So'rov bajarilmadi (status: ${res.status})`);
+      error.status = res.status;
+      error.data = errData;
+      throw error;
     }
 
+    if (res.status === 204) return null;
     return await res.json();
   } catch (error) {
     throw error;
@@ -65,6 +69,81 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
+  // ---------------------------------------------------------------- learning path
+  async getTracks() {
+    return await request("/learn/tracks/");
+  },
+
+  async getTrack(slug) {
+    return await request(`/learn/tracks/${slug}/`);
+  },
+
+  async getCourseLesson(slug) {
+    return await request(`/learn/lessons/${slug}/`);
+  },
+
+  async markLessonRead(slug) {
+    return await request(`/learn/lessons/${slug}/read/`, { method: "POST" });
+  },
+
+  async getMyPoints() {
+    return await request("/learn/me/points/");
+  },
+
+  // ---------------------------------------------------------------- external platforms
+  async getLinkedAccounts() {
+    return await request("/integrations/accounts/");
+  },
+
+  async linkAccount(platform, handle) {
+    return await request("/integrations/accounts/", { method: "POST", body: JSON.stringify({ platform, handle }) });
+  },
+
+  async verifyAccount(platform) {
+    return await request(`/integrations/accounts/${platform}/verify/`, { method: "POST" });
+  },
+
+  async syncAccount(platform) {
+    return await request(`/integrations/accounts/${platform}/sync/`, { method: "POST" });
+  },
+
+  async unlinkAccount(platform) {
+    return await request(`/integrations/accounts/${platform}/`, { method: "DELETE" });
+  },
+
+  async checkExternalProblem(id) {
+    return await request(`/integrations/problems/${id}/check/`, { method: "POST" });
+  },
+
+  async getMyRating() {
+    return await request("/integrations/ratings/me/");
+  },
+
+  async getLeaderboard() {
+    return await request("/integrations/ratings/leaderboard/");
+  },
+
+  async getUpcomingContests(platform = "") {
+    return await request(`/integrations/contests/upcoming/${platform ? `?platform=${platform}` : ""}`);
+  },
+
+  // ---------------------------------------------------------------- notifications
+  async getNotificationPrefs() {
+    return await request("/notifications/preferences/");
+  },
+
+  async updateNotificationPrefs(data) {
+    return await request("/notifications/preferences/", { method: "PATCH", body: JSON.stringify(data) });
+  },
+
+  async linkTelegram() {
+    return await request("/notifications/telegram/", { method: "POST" });
+  },
+
+  async unlinkTelegram() {
+    return await request("/notifications/telegram/", { method: "DELETE" });
+  },
+
   async getStats() {
     try {
       return await request("/stats/");
