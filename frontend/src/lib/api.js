@@ -30,16 +30,22 @@ function getAuthHeaders() {
 async function request(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
   try {
-    const res = await fetch(url, {
+    const send = () => fetch(url, {
       ...options,
       headers: {
         ...getAuthHeaders(),
         ...options.headers,
       },
     });
+    const sentLogin = hasStoredLogin();
+    let res = await send();
 
     if (res.status === 401) {
       clearStoredLogin();
+      // An expired or invalid saved login makes the API reject even public pages.
+      // The request was refused before doing anything, so retry it signed out;
+      // pages that really need an account then get a clean "sign in" 401.
+      if (sentLogin) res = await send();
     }
 
     if (!res.ok) {
