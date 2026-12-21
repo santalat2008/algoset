@@ -1,10 +1,12 @@
 import logging
 import time
+from datetime import datetime, timezone as dt_timezone
 
 from celery import shared_task
 
 from .clients import NotSupported, PlatformError, PlatformUnavailable
-from .models import LinkedAccount
+from .clients import get_client
+from .models import ExternalContest, LinkedAccount
 
 logger = logging.getLogger(__name__)
 
@@ -24,3 +26,26 @@ def sync_linked_accounts(pause_seconds: float = 2.0) -> int:
             logger.warning("Sync failed for %s: %s", acc, exc)
         time.sleep(pause_seconds)
     return done
+
+
+CONTEST_PLATFORMS = ("codeforces", "leetcode")
+
+
+@shared_task
+def sync_upcoming_contests() -> int:
+    """Upsert upcoming contests from every platform that exposes them. One failing platform does not stop the rest."""
+    total = 0
+    for platform in CONTEST_PLATFORMS:
+        try:
+            contests = get_client(platform).upcoming_contests()
+        except (PlatformError, PlatformUnavailable, NotSupported) as exc:
+            logger.warning("Contest sync failed for %s: %s", platform, exc)
+            continue
+        for c in contests:
+            ExternalContest.objects.update_or_create(
+                platform=platform, external_id=c.external_id,
+                defaults={"name": c.name[:300], "url": c.url, "duration_seconds": c.duration_seconds,
+                          "start_time": datetime.fromtimestamp(c.start_time, tz=dt_timezone.utc)},
+            )
+            total += 1
+    return total

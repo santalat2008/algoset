@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "judge",
     "learning",
     "integrations",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -319,6 +320,8 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "requeue-stale-submissions": {"task": "judge.tasks.requeue_stale_submissions", "schedule": 300.0},
     "sync-linked-accounts": {"task": "integrations.tasks.sync_linked_accounts", "schedule": 6 * 3600.0},
+    "sync-upcoming-contests": {"task": "integrations.tasks.sync_upcoming_contests", "schedule": 3600.0},
+    "send-contest-reminders": {"task": "notifications.tasks.send_contest_reminders_task", "schedule": 300.0},
 }
 
 # ------------------------------------------------------------------------------
@@ -326,3 +329,11 @@ CELERY_BEAT_SCHEDULE = {
 # ------------------------------------------------------------------------------
 CONTENT_ROOT = Path(os.environ.get("CONTENT_ROOT", BASE_DIR.parent / "content" / "uz"))
 POINTS_BY_DIFFICULTY = {"Easy": 10, "Medium": 25, "Hard": 50}
+
+# ------------------------------------------------------------------------------
+# Telegram notifications (optional). Create a bot with @BotFather.
+# ------------------------------------------------------------------------------
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+BACKEND_PUBLIC_URL = os.environ.get("BACKEND_PUBLIC_URL", "")

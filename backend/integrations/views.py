@@ -10,7 +10,9 @@ from core.models import User
 
 from . import services
 from .clients import NotSupported, PlatformError, PlatformUnavailable
-from .models import ExternalProblem, LinkedAccount, Platform
+from django.utils import timezone
+
+from .models import ExternalContest, ExternalProblem, LinkedAccount, Platform
 
 UNAVAILABLE = "Platforma hozir javob bermayapti. Birozdan so'ng qayta urinib ko'ring."
 
@@ -156,3 +158,18 @@ class LeaderboardView(APIView):
         for i, row in enumerate(rows, start=1):
             row["rank"] = i
         return Response(rows[:100])
+
+
+class UpcomingContestsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        qs = ExternalContest.objects.filter(start_time__gte=timezone.now() - timezone.timedelta(hours=6))
+        platform = request.query_params.get("platform")
+        if platform:
+            qs = qs.filter(platform=platform)
+        return Response([
+            {"id": c.id, "platform": c.platform, "platform_name": c.get_platform_display(), "name": c.name,
+             "start_time": c.start_time, "duration_seconds": c.duration_seconds, "url": c.url}
+            for c in qs[:100]
+        ])

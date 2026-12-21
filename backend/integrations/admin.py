@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ExternalProblem, LinkedAccount
+from .models import ExternalContest, ExternalProblem, LinkedAccount
 
 
 @admin.register(ExternalProblem)
@@ -22,3 +22,9 @@ class LinkedAccountAdmin(admin.ModelAdmin):
         from django.utils import timezone
 
         queryset.update(status=LinkedAccount.Status.VERIFIED, verified_at=timezone.now(), verification_token="")
+
+
+@admin.register(ExternalContest)
+class ExternalContestAdmin(admin.ModelAdmin):
+    list_display = ("platform", "name", "start_time", "duration_seconds")
+    list_filter = ("platform",)
