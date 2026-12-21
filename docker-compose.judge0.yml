@@ -1,10 +1,14 @@
-# Self-hosted Judge0 (https://github.com/judge0/judge0) for sandboxed code execution.
-# Included by docker-compose.yml and docker-compose.prod.yml.
+# Self-hosted Judge0 CE (https://github.com/judge0/judge0) for sandboxed code execution.
+# Included by docker-compose.yml; production adds it with
+#   docker compose -f docker-compose.prod.yml -f docker-compose.judge0.yml up -d
 #
-# Host requirements: Judge0 workers use isolate, which needs a privileged
-# container and cgroup v1. On hosts with cgroup v2 only (Ubuntu 22.04+, recent
-# Docker Desktop) add `systemd.unified_cgroup_hierarchy=0` to the kernel command
-# line (GRUB_CMDLINE_LINUX) and reboot. See docs/JUDGE0.md.
+# Judge0 workers run code in isolate inside a privileged container. Judge0 1.13's
+# isolate only understands cgroup v1, which current distributions (systemd >= 256,
+# e.g. Ubuntu 24.10+) can no longer boot. So by default limits are enforced per
+# process instead (JUDGE0_PER_PROCESS_LIMITS=true): isolate then runs without
+# cgroups, memory is capped as address space per process (-m) and CPU time per
+# process, process count via -p. On a cgroup v1 host you can set it to false for
+# whole-box cgroup accounting. See docs/JUDGE0.md.
 x-judge0-env: &judge0-env
   REDIS_HOST: judge0-redis
   REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-judge0redis}
@@ -26,6 +30,10 @@ x-judge0-env: &judge0-env
   MEMORY_LIMIT: "262144"
   MAX_MEMORY_LIMIT: "524288"
   MAX_PROCESSES_AND_OR_THREADS: "60"
+  ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "${JUDGE0_PER_PROCESS_LIMITS:-true}"
+  ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "${JUDGE0_PER_PROCESS_LIMITS:-true}"
+  ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
+  ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "true"
   MAX_QUEUE_SIZE: "500"
   COUNT: "${JUDGE0_WORKERS:-2}"
 
@@ -35,6 +43,9 @@ services:
     restart: unless-stopped
     privileged: true
     environment: *judge0-env
+    volumes:
+      # Java/Node.js flags that fit per-process memory limits (see the file).
+      - ./judge0/seeds.rb:/api/db/seeds.rb:ro
     expose:
       - "2358"
     logging:
@@ -57,6 +68,8 @@ services:
   judge0-db:
     image: postgres:16-alpine
     restart: unless-stopped
+    expose:
+      - "5432"
     environment:
       POSTGRES_DB: judge0
       POSTGRES_USER: judge0

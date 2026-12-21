@@ -187,7 +187,9 @@ Agar yangi relizda nosozlik aniqlansa:
 **Judge0.** `docker-compose.prod.yml` Judge0 konteynerini ishga tushirmaydi; `.env` dagi `JUDGE0_URL` ishlatiladi.
 
 * *Hosted Judge0 CE (kichik server, cgroup v2):* `JUDGE0_URL=https://judge0-ce.p.rapidapi.com` va `JUDGE0_RAPIDAPI_KEY=<RapidAPI kaliti>`.
-* *O'z serveringizda (Linux, cgroup v1, ≥2 CPU / 4 GB):* `JUDGE0_URL=http://judge0-server:2358`, ishga tushirish:
+* *O'z serveringizda (bepul; cgroup v1 shart emas, ~15 GB disk, ~400 MB RAM):* `.env` da
+  `JUDGE0_URL=http://judge0-server:2358`, `JUDGE0_PER_PROCESS_LIMITS=true`, `JUDGE0_WORKERS=1`,
+  `JUDGE0_AUTH_TOKEN` / `JUDGE0_DB_PASSWORD` / `JUDGE0_REDIS_PASSWORD` (uzun tasodifiy satrlar). Ishga tushirish:
   `docker compose -f docker-compose.prod.yml -f docker-compose.judge0.yml up -d --build` (batafsil: `docs/JUDGE0.md`).
 
 Jarayonlar soni: `GUNICORN_WORKERS` va `CELERY_CONCURRENCY` (standart 2; 1–2 GB RAM uchun mos).

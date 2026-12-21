@@ -101,6 +101,29 @@ class Judge0ExecutorTests(TestCase):
         self.assertNotIn("x-auth-token", seen[0])
         self.assertNotIn("rk-123", str(ctx.exception))
 
+    def test_per_process_limits_raise_memory_floor_for_jvm_and_node_only(self):
+        def limits_sent(per_process):
+            fake = FakeJudge0([{"status": {"id": 3}, "stdout": b64("ok")}])
+            ex = Judge0Executor("http://judge0:2358", transport=httpx.MockTransport(fake.handler),
+                                per_process_limits=per_process)
+            with mock.patch("judge.judge0.time.sleep"):
+                for lang in ("python3", "cpp", "java", "javascript"):
+                    ex.run("x", lang, [ExecCase(stdin="", memory_limit_mb=256)])
+            return [s["memory_limit"] for s in fake.created]
+
+        self.assertEqual(limits_sent(False), [256 * 1024] * 4)
+        self.assertEqual(limits_sent(True), [256 * 1024, 256 * 1024, 512 * 1024, 512 * 1024])
+
+    def test_jvm_out_of_memory_is_memory_limit(self):
+        ex, _ = self.make([{"status": {"id": 11}, "stderr": b64("Exception in thread \"main\" java.lang.OutOfMemoryError: Java heap space"), "memory": 1000}])
+        with mock.patch("judge.judge0.time.sleep"):
+            (r,) = ex.run("x", "java", [ExecCase(stdin="")])
+        self.assertEqual(r.status, executors.MEMORY_LIMIT)
+
+    @override_settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL="http://judge0:2358", JUDGE0_PER_PROCESS_LIMITS=True)
+    def test_settings_pass_per_process_limits(self):
+        self.assertTrue(get_executor().per_process_limits)
+
     @override_settings(ENABLE_CODE_EXECUTION=True, JUDGE0_URL="https://judge0-ce.p.rapidapi.com", JUDGE0_RAPIDAPI_KEY="rk-9")
     def test_settings_pass_rapidapi_key(self):
         ex = get_executor()

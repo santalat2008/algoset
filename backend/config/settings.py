@@ -75,6 +75,9 @@ JUDGE0_AUTH_TOKEN = os.environ.get("JUDGE0_AUTH_TOKEN", "")
 # Hosted Judge0 CE (RapidAPI): set JUDGE0_URL=https://judge0-ce.p.rapidapi.com and this key.
 JUDGE0_RAPIDAPI_KEY = os.environ.get("JUDGE0_RAPIDAPI_KEY", "")
 JUDGE0_TIMEOUT_SECONDS = int(os.environ.get("JUDGE0_TIMEOUT_SECONDS", "60"))
+# Must match the Judge0 deployment (docker-compose.judge0.yml, same variable): with
+# per-process limits Java/JavaScript get a 512 MB address-space floor (judge/judge0.py).
+JUDGE0_PER_PROCESS_LIMITS = os.environ.get("JUDGE0_PER_PROCESS_LIMITS", "false").lower() in ("true", "1")
 
 # ------------------------------------------------------------------------------
 # Applications & Middleware

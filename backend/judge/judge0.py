@@ -32,6 +32,13 @@ INTERNAL_IDS = {13, 14}               # Internal Error, Exec Format Error
 
 BATCH_SIZE = 20
 
+# With Judge0's per-process limits (no cgroups; docker-compose.judge0.yml) memory_limit
+# caps address space, not resident memory. The JVM and V8 cannot start below this;
+# their real usage is capped by the heap flags in judge0/seeds.rb instead.
+ADDRESS_SPACE_FLOOR_KB = {"java": 512 * 1024, "javascript": 512 * 1024}
+
+OUT_OF_MEMORY_MARKERS = ("MemoryError", "java.lang.OutOfMemoryError", "heap out of memory", "std::bad_alloc")
+
 
 class Judge0Error(executors.TransientExecutorError):
     """Judge0 could not be reached or did not finish in time (retryable)."""
@@ -51,8 +58,9 @@ class Judge0Executor(Executor):
     name = "judge0"
 
     def __init__(self, base_url: str, auth_token: str = "", timeout_s: int = 60, language_ids: dict | None = None,
-                 transport=None, rapidapi_key: str = ""):
+                 transport=None, rapidapi_key: str = "", per_process_limits: bool = False):
         self.base_url = base_url.rstrip("/")
+        self.per_process_limits = per_process_limits
         self.timeout_s = timeout_s
         self.language_ids = {**DEFAULT_LANGUAGE_IDS, **(language_ids or {})}
         headers = {"Content-Type": "application/json"}
@@ -72,6 +80,7 @@ class Judge0Executor(Executor):
             timeout_s=getattr(settings, "JUDGE0_TIMEOUT_SECONDS", 60),
             language_ids=getattr(settings, "JUDGE0_LANGUAGE_IDS", None),
             rapidapi_key=getattr(settings, "JUDGE0_RAPIDAPI_KEY", ""),
+            per_process_limits=getattr(settings, "JUDGE0_PER_PROCESS_LIMITS", False),
         )
 
     # ------------------------------------------------------------------
@@ -81,11 +90,17 @@ class Judge0Executor(Executor):
         results: list[RunResult] = []
         for start in range(0, len(cases), BATCH_SIZE):
             chunk = cases[start:start + BATCH_SIZE]
-            tokens = self._create(source, self.language_ids[language], chunk)
+            tokens = self._create(source, self.language_ids[language], chunk, language)
             results.extend(self._wait(tokens, chunk))
         return results
 
-    def _create(self, source: str, language_id: int, cases: list[ExecCase]) -> list[str]:
+    def _memory_limit_kb(self, case: ExecCase, language: str) -> int:
+        limit = int(case.memory_limit_mb * 1024)
+        if self.per_process_limits:
+            limit = max(limit, ADDRESS_SPACE_FLOOR_KB.get(language, 0))
+        return limit
+
+    def _create(self, source: str, language_id: int, cases: list[ExecCase], language: str = "") -> list[str]:
         payload = {"submissions": [
             {
                 "source_code": _b64(source),
@@ -93,7 +108,7 @@ class Judge0Executor(Executor):
                 "stdin": _b64(c.stdin),
                 "cpu_time_limit": max(0.1, c.time_limit_ms / 1000.0),
                 "wall_time_limit": max(1.0, c.time_limit_ms / 1000.0 * 3),
-                "memory_limit": int(c.memory_limit_mb * 1024),
+                "memory_limit": self._memory_limit_kb(c, language),
                 "max_processes_and_or_threads": 32,
                 "enable_network": False,
             }
@@ -150,7 +165,8 @@ class Judge0Executor(Executor):
             stderr = compile_out or stderr
         elif sid in RUNTIME_IDS:
             near_limit = memory_kb >= int(case.memory_limit_mb * 1024 * 0.95)
-            status = executors.MEMORY_LIMIT if near_limit or "MemoryError" in stderr else executors.RUNTIME_ERROR
+            out_of_memory = any(m in stderr for m in OUT_OF_MEMORY_MARKERS)
+            status = executors.MEMORY_LIMIT if near_limit or out_of_memory else executors.RUNTIME_ERROR
         else:
             status = executors.INTERNAL_ERROR
             logger.error("Judge0 internal error: %s", message or sub)

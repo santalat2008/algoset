@@ -33,14 +33,20 @@ memory = problem memory limit, max 32 processes, network disabled.
 
 ## Host requirements
 
-* Docker with privileged containers allowed.
-* **cgroup v1.** Judge0 1.13 `isolate` does not work with cgroup v2 only.
-  On Ubuntu 22.04+ / Debian 12:
-  ```
-  sudo sed -i 's/GRUB_CMDLINE_LINUX="/GRUB_CMDLINE_LINUX="systemd.unified_cgroup_hierarchy=0 /' /etc/default/grub
-  sudo update-grub && sudo reboot
-  ```
-  Docker Desktop on Windows/macOS: run Judge0 on a Linux VM/server instead and point `JUDGE0_URL` at it.
+* Docker with privileged containers allowed; about 15 GB disk for the image and ~400 MB RAM
+  (server + 1 worker + its Postgres/Redis).
+* **cgroups: not required by default.** Judge0 1.13's `isolate` only understands cgroup v1,
+  which systemd 256+ (e.g. Ubuntu 24.10+) can no longer boot. `JUDGE0_PER_PROCESS_LIMITS=true`
+  (the default, set for both Judge0 and Django) makes Judge0 call isolate without cgroups:
+  * CPU and wall time limits work as usual (a 3 s loop on a 2 s limit is Time Limit Exceeded).
+  * Memory is capped per process as address space. Python/C++ use the problem's limit; Java and
+    JavaScript get 512 MB of address space because the JVM and V8 reserve far more than they
+    use, and their real heap is capped by flags in `judge0/seeds.rb` (Java `-Xmx192m`,
+    Node `--max-old-space-size=192`), which is mounted over Judge0's seed file.
+  * Process count (`-p`), no network, read-only system directories still apply.
+* On a host that still boots cgroup v1 you may set `JUDGE0_PER_PROCESS_LIMITS=false` for
+  whole-box cgroup accounting.
+* Docker Desktop on Windows/macOS: run Judge0 on a Linux VM/server and point `JUDGE0_URL` at it.
 
 ## Settings
 
