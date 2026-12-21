@@ -23,7 +23,7 @@ import {
   Save,
   Check
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, clearStoredLogin } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
 import AccountsPanel from "@/components/AccountsPanel";
 
@@ -63,7 +63,7 @@ export default function ProfilePage() {
   }, []);
 
   function handleLogout() {
-    localStorage.removeItem("access_token");
+    clearStoredLogin();
     router.push("/");
   }
 

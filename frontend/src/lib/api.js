@@ -1,5 +1,24 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
+// Fired on window whenever the stored login changes (login, logout, expired token),
+// so the navbar and open pages can update without a reload.
+export const AUTH_EVENT = "algoset:auth-changed";
+
+function notifyAuthChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(AUTH_EVENT));
+}
+
+export function hasStoredLogin() {
+  return typeof window !== "undefined" && !!localStorage.getItem("access_token");
+}
+
+export function clearStoredLogin() {
+  if (typeof window === "undefined") return;
+  const had = !!localStorage.getItem("access_token");
+  localStorage.removeItem("access_token");
+  if (had) notifyAuthChanged();
+}
+
 function getAuthHeaders() {
   const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   return {
@@ -19,8 +38,8 @@ async function request(endpoint, options = {}) {
       },
     });
 
-    if (res.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("access_token");
+    if (res.status === 401) {
+      clearStoredLogin();
     }
 
     if (!res.ok) {
@@ -286,6 +305,7 @@ export const api = {
     });
     if (typeof window !== "undefined" && data.access) {
       localStorage.setItem("access_token", data.access);
+      notifyAuthChanged();
     }
     return data;
   },

@@ -19,9 +19,11 @@ import {
   Maximize2,
   Copy,
   Check,
-  Edit
+  Edit,
+  LogIn
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
+import AuthModal from "@/components/AuthModal";
 import { pollSubmission, statusLabel } from "@/lib/learn.mjs";
 
 const STARTER_CODES = {
@@ -70,6 +72,10 @@ export default function ProblemDetailPage() {
   const [language, setLanguage] = useState("python3");
   const [codes, setCodes] = useState(STARTER_CODES);
   const [runResult, setRunResult] = useState(null);
+  // Running and submitting need an account: when signed out we ask to sign in,
+  // then carry on with the action the user clicked.
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissions, setSubmissions] = useState([]);
@@ -101,8 +107,33 @@ export default function ProblemDetailPage() {
   }, []);
 
   useEffect(() => {
-    api.getMe().then(setCurrentUser).catch(() => {});
+    function syncUser() {
+      if (!hasStoredLogin()) {
+        setCurrentUser(null);
+        return;
+      }
+      api.getMe().then(setCurrentUser).catch(() => setCurrentUser(null));
+    }
+    syncUser();
+    window.addEventListener(AUTH_EVENT, syncUser);
+    return () => window.removeEventListener(AUTH_EVENT, syncUser);
   }, []);
+
+  function askToSignIn(action) {
+    setPendingAction(action);
+    setRunResult({ authRequired: true, action });
+    setIsAuthModalOpen(true);
+  }
+
+  function handleSignedIn(me) {
+    setCurrentUser(me);
+    setIsAuthModalOpen(false);
+    const action = pendingAction;
+    setPendingAction(null);
+    setRunResult(null);
+    if (action === "run") handleRun();
+    if (action === "submit") handleSubmit();
+  }
 
   useEffect(() => {
     async function loadProblem() {
@@ -186,6 +217,10 @@ export default function ProblemDetailPage() {
   }
 
   async function handleRun() {
+    if (!hasStoredLogin()) {
+      askToSignIn("run");
+      return;
+    }
     setIsRunning(true);
     setRunResult(null);
     try {
@@ -194,6 +229,10 @@ export default function ProblemDetailPage() {
       const res = await api.runCode(slug, currentCode, inputToRun, language);
       setRunResult(res);
     } catch (err) {
+      if (err.status === 401) {
+        askToSignIn("run");
+        return;
+      }
       setRunResult({
         status: "Xatolik",
         stderr: err.message || "Kod bajarilishida kutilmagan xatolik yuz berdi.",
@@ -204,6 +243,10 @@ export default function ProblemDetailPage() {
   }
 
   async function handleSubmit() {
+    if (!hasStoredLogin()) {
+      askToSignIn("submit");
+      return;
+    }
     setIsSubmitting(true);
     setRunResult(null);
     try {
@@ -227,6 +270,10 @@ export default function ProblemDetailPage() {
         if (subs && subs.length) setSubmissions(subs);
       });
     } catch (err) {
+      if (err.status === 401) {
+        askToSignIn("submit");
+        return;
+      }
       setRunResult({
         status: "Xatolik",
         stderr: err.message || "Yuborishda xatolik yuz berdi.",
@@ -525,7 +572,7 @@ export default function ProblemDetailPage() {
                 </div>
               </div>
 
-              {runResult && (
+              {runResult && !runResult.authRequired && (
                 <div className="flex items-center gap-2 text-xs">
                   <span className={`font-bold ${
                     runResult.status === "Accepted"
@@ -604,7 +651,23 @@ export default function ProblemDetailPage() {
                 </div>
               )}
 
-              {runResult && (
+              {runResult?.authRequired && (
+                <div className="mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center gap-3 font-sans" role="status">
+                  <span className="text-amber-300">
+                    Kodni ishga tushirish va yuborish uchun tizimga kiring.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => askToSignIn(runResult.action)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold"
+                  >
+                    <LogIn className="w-3 h-3" />
+                    Kirish
+                  </button>
+                </div>
+              )}
+
+              {runResult && !runResult.authRequired && (
                 <div className="mt-2 pt-2 border-t border-slate-800 space-y-1">
                   {runResult.actual_output && (
                     <div>
@@ -802,6 +865,12 @@ export default function ProblemDetailPage() {
           </div>
         </div>
       )}
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => { setIsAuthModalOpen(false); setPendingAction(null); }}
+        onSuccess={handleSignedIn}
+      />
     </div>
   );
 }

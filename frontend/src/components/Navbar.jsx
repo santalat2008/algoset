@@ -22,7 +22,7 @@ import {
   CalendarClock,
   Award
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, AUTH_EVENT, clearStoredLogin, hasStoredLogin } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
 
 export default function Navbar() {
@@ -47,15 +47,21 @@ export default function Navbar() {
       document.documentElement.classList.remove("dark");
     }
 
-    const token = localStorage.getItem("access_token");
-    if (token) {
+    function syncUser() {
+      if (!hasStoredLogin()) {
+        setCurrentUser(null);
+        return;
+      }
       api.getMe()
         .then((me) => setCurrentUser(me))
         .catch(() => {
-          localStorage.removeItem("access_token");
+          clearStoredLogin();
           setCurrentUser(null);
         });
     }
+    syncUser();
+    window.addEventListener(AUTH_EVENT, syncUser);
+    return () => window.removeEventListener(AUTH_EVENT, syncUser);
   }, []);
 
   useEffect(() => {
@@ -81,7 +87,7 @@ export default function Navbar() {
   }
 
   function handleLogout() {
-    localStorage.removeItem("access_token");
+    clearStoredLogin();
     setCurrentUser(null);
     setIsUserMenuOpen(false);
     router.push("/");
