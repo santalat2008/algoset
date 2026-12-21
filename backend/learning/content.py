@@ -77,7 +77,7 @@ def render_markdown(md_text: str) -> str:
 
 
 def load_manifest(root: Path) -> list[ModuleSpec]:
-    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme = (root / "README.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     modules: list[ModuleSpec] = []
     track = None
     current: ModuleSpec | None = None
@@ -100,7 +100,7 @@ def load_manifest(root: Path) -> list[ModuleSpec]:
                 current = ModuleSpec(track=track_slug, order=pending[0], title=pending[1], dir_name=dir_name)
                 modules.append(current)
             path = root / rel
-            meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+            meta, body = parse_frontmatter(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
             current.lessons.append(
                 LessonSpec(
                     slug=meta["slug"],
@@ -117,7 +117,7 @@ def load_problem_files(root: Path) -> list[dict]:
     """All [[problem]] and [[external]] entries from problems/**/*.toml, with file order kept."""
     items = []
     for path in sorted((root / "problems").rglob("*.toml")):
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(path.read_text(encoding="utf-8").replace("\r\n", "\n"))
         for kind in ("problem", "external"):
             for entry in data.get(kind, []):
                 items.append({**entry, "_kind": kind, "_file": str(path.relative_to(root))})
