@@ -7,11 +7,14 @@
 # default flags Java and Node.js cannot even start. These flags cap their heap
 # and code cache so they fit in 512 MB of address space; the AlgoSet backend
 # gives Java and JavaScript submissions that 512 MB (judge/judge0.py).
+# Judge0 also sets a 64 MB stack limit, and every Node.js thread reserves that much,
+# so Node runs with an 8 MB stack limit (deep recursion still works; tested).
+# All of these were measured inside the real sandbox (512 MB, 32 processes).
 require_relative 'languages/archived'
 require_relative 'languages/active'
 
 JAVA = "/usr/local/openjdk13/bin"
-JVM_FLAGS = "-Xmx192m -Xss8m -XX:ReservedCodeCacheSize=32m -XX:CompressedClassSpaceSize=32m " \
+JVM_FLAGS = "-Xmx128m -Xss8m -XX:ReservedCodeCacheSize=32m -XX:CompressedClassSpaceSize=32m " \
             "-XX:MaxMetaspaceSize=96m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -Xshare:off"
 JAVAC_FLAGS = "-J-Xmx128m -J-XX:ReservedCodeCacheSize=32m -J-XX:CompressedClassSpaceSize=32m " \
               "-J-XX:+UseSerialGC -J-XX:TieredStopAtLevel=1 -J-Xshare:off"
@@ -22,7 +25,7 @@ OVERRIDES = {
     run_cmd: "MALLOC_ARENA_MAX=2 #{JAVA}/java #{JVM_FLAGS} Main",
   },
   63 => { # JavaScript (Node.js 12.14.0)
-    run_cmd: "MALLOC_ARENA_MAX=2 /usr/local/node-12.14.0/bin/node --max-old-space-size=192 script.js",
+    run_cmd: "ulimit -s 8192; MALLOC_ARENA_MAX=2 /usr/local/node-12.14.0/bin/node --max-old-space-size=192 script.js",
   },
 }
 

@@ -41,8 +41,8 @@ memory = problem memory limit, max 32 processes, network disabled.
   * CPU and wall time limits work as usual (a 3 s loop on a 2 s limit is Time Limit Exceeded).
   * Memory is capped per process as address space. Python/C++ use the problem's limit; Java and
     JavaScript get 512 MB of address space because the JVM and V8 reserve far more than they
-    use, and their real heap is capped by flags in `judge0/seeds.rb` (Java `-Xmx192m`,
-    Node `--max-old-space-size=192`), which is mounted over Judge0's seed file.
+    use, and their real heap is capped by flags in `judge0/seeds.rb` (Java `-Xmx128m`,
+    Node `--max-old-space-size=192` with an 8 MB stack limit), mounted over Judge0's seed file.
   * Process count (`-p`), no network, read-only system directories still apply.
 * On a host that still boots cgroup v1 you may set `JUDGE0_PER_PROCESS_LIMITS=false` for
   whole-box cgroup accounting.
