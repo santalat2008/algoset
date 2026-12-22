@@ -25,10 +25,14 @@ from .models import (
     PublicationRequest,
 )
 from .permissions import is_admin_or_above
+from .validators import validate_username
 from .sanitizer import sanitize_html
 
 
 class UserSerializer(serializers.ModelSerializer):
+    # Rules live in validate_username (shared with sign-up); the model field's own
+    # validators would reject saving any other field of a legacy user named with a space.
+    username = serializers.CharField(max_length=150, required=False)
     level = serializers.IntegerField(read_only=True)
     level_name = serializers.CharField(read_only=True)
     level_progress_percent = serializers.IntegerField(read_only=True)
@@ -64,6 +68,12 @@ class UserSerializer(serializers.ModelSerializer):
             "level_progress_percent",
         ]
 
+    def validate_username(self, value):
+        # Admin edits go through this serializer; keep an unchanged legacy name as is.
+        if self.instance is not None and value == self.instance.username:
+            return value
+        return validate_username(value, User, exclude_id=getattr(self.instance, "id", None))
+
 
 class AlgoSetTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
@@ -79,12 +89,6 @@ class AlgoSetTokenObtainPairSerializer(TokenObtainPairSerializer):
 class RegisterSerializer(serializers.ModelSerializer):
     username = serializers.CharField(
         max_length=150,
-        validators=[
-            UniqueValidator(
-                queryset=User.objects.all(),
-                message="Ushbu foydalanuvchi nomi allaqachon band. Boshqa nom tanlang.",
-            )
-        ],
         error_messages={
             "blank": "Foydalanuvchi nomi (username) kiritilishi shart.",
         },
@@ -114,9 +118,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ["username", "email", "password", "preferred_language"]
 
+    def validate_username(self, value):
+        return validate_username(value, User)
+
     def create(self, validated_data):
         return User.objects.create_user(
-            username=validated_data["username"].strip(),
+            username=validated_data["username"],
             email=validated_data["email"].strip().lower(),
             password=validated_data["password"],
             preferred_language=validated_data.get("preferred_language", "uz"),

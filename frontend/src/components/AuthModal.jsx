@@ -4,6 +4,19 @@ import { useState } from "react";
 import { X, Lock, User, Mail, LogIn, UserPlus, CheckCircle2, AlertCircle } from "lucide-react";
 import { api } from "@/lib/api";
 
+// Same rules as the backend (core/validators.py); sign-in accepts any existing name.
+const USERNAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/;
+const USERNAME_HINT = "3–30 ta belgi: lotin harflari, raqamlar, _ . -  (bo'sh joysiz)";
+
+function usernameProblem(name) {
+  const value = name.trim();
+  if (/\s/.test(value)) return "Foydalanuvchi nomida bo'sh joy bo'lmasligi kerak.";
+  if (value.length < 3 || value.length > 30 || !USERNAME_RE.test(value)) {
+    return `Foydalanuvchi nomi noto'g'ri. ${USERNAME_HINT}, harf yoki raqam bilan boshlanib tugashi kerak.`;
+  }
+  return "";
+}
+
 export default function AuthModal({ isOpen, onClose, onSuccess }) {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
@@ -17,8 +30,15 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setLoading(true);
     setError("");
+    if (!isLogin) {
+      const problem = usernameProblem(username);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
+    setLoading(true);
 
     try {
       if (isLogin) {
@@ -27,7 +47,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
         onSuccess(me);
         onClose();
       } else {
-        await api.register(username, email, password);
+        await api.register(username.trim(), email, password);
         setRegisteredSuccess(true);
       }
     } catch (err) {
@@ -136,11 +156,16 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                   type="text"
                   required
                   placeholder="masalan: student"
+                  autoComplete="username"
+                  maxLength={isLogin ? 150 : 30}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
               </div>
+              {!isLogin && (
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{USERNAME_HINT}</p>
+              )}
             </div>
 
             {!isLogin && (

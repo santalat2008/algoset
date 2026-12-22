@@ -1771,3 +1771,44 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
 
 
 
+
+
+class UsernameRulesTests(APITestCase):
+    def register(self, username, email=None):
+        return self.client.post(reverse("register"), {
+            "username": username,
+            "email": email or f"u{abs(hash(username)) % 10**8}@algoset.uz",
+            "password": "strongpassword123",
+        })
+
+    def test_rejects_bad_usernames_with_uzbek_messages(self):
+        for bad in ["Santalat Nurimova", "ab", "a" * 31, "ali!", "_ali", "ali.", "Алишер", "admin", "Admin", "tab\tname"]:
+            res = self.register(bad)
+            self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST, bad)
+            self.assertIn("username", res.data, bad)
+        self.assertIn("bo'sh joy", str(self.register("Santalat Nurimova").data["username"][0]))
+        self.assertFalse(User.objects.filter(username__icontains="santalat").exists())
+
+    def test_accepts_valid_usernames_and_strips_edges(self):
+        for good in ["ali", "santalat_nurimova", "Santalat.Nurimova", "coder-2026", "a" * 30]:
+            self.assertEqual(self.register(good).status_code, status.HTTP_201_CREATED, good)
+        self.assertEqual(self.register("  trimmed_name  ").status_code, status.HTTP_201_CREATED)
+        self.assertTrue(User.objects.filter(username="trimmed_name").exists())
+
+    def test_uniqueness_ignores_letter_case(self):
+        self.assertEqual(self.register("Santalat").status_code, status.HTTP_201_CREATED)
+        res = self.register("santalat")
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("band", str(res.data["username"]))
+
+    def test_admin_edit_follows_rules_but_keeps_legacy_names(self):
+        admin = User.objects.create_user(username="boss", email="boss@algoset.uz", password="x" * 10,
+                                         role=User.Role.SUPERADMIN, is_email_verified=True)
+        legacy = User.objects.create_user(username="Old Name", email="old@algoset.uz", password="x" * 10)
+        self.client.force_authenticate(admin)
+        url = reverse("user-detail", args=[legacy.id])
+        self.assertEqual(self.client.patch(url, {"username": "Old Name", "first_name": "Ok"}).status_code, 200)
+        self.assertEqual(self.client.patch(url, {"username": "New Name"}).status_code, 400)
+        self.assertEqual(self.client.patch(url, {"username": "new_name"}).status_code, 200)
+        legacy.refresh_from_db()
+        self.assertEqual(legacy.username, "new_name")
