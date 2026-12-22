@@ -204,15 +204,17 @@ Ro'yxat va son `x` berilgan. Ro'yxatdan `x` ga teng **barcha** elementlarni o'ch
 
 Eslatma: `remove()` faqat birinchi uchragan elementni o'chiradi.
 """,
-        input_format="Birinchi qatorda `n x` (1 ≤ n ≤ 10^4), ikkinchi qatorda `n` ta butun son (|son| ≤ 100).",
+        input_format="Birinchi qatorda `n x` (1 ≤ n ≤ 3000), ikkinchi qatorda `n` ta butun son (|son| ≤ 100).",
         output_format="Qolgan elementlar bir qatorda yoki `Bo'sh`.",
         solution="""
 n, x = map(int, input().split())
 a = list(map(int, input().split()))
-while x in a:
-    a.remove(x)
-if a:
-    print(*a)
+qolgan = []
+for v in a:
+    if v != x:
+        qolgan.append(v)
+if qolgan:
+    print(*qolgan)
 else:
     print("Bo'sh")
 """,
@@ -244,7 +246,7 @@ print(*a)
         tests=[lines("6 2", "1 2 3 2 2 4"), lines("3 5", "5 5 5"), lines("3 9", "1 2 3"), lines("1 1", "1"),
                lines("4 0", "0 0 1 0"), lines("5 -1", "-1 -1 2 -1 -1")],
         gen=lambda r: (lambda n: lines(f"{n} {r.randint(-3, 3)}", row(arr(r, n, -3, 3))))(r.randint(1, 15)),
-        big=[lambda r: lines("10000 7", row(arr(r, 10000, 6, 8)))],
+        big=[lambda r: lines("3000 7", row(arr(r, 3000, 6, 8)))],
     ),
     dict(
         lesson="py-royxat-metodlari", slug="py-b-top-k", title="Eng katta k tasi", difficulty="Hard",
