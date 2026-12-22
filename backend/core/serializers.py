@@ -343,6 +343,7 @@ class ProblemListSerializer(serializers.ModelSerializer):
     )
     acceptance_rate = serializers.IntegerField(read_only=True)
     user_status = serializers.SerializerMethodField()
+    course = serializers.SerializerMethodField()
 
     class Meta:
         model = Problem
@@ -358,10 +359,22 @@ class ProblemListSerializer(serializers.ModelSerializer):
             "submission_count",
             "acceptance_rate",
             "user_status",
+            "course",
             "created_at",
         ]
 
+    def get_course(self, obj):
+        """Lesson the problem belongs to (None for standalone problems); filled in by the list view."""
+        placement = self.context.get("placement")
+        if placement is None:
+            return None
+        found = placement.get(obj.id)
+        return found["course"] if found else None
+
     def get_user_status(self, obj) -> str:
+        statuses = self.context.get("statuses")
+        if statuses is not None:
+            return statuses.get(obj.id, "unsolved")
         request = self.context.get("request")
         if not request or not request.user.is_authenticated:
             return "unsolved"

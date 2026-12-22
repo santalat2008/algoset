@@ -219,6 +219,12 @@ export const api = {
     }
   },
 
+  // Every visible problem in course order, lesson problems included (throws on failure).
+  async getProblemCatalog() {
+    const data = await request("/problems/?page_size=500");
+    return Array.isArray(data) ? data : data?.results || [];
+  },
+
   async getProblem(slug) {
     return await request(`/problems/${slug}/`);
   },

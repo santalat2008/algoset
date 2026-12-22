@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
@@ -91,6 +92,7 @@ from judge.grading import (
 )
 from judge.tasks import enqueue_submission
 from learning.models import Lesson as CourseLesson, UserLessonState
+from learning.catalog import course_placement, submission_statuses
 from learning.services import can_access_problem
 
 
@@ -631,8 +633,15 @@ class LessonViewSet(viewsets.ModelViewSet):
         return Response({"is_completed": progress.is_completed})
 
 
+class ProblemListPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 500
+
+
 class ProblemViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthorOrAbove]
+    pagination_class = ProblemListPagination
     lookup_field = "slug"
     filterset_fields = ["difficulty", "visibility"]
     search_fields = ["title_uz", "title_en", "tags__name", "tags__slug"]
@@ -676,15 +685,28 @@ class ProblemViewSet(viewsets.ModelViewSet):
         return super().retrieve(request, *args, **kwargs)
 
     def list(self, request, *args, **kwargs):
-        # Lesson problems are reached through the learning path, not the open problemset.
-        self._hide_lesson_problems = request.query_params.get("include_lessons") not in ("1", "true")
-        return super().list(request, *args, **kwargs)
+        """All visible problems, lesson problems included, in course order (standalone problems last).
 
-    def filter_queryset(self, queryset):
-        qs = super().filter_queryset(queryset)
-        if getattr(self, "_hide_lesson_problems", False):
+        Each item carries ``course``: its lesson, whether it is required or a bonus there and whether
+        that lesson is still locked for the user. ``?standalone=1`` lists only problems outside lessons,
+        ``?track=<slug>`` only one track's problems.
+        """
+        qs = self.filter_queryset(self.get_queryset())
+        if request.query_params.get("standalone") in ("1", "true"):
             qs = qs.filter(lesson_links__isnull=True)
-        return qs
+        problems = list(qs.distinct())
+        ids = [p.id for p in problems]
+        placement = course_placement(request.user, ids)
+        track = request.query_params.get("track")
+        if track:
+            problems = [p for p in problems if placement.get(p.id, {}).get("course", {}).get("track_slug") == track]
+        problems.sort(key=lambda p: placement[p.id]["sort_key"] if p.id in placement else (1, p.created_at.timestamp(), p.id))
+        context = {**self.get_serializer_context(), "placement": placement,
+                   "statuses": submission_statuses(request.user, ids)}
+        page = self.paginate_queryset(problems)
+        if page is not None:
+            return self.get_paginated_response(ProblemListSerializer(page, many=True, context=context).data)
+        return Response(ProblemListSerializer(problems, many=True, context=context).data)
 
     @action(detail=False, methods=["get"], permission_classes=[AllowAny])
     def tags(self, request):

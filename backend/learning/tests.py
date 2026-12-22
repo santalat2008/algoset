@@ -76,9 +76,51 @@ class GatingTests(APITestCase):
         self.assertEqual(self.client.get(f"/api/problems/{self.req_easy.slug}/").status_code, 403)
         self.assertEqual(self.submit(self.req_easy).status_code, 403)
         self.assertEqual(Submission.objects.count(), 0)
-        listed = self.client.get("/api/problems/").data
-        slugs = [p["slug"] for p in (listed["results"] if "results" in listed else listed)]
-        self.assertNotIn(self.req_easy.slug, slugs)
+        # Listed on the problems page, but marked locked until its lesson opens.
+        listed = self.client.get("/api/problems/").data["results"]
+        item = next(p for p in listed if p["slug"] == self.req_easy.slug)
+        self.assertTrue(item["course"]["locked"])
+
+    def list_problems(self, query=""):
+        res = self.client.get(f"/api/problems/?page_size=500{query}")
+        self.assertEqual(res.status_code, 200)
+        return res.data["results"]
+
+    def test_problem_list_includes_lesson_problems_in_course_order(self):
+        standalone = stdio_problem("standalone-sum")
+        rows = self.list_problems()
+        self.assertEqual([p["slug"] for p in rows], ["sum-easy", "sum-hard", "sum-bonus", standalone.slug])
+        course = rows[2]["course"]
+        self.assertEqual(course["lesson_slug"], "l2")
+        self.assertEqual(course["track_slug"], "python")
+        self.assertFalse(course["is_required"])
+        self.assertTrue(rows[0]["course"]["is_required"])
+        self.assertIsNone(rows[3]["course"])
+        self.assertEqual([p["slug"] for p in self.list_problems("&standalone=1")], [standalone.slug])
+        self.assertEqual([p["slug"] for p in self.list_problems("&track=python")], ["sum-easy", "sum-hard", "sum-bonus"])
+        self.assertEqual(self.list_problems("&track=algorithms"), [])
+
+    def test_problem_list_lock_and_status_follow_the_user(self):
+        self.assertTrue(all(p["course"]["locked"] for p in self.list_problems()))
+        self.client.post("/api/learn/lessons/l1/read/")
+        self.submit(self.req_easy)
+        self.submit(self.req_hard, code="print(0)")
+        rows = {p["slug"]: p for p in self.list_problems()}
+        self.assertFalse(rows["sum-easy"]["course"]["locked"])
+        self.assertEqual(rows["sum-easy"]["user_status"], "solved")
+        self.assertEqual(rows["sum-hard"]["user_status"], "attempted")
+        self.assertEqual(rows["sum-bonus"]["user_status"], "unsolved")
+        self.client.force_authenticate(None)
+        rows = {p["slug"]: p for p in self.list_problems()}
+        self.assertTrue(rows["sum-easy"]["course"]["locked"])
+        self.assertEqual(rows["sum-easy"]["user_status"], "unsolved")
+
+    def test_problem_list_query_count_does_not_grow_with_problems(self):
+        for i in range(30):
+            p = stdio_problem(f"extra-{i}")
+            LessonProblem.objects.create(lesson=self.l3, problem=p, order=10 + i, is_required=False)
+        with self.assertNumQueries(6):
+            self.list_problems()
 
     def test_next_lesson_unlocks_only_after_all_required_problems(self):
         self.client.post("/api/learn/lessons/l1/read/")
