@@ -285,12 +285,15 @@ Zinapoyada `n` ta pog'ona bor. Bir qadamda 1, 2 yoki 3 pog'ona ko'tarilish mumki
 
 Masalan, `n = 3`: `1+1+1`, `1+2`, `2+1`, `3` — 4 usul. (`n = 0` uchun javob 1.)
 
-Rekursiv funksiyani `@lru_cache` bilan bezating — keshsiz u juda sekin ishlaydi.
+Rekursiv funksiyani `@lru_cache` bilan bezating — keshsiz u juda sekin ishlaydi. Rekursiya 500 qavat chuqurlashadi: Python 3.8 da `lru_cache` har bir chaqiruvni chuqurlik hisobiga qo'shadi, shuning uchun boshida `sys.setrecursionlimit(10000)` yozing, aks holda `RecursionError` chiqadi.
 """,
         input_format="Bitta butun son `n` (0 ≤ n ≤ 500).",
         output_format="Bitta son — usullar soni.",
         solution="""
+import sys
 from functools import lru_cache
+
+sys.setrecursionlimit(10000)
 
 
 @lru_cache(maxsize=None)
