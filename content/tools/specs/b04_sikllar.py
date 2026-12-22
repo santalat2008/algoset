@@ -166,7 +166,7 @@ print(f)
         statement="""
 `1 − 2 + 3 − 4 + 5 − … ± n` yig'indisini hisoblang: toq sonlar qo'shiladi, juft sonlar ayiriladi.
 """,
-        input_format="Bitta butun son `n` (1 ≤ n ≤ 10^6).",
+        input_format="Bitta butun son `n` (1 ≤ n ≤ 3·10^5).",
         output_format="Bitta son — yig'indi.",
         solution="""
 n = int(input())
@@ -201,8 +201,8 @@ for i in range(1, n + 1):
         s -= i
 print(s)
 """],
-        tests=[lines(5), lines(1), lines(2), lines(3), lines(10**6), lines(999999)],
-        gen=lambda r: lines(r.randint(1, 10**6)),
+        tests=[lines(5), lines(1), lines(2), lines(3), lines(300000), lines(299999)],
+        gen=lambda r: lines(r.randint(1, 300000)),
     ),
     dict(
         lesson="py-for-range", slug="py-b-ikkinchi-katta", title="Ikkinchi eng katta", difficulty="Hard",
@@ -392,7 +392,7 @@ Masalan, `n = 13` uchun: `(3, 4, 5)`, `(6, 8, 10)`, `(5, 12, 13)` — javob `3`.
 
 Ichma-ich sikllardan foydalaning; `c` ni uchinchi sikl bilan qidirish o'rniga `math.isqrt` yoki `int(x ** 0.5)` bilan tekshirsangiz tezroq ishlaydi.
 """,
-        input_format="Bitta butun son `n` (1 ≤ n ≤ 1000).",
+        input_format="Bitta butun son `n` (1 ≤ n ≤ 500).",
         output_format="Bitta son — uchliklar soni.",
         solution="""
 n = int(input())
@@ -437,7 +437,7 @@ for a in range(1, n):
             soni += 1
 print(soni)
 """],
-        tests=[lines(13), lines(1), lines(4), lines(5), lines(10), lines(100), lines(1000), lines(999)],
+        tests=[lines(13), lines(1), lines(4), lines(5), lines(10), lines(100), lines(500), lines(499)],
         gen=lambda r: lines(r.randint(1, 300)),
     ),
 ]

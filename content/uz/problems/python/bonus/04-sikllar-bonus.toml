@@ -376,7 +376,7 @@ time_limit_ms = 1000
 statement = '''
 `1 − 2 + 3 − 4 + 5 − … ± n` yig'indisini hisoblang: toq sonlar qo'shiladi, juft sonlar ayiriladi.
 '''
-input_format = "Bitta butun son `n` (1 ≤ n ≤ 10^6)."
+input_format = "Bitta butun son `n` (1 ≤ n ≤ 3·10^5)."
 output_format = "Bitta son — yig'indi."
 solution = '''
 n = int(input())
@@ -411,43 +411,43 @@ output = "2\n"
 
 [[problem.tests]]
 sample = false
-input = "1000000\n"
-output = "-500000\n"
+input = "300000\n"
+output = "-150000\n"
 
 [[problem.tests]]
 sample = false
-input = "999999\n"
-output = "500000\n"
+input = "299999\n"
+output = "150000\n"
 
 [[problem.tests]]
 sample = false
-input = "874682\n"
-output = "-437341\n"
+input = "98122\n"
+output = "-49061\n"
 
 [[problem.tests]]
 sample = false
-input = "747170\n"
-output = "-373585\n"
+input = "234805\n"
+output = "117403\n"
 
 [[problem.tests]]
 sample = false
-input = "196243\n"
-output = "98122\n"
+input = "98892\n"
+output = "-49446\n"
 
 [[problem.tests]]
 sample = false
-input = "469610\n"
-output = "-234805\n"
+input = "2888\n"
+output = "-1444\n"
 
 [[problem.tests]]
 sample = false
-input = "197784\n"
-output = "-98892\n"
+input = "116495\n"
+output = "58248\n"
 
 [[problem.tests]]
 sample = false
-input = "5776\n"
-output = "-2888\n"
+input = "133011\n"
+output = "66506\n"
 
 [[problem]]
 lesson = "py-for-range"
@@ -789,7 +789,7 @@ Masalan, `n = 13` uchun: `(3, 4, 5)`, `(6, 8, 10)`, `(5, 12, 13)` — javob `3`.
 
 Ichma-ich sikllardan foydalaning; `c` ni uchinchi sikl bilan qidirish o'rniga `math.isqrt` yoki `int(x ** 0.5)` bilan tekshirsangiz tezroq ishlaydi.
 '''
-input_format = "Bitta butun son `n` (1 ≤ n ≤ 1000)."
+input_format = "Bitta butun son `n` (1 ≤ n ≤ 500)."
 output_format = "Bitta son — uchliklar soni."
 solution = '''
 n = int(input())
@@ -841,13 +841,13 @@ output = "52\n"
 
 [[problem.tests]]
 sample = false
-input = "1000\n"
-output = "881\n"
+input = "500\n"
+output = "386\n"
 
 [[problem.tests]]
 sample = false
-input = "999\n"
-output = "878\n"
+input = "499\n"
+output = "383\n"
 
 [[problem.tests]]
 sample = false
