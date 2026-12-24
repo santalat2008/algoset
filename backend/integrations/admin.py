@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ExternalContest, ExternalProblem, LinkedAccount
+from .models import CatalogProblem, ExternalContest, ExternalProblem, LinkedAccount
 
 
 @admin.register(ExternalProblem)
@@ -28,3 +28,10 @@ class LinkedAccountAdmin(admin.ModelAdmin):
 class ExternalContestAdmin(admin.ModelAdmin):
     list_display = ("platform", "name", "start_time", "duration_seconds")
     list_filter = ("platform",)
+
+
+@admin.register(CatalogProblem)
+class CatalogProblemAdmin(admin.ModelAdmin):
+    list_display = ("platform", "external_id", "title", "level", "rating", "solved_count")
+    list_filter = ("platform", "level")
+    search_fields = ("external_id", "title")

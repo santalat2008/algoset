@@ -72,7 +72,8 @@ class Command(BaseCommand):
         seen = set()
         for p in problems:
             where = f"{p['_file']}: {p.get('slug') or p.get('id')}"
-            if p.get("lesson") not in lesson_slugs:
+            # A problem may stand alone (no lesson): open to everyone. External ones must belong to a lesson.
+            if p.get("lesson") not in lesson_slugs and (p.get("lesson") or p["_kind"] != "problem"):
                 errors.append(f"{where}: unknown lesson '{p.get('lesson')}'")
             if p["_kind"] == "problem":
                 if not p.get("slug") or not p.get("title") or not p.get("statement"):
@@ -144,7 +145,12 @@ class Command(BaseCommand):
         author = self._content_author()
         desired_links: dict[int, list[tuple[str, object, bool]]] = {}
         for entry in problems:
-            lesson = lessons_by_slug[entry["lesson"]]
+            lesson = lessons_by_slug.get(entry.get("lesson"))
+            if lesson is None:
+                _, new_version = self._upsert_problem(entry, author)
+                stats["problems"] += 1
+                stats["versions"] += int(new_version)
+                continue
             if entry["_kind"] == "problem":
                 problem, new_version = self._upsert_problem(entry, author)
                 stats["problems"] += 1

@@ -49,3 +49,18 @@ def sync_upcoming_contests() -> int:
             )
             total += 1
     return total
+
+
+@shared_task
+def sync_catalog() -> dict:
+    """Daily: pull new problems from every platform with a public list. One failure does not stop the rest."""
+    from .services import CATALOG_PLATFORMS, sync_catalog_for
+
+    result = {}
+    for platform in CATALOG_PLATFORMS:
+        try:
+            result[str(platform)] = sync_catalog_for(platform)
+        except (PlatformError, PlatformUnavailable, NotSupported) as exc:
+            logger.warning("Catalog sync failed for %s: %s", platform, exc)
+            result[str(platform)] = None
+    return result

@@ -65,8 +65,8 @@ export default function RatingsPage() {
         <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Reyting</h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl flex gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
-          Umumiy reyting — tasdiqlangan Codeforces va LeetCode reytinglarining o'rtachasi. LeetCode reytingi taxminiy jadval
-          bo'yicha Codeforces shkalasiga o'tkaziladi; ko'proq musobaqa o'ynalgan platforma kattaroq vaznga ega.
+          O'rin Algo Set ballari bo'yicha belgilanadi. "Reyting" ustuni — tasdiqlangan Codeforces va LeetCode reytinglarining
+          o'rtachasi (LeetCode taxminiy jadval bilan Codeforces shkalasiga o'tkaziladi).
         </p>
       </header>
 
@@ -79,7 +79,7 @@ export default function RatingsPage() {
         {!rows ? (
           <p className="p-5 text-sm text-slate-500">Yuklanmoqda...</p>
         ) : rows.length === 0 ? (
-          <p className="p-5 text-sm text-slate-500">Hozircha reytingli foydalanuvchilar yo'q. Birinchi bo'ling — profilingizda akkauntingizni bog'lang.</p>
+          <p className="p-5 text-sm text-slate-500">Hali hech kim ball to'plamagan. Birinchi bo'ling — masala yeching.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/50">
@@ -100,7 +100,7 @@ export default function RatingsPage() {
                     {r.parts.map((p) => `${platformName(p.platform)} ${p.rating}`).join(" · ")}
                   </td>
                   <td className="px-5 py-3 text-right text-slate-600 dark:text-slate-300">{r.points}</td>
-                  <td className="px-5 py-3 text-right font-bold text-blue-600">{r.combined}</td>
+                  <td className="px-5 py-3 text-right font-bold text-blue-600">{r.combined ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

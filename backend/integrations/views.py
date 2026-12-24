@@ -1,6 +1,7 @@
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
@@ -12,7 +13,7 @@ from . import services
 from .clients import NotSupported, PlatformError, PlatformUnavailable
 from django.utils import timezone
 
-from .models import ExternalContest, ExternalProblem, LinkedAccount, Platform
+from .models import CatalogProblem, ExternalContest, ExternalProblem, LinkedAccount, Platform
 
 UNAVAILABLE = "Platforma hozir javob bermayapti. Birozdan so'ng qayta urinib ko'ring."
 
@@ -141,24 +142,63 @@ class MyRatingView(APIView):
 
 
 class LeaderboardView(APIView):
-    """Users ranked by combined rating (only verified accounts with rated contests count)."""
+    """Everyone with points or a verified rating: ranked by Algo Set points, then combined rating."""
 
     permission_classes = [AllowAny]
 
     def get(self, request):
+        verified = Q(linked_accounts__status=LinkedAccount.Status.VERIFIED)
         users = (
-            User.objects.filter(linked_accounts__status=LinkedAccount.Status.VERIFIED, is_active=True)
+            User.objects.filter(Q(xp__gt=0) | verified, is_active=True)
             .prefetch_related("linked_accounts").distinct()
         )
         rows = []
         for u in users:
             r = services.combined_rating(u.linked_accounts.all())
-            if r["combined"] is not None:
-                rows.append({"username": u.username, "combined": r["combined"], "points": u.xp, "parts": r["parts"]})
-        rows.sort(key=lambda x: (-x["combined"], x["username"]))
+            if r["combined"] is None and not u.xp:
+                continue
+            rows.append({"username": u.username, "combined": r["combined"], "points": u.xp, "parts": r["parts"]})
+        rows.sort(key=lambda x: (-x["points"], -(x["combined"] or 0), x["username"]))
         for i, row in enumerate(rows, start=1):
             row["rank"] = i
         return Response(rows[:100])
+
+
+class CatalogPagination(PageNumberPagination):
+    page_size = 30
+
+
+class CatalogView(APIView):
+    """Browse Codeforces / Robocontest problems. Filters: platform, level, q, tag; random=1 picks one."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        params = request.query_params
+        platform = params.get("platform") or Platform.CODEFORCES
+        qs = CatalogProblem.objects.filter(platform=platform)
+        if params.get("level"):
+            qs = qs.filter(level=params["level"])
+        query = (params.get("q") or "").strip()[:100]
+        if query:
+            qs = qs.filter(Q(title__icontains=query) | Q(external_id__iexact=query) | Q(tags__icontains=query))
+
+        solved = set()
+        if request.user.is_authenticated:
+            account = request.user.linked_accounts.filter(platform=platform, status=LinkedAccount.Status.VERIFIED).first()
+            solved = set(account.solved_ids or []) if account else set()
+
+        def row(p):
+            return {"platform": p.platform, "external_id": p.external_id, "title": p.title, "url": p.url,
+                    "level": p.level, "rating": p.rating, "tags": p.tags, "solved_count": p.solved_count,
+                    "solved": p.external_id in solved}
+
+        if params.get("random"):
+            pick = qs.exclude(external_id__in=solved).order_by("?").first()
+            return Response(row(pick) if pick else None)
+        paginator = CatalogPagination()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        return paginator.get_paginated_response([row(p) for p in page])
 
 
 class UpcomingContestsView(APIView):

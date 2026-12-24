@@ -1,3 +1,5 @@
+import hashlib
+import re
 from datetime import timedelta
 from django.db import transaction
 from django.db.models import Q, F, Count
@@ -21,7 +23,10 @@ class ExecutionRateThrottle(UserRateThrottle):
     scope = "execution"
 
 
+from integrations.models import CatalogProblem
+
 from .models import (
+    SiteVisitor,
     User,
     Tag,
     TopicCategory,
@@ -224,16 +229,55 @@ class MeView(APIView):
         return self.get(request)
 
 
+def platform_stats() -> dict:
+    """Real numbers only: everything here is counted from the database."""
+    catalog = dict(CatalogProblem.objects.values_list("platform").annotate(n=Count("id")).order_by())
+    own = Problem.objects.filter(visibility=VisibilityStatus.PUBLIC).count()
+    return {
+        "tutorials_count": CourseLesson.objects.filter(is_published=True).count(),
+        "problems_count": own,
+        "catalog_counts": catalog,
+        "all_problems_count": own + sum(catalog.values()),
+        "contests_count": Contest.objects.filter(visibility=VisibilityStatus.PUBLIC).count(),
+        "users_count": User.objects.filter(is_active=True).count(),
+        "solutions_count": Submission.objects.filter(status=Submission.Status.ACCEPTED).count(),
+        "visitors_count": SiteVisitor.objects.count(),
+        "visitors_today": SiteVisitor.objects.filter(last_seen=timezone.localdate()).count(),
+    }
+
+
 class PlatformStatsView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response({
-            "tutorials_count": CourseLesson.objects.filter(is_published=True).count(),
-            "problems_count": Problem.objects.filter(visibility=VisibilityStatus.PUBLIC).count(),
-            "contests_count": Contest.objects.filter(visibility=VisibilityStatus.PUBLIC).count(),
-            "active_learners_count": User.objects.count(),
-        })
+        return Response(platform_stats())
+
+
+VISITOR_ID = re.compile(r"^[A-Za-z0-9-]{16,64}$")
+
+
+class VisitThrottle(AnonRateThrottle):
+    scope = "visit"
+    rate = "20/minute"
+
+
+class VisitView(APIView):
+    """Counts each browser once (and once per day for "today")."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [VisitThrottle]
+
+    def post(self, request):
+        visitor = str(request.data.get("visitor") or "")
+        if not VISITOR_ID.match(visitor):
+            return Response({"detail": "Noto'g'ri identifikator."}, status=status.HTTP_400_BAD_REQUEST)
+        today = timezone.localdate()
+        digest = hashlib.sha256(visitor.encode()).hexdigest()
+        obj, created = SiteVisitor.objects.get_or_create(visitor_hash=digest, defaults={"last_seen": today})
+        if not created and obj.last_seen != today:
+            SiteVisitor.objects.filter(pk=obj.pk).update(last_seen=today)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ResendVerificationView(APIView):

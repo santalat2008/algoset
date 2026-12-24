@@ -170,16 +170,16 @@ export const api = {
   },
 
   async getStats() {
-    try {
-      return await request("/stats/");
-    } catch {
-      return {
-        tutorials_count: 100,
-        problems_count: 500,
-        contests_count: 50,
-        active_learners_count: 1000,
-      };
-    }
+    return await request("/stats/");
+  },
+
+  async recordVisit(visitor) {
+    return await request("/stats/visit/", { method: "POST", body: JSON.stringify({ visitor }) });
+  },
+
+  async getCatalog(params = {}) {
+    const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null));
+    return await request(`/integrations/catalog/?${query}`);
   },
 
   async getCategories() {

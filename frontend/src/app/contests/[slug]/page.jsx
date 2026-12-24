@@ -32,32 +32,6 @@ export default function ContestDetailPage() {
   const [timeLeft, setTimeLeft] = useState("");
   const [timerLabel, setTimerLabel] = useState("Boshlanishiga qoldi:");
 
-  const defaultContest = {
-    id: 1,
-    slug: "weekly-python-contest-12",
-    title_uz: "Haftalik Python Musobaqasi #12",
-    title_en: "Weekly Python Contest #12",
-    division: "Div. 2",
-    is_rated: true,
-    start_time: new Date(Date.now() + 86400000 * 2).toISOString(),
-    duration_minutes: 120,
-    status: "upcoming",
-    registered_count: 148,
-    problems: [
-      { id: 1, letter: "A", title: "Two Sum", points: 100, solved_count: 85, slug: "two-sum" },
-      { id: 2, letter: "B", title: "Palindromik Satr", points: 250, solved_count: 42, slug: "two-sum" },
-      { id: 3, letter: "C", title: "Eng Qisqa Yo'l", points: 500, solved_count: 15, slug: "two-sum" },
-      { id: 4, letter: "D", title: "Daraxtda Maksimal Oqim", points: 750, solved_count: 3, slug: "two-sum" },
-    ],
-    standings: [
-      { rank: 1, username: "algo_master", solved: 4, score: 1600, penalty: 82 },
-      { rank: 2, username: "student", solved: 3, score: 850, penalty: 64 },
-      { rank: 3, username: "coder_uz", solved: 3, score: 850, penalty: 110 },
-      { rank: 4, username: "dev_pro", solved: 2, score: 350, penalty: 45 },
-      { rank: 5, username: "junior_py", solved: 1, score: 100, penalty: 18 },
-    ]
-  };
-
   useEffect(() => {
     api.getMe().then(setCurrentUser).catch(() => {});
   }, []);
@@ -69,11 +43,9 @@ export default function ContestDetailPage() {
         if (data && (data.title_uz || data.title_en)) {
           setContest(data);
           setIsJoined(data.is_joined || false);
-        } else {
-          setContest(defaultContest);
         }
       } catch {
-        setContest(defaultContest);
+        setContest(null);
       } finally {
         setLoading(false);
       }
@@ -120,14 +92,25 @@ export default function ContestDetailPage() {
     try {
       await api.joinContest(slug);
       setIsJoined(true);
-    } catch {
-      setIsJoined(true);
+    } catch (err) {
+      alert(err.status === 401 ? "Ro'yxatdan o'tish uchun avval tizimga kiring." : err.message);
     } finally {
       setJoining(false);
     }
   }
 
-  const c = contest || defaultContest;
+  if (loading) return <p className="p-10 text-center text-sm text-slate-500">Yuklanmoqda...</p>;
+  if (!contest) {
+    return (
+      <div className="p-16 text-center space-y-3">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Musobaqa topilmadi</h1>
+        <Link href="/contests" className="text-sm font-bold text-blue-600">Barcha musobaqalar</Link>
+      </div>
+    );
+  }
+
+  const c = contest;
+  const isPast = c.status === "past";
   const isUpcoming = c.status === "upcoming" || new Date(c.start_time) > new Date();
 
   return (
@@ -163,7 +146,7 @@ export default function ContestDetailPage() {
                   ? "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"
                   : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"
               }`}>
-                {isUpcoming ? "Kutilayotgan" : "Davom etmoqda"}
+                {isUpcoming ? "Kutilayotgan" : isPast ? "Yakunlangan" : "Davom etmoqda"}
               </span>
 
               {currentUser && (["admin", "superadmin"].includes(currentUser.role) || c.author === currentUser.id || c.author_username === currentUser.username) && (
@@ -193,7 +176,7 @@ export default function ContestDetailPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-slate-400" />
-                Ishtirokchilar: {c.registered_count || 148} ta
+                Ishtirokchilar: {c.registered_count ?? 0} ta
               </span>
             </div>
           </div>
@@ -206,7 +189,7 @@ export default function ContestDetailPage() {
               </div>
             )}
 
-            {isJoined ? (
+            {isPast ? null : isJoined ? (
               <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-sm font-bold">
                 <CheckCircle2 className="w-4 h-4" />
                 Ro'yxatdan o'tgansiz
@@ -286,7 +269,7 @@ export default function ContestDetailPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {(c.problems || defaultContest.problems).map((prob) => (
+                      {(c.problems || []).map((prob) => (
                         <tr key={prob.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                           <td className="py-3 px-4 font-bold text-blue-600">{prob.letter}</td>
                           <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">{prob.title}</td>
@@ -294,7 +277,7 @@ export default function ContestDetailPage() {
                           <td className="py-3 px-4 text-slate-500">{prob.solved_count} ta</td>
                           <td className="py-3 px-4 text-right">
                             <Link
-                              href={`/problems/${prob.slug || "two-sum"}`}
+                              href={`/problems/${prob.slug}`}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-all"
                             >
                               Yechish
@@ -313,18 +296,7 @@ export default function ContestDetailPage() {
           {activeTab === "rules" && (
             <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed max-w-3xl">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Musobaqa nizomi va qoidalari</h3>
-              <p>
-                • <strong>Format:</strong> Musobaqa ICPC / IOI qoidalari asosida o'tkaziladi. Ishtirokchilar berilgan vaqt ichida eng ko'p masalani minimal jarima vaqti bilan yechishlari lozim.
-              </p>
-              <p>
-                • <strong>Jarima vaqti:</strong> Har bir noto'g'ri urinish uchun 20 daqiqa jarima qo'shiladi (faqat masala qabul qilingan taqdirda hisobga olinadi).
-              </p>
-              <p>
-                • <strong>Halollik siyosati (Anti-cheat):</strong> Musobaqa davomida boshqa ishtirokchilar bilan kod almashish, sun'iy intellekt (ChatGPT, Copilot) orqali to'g'ridan-to'g'ri kod ko'chirish taqiqlanadi. Kodlar avtomatik plagiariyzm tekshiruvidan o'tkaziladi.
-              </p>
-              <p>
-                • <strong>Ruxsat etilgan dasturlash tillari:</strong> Python 3, C++ (GCC 11), Java 17, JavaScript (Node.js).
-              </p>
+              <p className="whitespace-pre-line">{c.rules_uz || "Bu musobaqa uchun alohida qoidalar kiritilmagan."}</p>
             </div>
           )}
 

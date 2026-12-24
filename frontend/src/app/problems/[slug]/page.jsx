@@ -25,6 +25,14 @@ import {
 import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
 import { pollSubmission, statusLabel } from "@/lib/learn.mjs";
+import { detectLanguage } from "@/lib/detectLanguage.mjs";
+
+const LANGUAGE_NAMES = {
+  python3: "Python 3.8",
+  cpp: "C++ (GCC 9)",
+  java: "Java 13",
+  javascript: "JavaScript (Node 12)",
+};
 
 const STARTER_CODES = {
   python3: `# Kirish ma'lumotlarini input() bilan o'qing, javobni print() bilan chiqaring
@@ -69,8 +77,13 @@ export default function ProblemDetailPage() {
   const [testCaseTab, setTestCaseTab] = useState("cases");
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
   const [customInput, setCustomInput] = useState("");
+  // One editor buffer: in auto mode the language follows what is written in it.
   const [language, setLanguage] = useState("python3");
-  const [codes, setCodes] = useState(STARTER_CODES);
+  const [autoLanguage, setAutoLanguage] = useState(true);
+  const [code, setCode] = useState(STARTER_CODES.python3);
+  const [draftReady, setDraftReady] = useState(false);
+  const [mobileView, setMobileView] = useState("text");
+  const lineNumbersRef = useRef(null);
   const [runResult, setRunResult] = useState(null);
   // Running and submitting need an account: when signed out we ask to sign in,
   // then carry on with the action the user clicked.
@@ -141,9 +154,18 @@ export default function ProblemDetailPage() {
         const data = await api.getProblem(slug);
         if (data && (data.title_uz || data.title_en)) {
           setProblem(data);
-          if (data.starter_code) {
-            setCodes((prev) => ({ ...prev, python3: data.starter_code }));
+          let draft = null;
+          try {
+            draft = JSON.parse(localStorage.getItem(`algoset_code:${slug}`));
+          } catch {}
+          if (draft?.code) {
+            setCode(draft.code);
+            setLanguage(draft.language || "python3");
+            setAutoLanguage(draft.auto !== false);
+          } else if (data.starter_code) {
+            setCode(data.starter_code);
           }
+          setDraftReady(true);
           if (data.sample_test_cases && data.sample_test_cases.length > 0) {
             setCustomInput(data.sample_test_cases[0].input);
           }
@@ -169,21 +191,56 @@ export default function ProblemDetailPage() {
     }
   }, [activeTab, slug]);
 
+  // Keep what was typed, so a reload or a closed tab does not lose it.
+  useEffect(() => {
+    if (!draftReady) return;
+    try {
+      localStorage.setItem(`algoset_code:${slug}`, JSON.stringify({ code, language, auto: autoLanguage }));
+    } catch {}
+  }, [code, language, autoLanguage, draftReady, slug]);
+
+  const canSwitchLanguage = problem?.execution_mode === "standard_io";
+
+  function starterFor(lang) {
+    return lang === "python3" && problem?.starter_code ? problem.starter_code : STARTER_CODES[lang] || "";
+  }
+
   function handleCodeChange(val) {
-    setCodes((prev) => ({ ...prev, [language]: val }));
+    setCode(val);
+    if (autoLanguage && canSwitchLanguage) {
+      const detected = detectLanguage(val);
+      if (detected) setLanguage(detected);
+    }
     updateCursor();
   }
 
+  function handleLanguageChoice(choice) {
+    if (choice === "auto") {
+      setAutoLanguage(true);
+      const detected = canSwitchLanguage && detectLanguage(code);
+      if (detected) setLanguage(detected);
+      return;
+    }
+    // An untouched template is swapped for the chosen language's one; own code is kept.
+    const untouched = !code.trim() || code === starterFor(language);
+    setAutoLanguage(false);
+    setLanguage(choice);
+    if (untouched) setCode(starterFor(choice));
+  }
+
   function handleKeyDown(e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      if (!isRunning && !isSubmitting) handleRun();
+      return;
+    }
     if (e.key === "Tab") {
       e.preventDefault();
       const target = e.target;
       const start = target.selectionStart;
       const end = target.selectionEnd;
-      const currentCode = codes[language] || "";
       const spaces = " ".repeat(editorSettings.tabSize || 4);
-      const newCode = currentCode.substring(0, start) + spaces + currentCode.substring(end);
-      setCodes((prev) => ({ ...prev, [language]: newCode }));
+      setCode(code.substring(0, start) + spaces + code.substring(end));
       setTimeout(() => {
         target.selectionStart = target.selectionEnd = start + spaces.length;
         updateCursor();
@@ -194,7 +251,7 @@ export default function ProblemDetailPage() {
   function updateCursor() {
     if (!textareaRef.current) return;
     const pos = textareaRef.current.selectionStart;
-    const textBefore = (codes[language] || "").substring(0, pos);
+    const textBefore = textareaRef.current.value.substring(0, pos);
     const lines = textBefore.split("\n");
     setCursorPos({
       line: lines.length,
@@ -204,10 +261,7 @@ export default function ProblemDetailPage() {
 
   function handleResetCode() {
     if (confirm("Kodingizni dastlabki holatga qaytarmoqchimisiz?")) {
-      const defaultForLang = language === "python3" && problem?.starter_code
-        ? problem.starter_code
-        : STARTER_CODES[language] || "";
-      setCodes((prev) => ({ ...prev, [language]: defaultForLang }));
+      setCode(starterFor(language));
     }
   }
 
@@ -225,8 +279,7 @@ export default function ProblemDetailPage() {
     setRunResult(null);
     try {
       const inputToRun = testCaseTab === "custom" ? customInput : null;
-      const currentCode = codes[language] || "";
-      const res = await api.runCode(slug, currentCode, inputToRun, language);
+      const res = await api.runCode(slug, code, inputToRun, language);
       setRunResult(res);
     } catch (err) {
       if (err.status === 401) {
@@ -250,8 +303,7 @@ export default function ProblemDetailPage() {
     setIsSubmitting(true);
     setRunResult(null);
     try {
-      const currentCode = codes[language] || "";
-      const created = await api.submitCode(slug, currentCode, null, language);
+      const created = await api.submitCode(slug, code, null, language);
       setRunResult({ ...created, pending: !created.is_final });
       const res = created.is_final
         ? created
@@ -302,8 +354,7 @@ export default function ProblemDetailPage() {
   }
 
   const p = problem;
-  const currentCode = codes[language] || "";
-  const codeLines = currentCode.split("\n");
+  const codeLines = code.split("\n");
 
   const themeClasses = {
     "vs-dark": "bg-slate-950 text-slate-100",
@@ -314,8 +365,19 @@ export default function ProblemDetailPage() {
 
   return (
     <div className="h-[calc(100vh-4rem)] flex flex-col bg-slate-100 dark:bg-slate-950 overflow-hidden">
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <div className="lg:hidden grid grid-cols-2 gap-1 p-1.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        {[["text", "Masala sharti"], ["code", "Kod yozish"]].map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setMobileView(id)}
+            className={`py-2 rounded-lg text-sm font-bold ${mobileView === id ? "bg-blue-600 text-white" : "text-slate-600 dark:text-slate-300"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-1 lg:grid-cols-12 overflow-hidden">
+        <div className={`${mobileView === "text" ? "flex" : "hidden"} lg:flex lg:col-span-5 min-h-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col overflow-hidden`}>
           <div className="flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-1">
               <Link
@@ -352,7 +414,7 @@ export default function ProblemDetailPage() {
             <div className="flex items-center gap-2">
               {currentUser && (["admin", "superadmin"].includes(currentUser.role) || p.author === currentUser.id || p.author_username === currentUser.username) && (
                 <Link
-                  href="/admin"
+                  href={`/admin/problems/${slug}`}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                   title="Boshqaruv panelida tahrirlash"
                 >
@@ -436,18 +498,19 @@ export default function ProblemDetailPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 flex flex-col bg-slate-900 text-white overflow-hidden">
+        <div className={`${mobileView === "code" ? "flex" : "hidden"} lg:flex lg:col-span-7 min-h-0 flex-col bg-slate-900 text-white overflow-hidden`}>
           <div className="bg-slate-800/90 border-b border-slate-700/80 px-4 py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
+                value={autoLanguage ? "auto" : language}
+                onChange={(e) => handleLanguageChoice(e.target.value)}
+                aria-label="Dasturlash tili"
                 className="bg-slate-900 text-slate-200 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
-                <option value="python3">Python 3.8</option>
-                <option value="cpp" disabled={p.execution_mode !== "standard_io"}>C++ (GCC 9)</option>
-                <option value="java" disabled={p.execution_mode !== "standard_io"}>Java 13</option>
-                <option value="javascript" disabled={p.execution_mode !== "standard_io"}>JavaScript (Node 12)</option>
+                <option value="auto">Avto: {LANGUAGE_NAMES[language]}</option>
+                {Object.entries(LANGUAGE_NAMES).map(([id, name]) => (
+                  <option key={id} value={id} disabled={id !== "python3" && !canSwitchLanguage}>{name}</option>
+                ))}
               </select>
 
               <button
@@ -468,7 +531,7 @@ export default function ProblemDetailPage() {
 
               <button
                 onClick={() => {
-                  navigator.clipboard.writeText(codes[language] || "");
+                  navigator.clipboard.writeText(code);
                   setCopiedEditorCode(true);
                   setTimeout(() => setCopiedEditorCode(false), 2000);
                 }}
@@ -500,9 +563,13 @@ export default function ProblemDetailPage() {
             </div>
           </div>
 
-          <div className="flex-1 relative flex overflow-hidden">
+          {!canSwitchLanguage && detectLanguage(code) && detectLanguage(code) !== "python3" && (
+            <p className="px-4 py-1.5 text-xs bg-amber-500/15 text-amber-300">Bu masala faqat Python tilida yechiladi.</p>
+          )}
+
+          <div className="flex-1 min-h-0 relative flex overflow-hidden">
             {editorSettings.showLineNumbers && (
-              <div className="w-12 bg-slate-900/90 text-slate-600 font-mono text-xs select-none py-4 text-right pr-3 border-r border-slate-800 shrink-0 leading-relaxed overflow-hidden">
+              <div ref={lineNumbersRef} style={{ fontSize: `${editorSettings.fontSize || 14}px` }} className="w-12 bg-slate-900/90 text-slate-600 font-mono select-none py-4 text-right pr-3 border-r border-slate-800 shrink-0 leading-relaxed overflow-hidden">
                 {codeLines.map((_, i) => (
                   <div
                     key={i}
@@ -517,7 +584,10 @@ export default function ProblemDetailPage() {
             <div className="flex-1 relative flex overflow-hidden">
               <textarea
                 ref={textareaRef}
-                value={currentCode}
+                value={code}
+                wrap="off"
+                onScroll={(e) => { if (lineNumbersRef.current) lineNumbersRef.current.scrollTop = e.target.scrollTop; }}
+                aria-label="Yechim kodi"
                 onChange={(e) => handleCodeChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onClick={updateCursor}
@@ -531,14 +601,14 @@ export default function ProblemDetailPage() {
 
           <div className="bg-slate-900/95 border-t border-slate-800 px-4 py-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
             <div className="flex items-center gap-3">
-              <span>{language.toUpperCase()}</span>
+              <span>{LANGUAGE_NAMES[language]}</span>
               <span>{codeLines.length} qator</span>
-              <span>{currentCode.length} belgi</span>
+              <span>{code.length} belgi</span>
             </div>
             <div className="flex items-center gap-3">
               <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
               <span>Tab: {editorSettings.tabSize || 4}</span>
-              <span>UTF-8</span>
+              <span className="hidden sm:inline">Ctrl+Enter — ishga tushirish</span>
             </div>
           </div>
 

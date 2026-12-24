@@ -49,6 +49,23 @@ class Profile:
 
 
 @dataclass
+class CatalogEntry:
+    external_id: str
+    title: str
+    url: str
+    rating: int | None = None
+    level: str = ""          # "easy" | "medium" | "hard" | ""
+    tags: list = None
+    solved_count: int = 0
+
+
+def level_for_rating(rating: int | None) -> str:
+    if rating is None:
+        return ""
+    return "easy" if rating < 1200 else "medium" if rating < 1900 else "hard"
+
+
+@dataclass
 class Contest:
     external_id: str
     name: str
@@ -125,6 +142,20 @@ class CodeforcesClient(_Http):
         """Every problem in the public archive, keyed like "4A": {"name", "rating", "tags"}."""
         result = self.call("problemset.problems", lang="en")
         return {f"{p['contestId']}{p['index']}": p for p in result.get("problems", []) if "contestId" in p}
+
+    def catalog(self) -> list[CatalogEntry]:
+        result = self.call("problemset.problems", lang="en")
+        solved = {(s.get("contestId"), s.get("index")): s.get("solvedCount", 0)
+                  for s in result.get("problemStatistics", [])}
+        return [
+            CatalogEntry(
+                external_id=f"{p['contestId']}{p['index']}", title=p["name"],
+                url=f"https://codeforces.com/problemset/problem/{p['contestId']}/{p['index']}",
+                rating=p.get("rating"), level=level_for_rating(p.get("rating")), tags=p.get("tags") or [],
+                solved_count=solved.get((p["contestId"], p["index"]), 0),
+            )
+            for p in result.get("problems", []) if "contestId" in p
+        ]
 
     def upcoming_contests(self) -> list[Contest]:
         out = []
@@ -248,6 +279,26 @@ class RobocontestClient(_Http):
 
     def tasks_page(self, page: int) -> dict:
         return self._json("tasks", page=page) or {}
+
+    def catalog(self, pause_seconds: float = 1.0, max_pages: int = 500) -> list[CatalogEntry]:
+        """Every task in the public list (20 per page), paced so the site is not hammered."""
+        out, page, last = [], 1, 1
+        while page <= min(last, max_pages):
+            data = self.tasks_page(page)
+            if not data.get("data"):
+                raise PlatformUnavailable(f"Robocontest task list page {page} is empty")
+            last = (data.get("meta") or {}).get("last_page", 1)
+            for t in data["data"]:
+                level = t.get("difficulty")
+                out.append(CatalogEntry(
+                    external_id=t["number"], title=t["title"], url=f"https://robocontest.uz/tasks/{t['number']}",
+                    level=level if level in ("easy", "medium", "hard") else ("hard" if level else ""),
+                    tags=[c["name"] for c in t.get("categories") or []], solved_count=t.get("ac") or 0,
+                ))
+            page += 1
+            if page <= last:
+                time.sleep(pause_seconds)
+        return out
 
     def profile(self, handle: str) -> Profile:
         attempts = self.attempts(handle)  # 422 -> PlatformError when the user does not exist

@@ -335,3 +335,72 @@ class VerifyExternalLinksCommandTests(TestCase):
         self.assertIn("MISMATCH", text)         # Robocontest title differs
         self.assertIn("codeforces: 2 links (missing=1, ok=1)", text)
         self.assertIn("leetcode: 1 links (ok=1)", text)
+
+
+class CatalogTests(APITestCase):
+    class Fake:
+        def __init__(self, entries):
+            self.entries = entries
+
+        def catalog(self):
+            return self.entries
+
+    def setUp(self):
+        from .clients import CatalogEntry
+
+        self.entry = CatalogEntry
+        self.fake = self.Fake([
+            CatalogEntry("4A", "Watermelon", "https://codeforces.com/problemset/problem/4/A", 800, "easy", ["math"], 500),
+            CatalogEntry("1A", "Theatre Square", "https://codeforces.com/problemset/problem/1/A", 1000, "easy", ["math"], 900),
+        ])
+        set_client_override("codeforces", self.fake)
+        self.addCleanup(set_client_override, "codeforces", None)
+
+    def test_sync_is_an_upsert_and_list_is_filtered(self):
+        services.sync_catalog_for("codeforces")
+        self.fake.entries = [self.entry("4A", "Watermelon!", "https://codeforces.com/problemset/problem/4/A", 800, "easy", ["math"], 501)]
+        services.sync_catalog_for("codeforces")
+        data = self.client.get("/api/integrations/catalog/?platform=codeforces").data
+        self.assertEqual(data["count"], 2)
+        self.assertEqual([r["external_id"] for r in data["results"]], ["1A", "4A"])
+        found = self.client.get("/api/integrations/catalog/?platform=codeforces&q=melon").data["results"]
+        self.assertEqual(found[0]["title"], "Watermelon!")
+        self.assertEqual(self.client.get("/api/integrations/catalog/?platform=codeforces&level=hard").data["count"], 0)
+
+    def test_solved_marks_without_points(self):
+        services.sync_catalog_for("codeforces")
+        u = User.objects.create_user(username="cat1", email="cat1@x.uz", password="pw-123456!")
+        LinkedAccount.objects.create(user=u, platform="codeforces", handle="h", status="verified", solved_ids=["4A"])
+        self.client.force_authenticate(u)
+        rows = self.client.get("/api/integrations/catalog/?platform=codeforces").data["results"]
+        self.assertEqual({r["external_id"]: r["solved"] for r in rows}, {"1A": False, "4A": True})
+        self.assertEqual(self.client.get("/api/integrations/catalog/?platform=codeforces&random=1").data["external_id"], "1A")
+        self.assertFalse(Solve.objects.filter(user=u).exists())
+
+    def test_client_parsing(self):
+        def cf(request):
+            return httpx.Response(200, json={"status": "OK", "result": {
+                "problems": [{"contestId": 4, "index": "A", "name": "Watermelon", "rating": 800, "tags": ["math"]}],
+                "problemStatistics": [{"contestId": 4, "index": "A", "solvedCount": 7}]}})
+
+        def rc(request):
+            page = int(request.url.params.get("page", 1))
+            return httpx.Response(200, json={"data": [{"number": f"A000{page}", "title": "T", "difficulty": "easy",
+                                                       "categories": [{"name": "Oson"}], "ac": 3}],
+                                             "meta": {"last_page": 2}})
+
+        got = CodeforcesClient(transport=httpx.MockTransport(cf)).catalog()
+        self.assertEqual((got[0].external_id, got[0].solved_count, got[0].level), ("4A", 7, "easy"))
+        got = RobocontestClient(transport=httpx.MockTransport(rc)).catalog(pause_seconds=0)
+        self.assertEqual([e.external_id for e in got], ["A0001", "A0002"])
+
+
+class VisitCounterTests(APITestCase):
+    def test_each_browser_counts_once(self):
+        visitor = "a" * 32
+        for _ in range(3):
+            self.assertEqual(self.client.post("/api/stats/visit/", {"visitor": visitor}, format="json").status_code, 204)
+        self.client.post("/api/stats/visit/", {"visitor": "b" * 32}, format="json")
+        self.assertEqual(self.client.post("/api/stats/visit/", {"visitor": "x"}, format="json").status_code, 400)
+        stats = self.client.get("/api/stats/").data
+        self.assertEqual((stats["visitors_count"], stats["visitors_today"]), (2, 2))

@@ -11,7 +11,7 @@ from learning.models import Lesson
 from learning.services import LOCKED, bypasses_gating, lesson_state, record_external_solve
 
 from .clients import NotSupported, PlatformError, get_client
-from .models import ExternalProblem, LinkedAccount, Platform
+from .models import CatalogProblem, ExternalProblem, LinkedAccount, Platform
 
 VERIFY_WINDOW = timedelta(minutes=30)
 CF_VERIFY_PROBLEM = "1A"
@@ -118,11 +118,13 @@ def sync_account(account: LinkedAccount, full_history: bool = False) -> list:
     accepted = client.accepted(account.handle, None if full_history else 1000)
     if account.platform in (Platform.CODEFORCES, Platform.ROBOCONTEST) and account.solved_count is None:
         account.solved_count = len({a.problem_id for a in accepted}) if full_history else None
+    ids = {a.problem_id for a in accepted}
+    # Partial syncs only see recent attempts, so keep what was already known.
+    account.solved_ids = sorted(ids if full_history else ids.union(account.solved_ids or []))
     account.last_synced_at = timezone.now()
     account.last_error = ""
     account.save()
 
-    ids = {a.problem_id for a in accepted}
     new = []
     for ext in ExternalProblem.objects.filter(platform=account.platform, external_id__in=ids):
         solve = record_external_solve(account.user, ext)
@@ -194,3 +196,27 @@ def combined_rating(accounts) -> dict:
     total_w = sum(p["weight"] for p in parts)
     combined = round(sum(p["cf_equivalent"] * p["weight"] for p in parts) / total_w) if total_w else None
     return {"combined": combined, "parts": parts}
+
+
+# ---------------------------------------------------------------------------
+# Problem catalog
+# ---------------------------------------------------------------------------
+
+CATALOG_PLATFORMS = (Platform.CODEFORCES, Platform.ROBOCONTEST)
+
+
+def sync_catalog_for(platform: str) -> int:
+    """Upsert every public problem of one platform. Returns how many the platform listed."""
+    entries = {e.external_id: e for e in get_client(platform).catalog()}
+    CatalogProblem.objects.bulk_create(
+        [
+            CatalogProblem(
+                platform=platform, external_id=e.external_id[:100], title=e.title[:300], url=e.url,
+                level=e.level, rating=e.rating, tags=e.tags or [], solved_count=e.solved_count,
+            )
+            for e in entries.values()
+        ],
+        batch_size=500, update_conflicts=True, unique_fields=["platform", "external_id"],
+        update_fields=["title", "url", "level", "rating", "tags", "solved_count"],
+    )
+    return len(entries)

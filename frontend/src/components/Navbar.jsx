@@ -10,16 +10,13 @@ import {
   Moon, 
   Menu, 
   X,
-  Layers,
   BookOpen,
   Trophy,
-  BarChart2,
   LogIn,
   User,
   LogOut,
   ChevronDown,
   Shield,
-  CalendarClock,
   Award
 } from "lucide-react";
 import { api, AUTH_EVENT, clearStoredLogin, hasStoredLogin } from "@/lib/api";
@@ -101,13 +98,10 @@ export default function Navbar() {
   }
 
   const navLinks = [
-    { href: "/", label: "Bosh sahifa", icon: Layers },
     { href: "/learn", label: "O'rganish", icon: BookOpen },
     { href: "/problems", label: "Masalalar", icon: Code2 },
     { href: "/contests", label: "Musobaqalar", icon: Trophy },
-    { href: "/upcoming", label: "Kalendar", icon: CalendarClock },
     { href: "/ratings", label: "Reyting", icon: Award },
-    { href: "/progress", label: "Natijalarim", icon: BarChart2 },
   ];
 
   return (
@@ -129,7 +123,7 @@ export default function Navbar() {
 
               <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
                 {navLinks.map((link) => {
-                  const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+                  const isActive = pathname.startsWith(link.href);
                   return (
                     <Link
                       key={link.href}
@@ -148,14 +142,14 @@ export default function Navbar() {
             </div>
 
             <div className="hidden sm:flex items-center gap-3">
-              <form onSubmit={handleSearchSubmit} className="relative hidden xl:block">
+              <form onSubmit={handleSearchSubmit} className="relative hidden lg:block">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   type="text"
                   placeholder="Masalalarni qidirish..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all w-48 lg:w-60"
+                  className="pl-9 pr-4 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all w-44 xl:w-64"
                 />
               </form>
 
@@ -194,7 +188,7 @@ export default function Navbar() {
                           {currentUser.username}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {currentUser.email || "student@algoset.uz"}
+                          {currentUser.email}
                         </p>
                         <div className="mt-1.5 flex items-center gap-1.5">
                           <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
@@ -230,14 +224,6 @@ export default function Navbar() {
                         >
                           <User className="w-4 h-4 text-slate-400" />
                           Profilim
-                        </Link>
-                        <Link
-                          href="/progress"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                        >
-                          <BarChart2 className="w-4 h-4 text-slate-400" />
-                          Natijalarim
                         </Link>
                       </div>
 
@@ -299,7 +285,7 @@ export default function Navbar() {
 
             <nav className="space-y-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive = pathname.startsWith(link.href);
                 return (
                   <Link
                     key={link.href}
@@ -324,7 +310,7 @@ export default function Navbar() {
                   <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-slate-900 dark:text-white">{currentUser.username}</p>
-                      <p className="text-[10px] text-slate-500">{currentUser.email || "student@algoset.uz"}</p>
+                      <p className="text-[10px] text-slate-500">{currentUser.email}</p>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-[10px] font-bold">
                       {currentUser.xp || 0} XP

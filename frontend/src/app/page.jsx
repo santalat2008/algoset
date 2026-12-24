@@ -1,227 +1,159 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { 
-  ArrowRight, 
-  Terminal, 
-  Box, 
-  Share2, 
-  Cpu, 
-  Trophy, 
-  BookOpen, 
-  Code2, 
-  Users,
-  CheckCircle2,
-  Sparkles
-} from "lucide-react";
-import { api } from "@/lib/api";
+import Link from "next/link";
+import { ArrowRight, Award, BookOpen, CalendarClock, Code2, ExternalLink, Globe, Link2 } from "lucide-react";
+import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
+import { formatTashkent, timeUntil } from "@/lib/learn.mjs";
+
+const number = (value) => (value == null ? "—" : value.toLocaleString("ru-RU"));
 
 export default function HomePage() {
-  const [stats, setStats] = useState({
-    tutorials_count: 100,
-    problems_count: 500,
-    contests_count: 50,
-    active_learners_count: 1000,
-  });
+  const [stats, setStats] = useState(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const [contests, setContests] = useState([]);
+  const [leaders, setLeaders] = useState([]);
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const statsData = await api.getStats();
-        if (statsData) setStats(statsData);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    loadData();
+    const load = () => setSignedIn(hasStoredLogin());
+    load();
+    window.addEventListener(AUTH_EVENT, load);
+    // Only real numbers are shown; if the server does not answer they stay as dashes.
+    api.getStats().then(setStats).catch(() => {});
+    api.getUpcomingContests().then((c) => setContests(c.slice(0, 3))).catch(() => {});
+    api.getLeaderboard().then((r) => setLeaders(r.slice(0, 5))).catch(() => {});
+    return () => window.removeEventListener(AUTH_EVENT, load);
   }, []);
 
-  const pathSteps = [
+  const catalog = stats?.catalog_counts || {};
+  const actions = [
     {
-      title: "Python Asoslari",
-      desc: "1. O'zgaruvchilar, shartlar, sikllar, satrlar",
-      icon: Terminal,
-      progress: "1–5 bo'lim",
-      href: "/learn/python",
+      href: "/learn",
+      icon: BookOpen,
+      title: "Darslar",
+      text: "Python noldan, keyin algoritmlar. Ketma-ket ochiladi.",
+      count: stats && `${number(stats.tutorials_count)} dars`,
     },
     {
-      title: "Python chuqurroq",
-      desc: "2. Ro'yxatlar, dict, funksiyalar, OOP",
-      icon: Box,
-      progress: "6–13 bo'lim",
-      href: "/learn/python",
+      href: "/problems",
+      icon: Code2,
+      title: "Masala yechish",
+      text: "Kodni shu yerda yozing, natijani darhol ko'ring.",
+      count: stats && `${number(stats.problems_count)} masala`,
     },
     {
-      title: "Algoritmik asoslar",
-      desc: "3. Rekursiya, saralash, qidiruv, tuzilmalar",
-      icon: Share2,
-      progress: "1–6 bo'lim",
-      href: "/learn/algorithms",
+      href: "/problems?source=robocontest",
+      icon: Globe,
+      title: "Robocontest",
+      text: "O'zbekcha masalalar to'plami, qidiruv va daraja bilan.",
+      count: catalog.robocontest && `${number(catalog.robocontest)} masala`,
     },
     {
-      title: "Ilg'or algoritmlar",
-      desc: "4. Greedy, sonlar nazariyasi, DP, graflar",
-      icon: Cpu,
-      progress: "7–12 bo'lim",
-      href: "/learn/algorithms",
-    },
-    {
-      title: "Musobaqalar va reyting",
-      desc: "5. Codeforces/LeetCode akkauntingizni bog'lang",
-      icon: Trophy,
-      progress: "Reyting",
-      href: "/ratings",
+      href: "/problems?source=codeforces",
+      icon: Globe,
+      title: "Codeforces",
+      text: "Jahon arxivi: reyting bo'yicha tanlang yoki tasodifiy oling.",
+      count: catalog.codeforces && `${number(catalog.codeforces)} masala`,
     },
   ];
 
+  const counters = [
+    ["Foydalanuvchilar", stats?.users_count],
+    ["Tashrif buyuruvchilar", stats?.visitors_count],
+    ["Jami masalalar", stats?.all_problems_count],
+    ["Qabul qilingan yechimlar", stats?.solutions_count],
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
-      <section className="grid lg:grid-cols-12 gap-8 items-center pt-4">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 text-blue-600 dark:text-blue-400 text-xs font-bold tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
-            O'rganing • Mashq qiling • Bellashing • O'sing
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.1]">
-            Python va Algoritmlarni <br />
-            <span className="text-blue-600 dark:text-blue-500">Mukammal O'rganing</span>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10">
+      <section className="relative overflow-hidden rounded-[2rem] bg-blue-950 text-white px-6 sm:px-10 py-10 sm:py-14">
+        <div className="girih absolute inset-0" aria-hidden="true" />
+        <div className="relative max-w-2xl space-y-5">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+            Dasturlashni o'zbek tilida <span className="text-amber-300">o'rganing va mashq qiling</span>
           </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
-            Interaktiv darslar, amaliy masalalar va real musobaqalar orqali dasturlash mahoratingizni oshiring. 
-            AlgoSet — zamonaviy dasturchilar uchun mukammal bilimlar maskani.
+          <p className="text-blue-100 text-base sm:text-lg">
+            Darsni o'qing, masalani yeching, natijani shu zahoti ko'ring. Bepul.
           </p>
-
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/learn"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/25 transition-all hover:gap-3 text-sm"
-            >
-              Darslarni boshlash
-              <ArrowRight className="w-4 h-4" />
+          <div className="flex flex-wrap gap-3">
+            <Link href="/learn" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold">
+              {signedIn ? "Darsni davom ettirish" : "Darsni boshlash"} <ArrowRight className="w-4 h-4" />
             </Link>
-
-            <Link
-              href="/problems"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm shadow-sm"
-            >
-              Masalalarni ko'rish
+            <Link href="/problems" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl border border-white/30 hover:bg-white/10 font-bold">
+              Masala yechish
             </Link>
           </div>
         </div>
-
-        <div className="lg:col-span-5 relative">
-          <div className="relative mx-auto max-w-md bg-gradient-to-tr from-blue-500/10 via-indigo-500/5 to-transparent rounded-3xl p-6 sm:p-8 border border-blue-100 dark:border-blue-900/50 shadow-2xl">
-            <div className="bg-slate-950 rounded-2xl p-5 text-white shadow-2xl relative overflow-hidden border border-slate-800">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800 text-xs font-mono text-slate-400">
-                <span className="text-blue-400 font-bold">solution.py</span>
-                <span>Python 3</span>
-              </div>
-              <pre className="font-mono text-xs text-slate-300 py-4 leading-relaxed overflow-x-auto">
-                <code>{`class Solution:
-    def twoSum(self, nums, target):
-        seen = {}
-        for i, num in enumerate(nums):
-            diff = target - num
-            if diff in seen:
-                return [seen[diff], i]
-            seen[num] = i
-        return []
-
-# Natija: O(N) vaqt, O(N) xotira`}</code>
-              </pre>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold font-mono">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Qabul qilindi (Accepted)
-                </div>
-                <Link
-                  href="/learn/python"
-                  className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-all"
-                >
-                  Kodni sinash &rarr;
-                </Link>
-              </div>
+        <dl className="relative mt-10 grid grid-cols-2 sm:grid-cols-4 gap-px rounded-2xl overflow-hidden bg-white/15">
+          {counters.map(([label, value]) => (
+            <div key={label} className="bg-blue-950/80 px-4 py-3">
+              <dt className="text-[11px] text-blue-200">{label}</dt>
+              <dd className="text-2xl font-extrabold tabular-nums">{number(value)}</dd>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div className="space-y-1">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-2">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100+</p>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Interaktiv Darsliklar</p>
-          </div>
-
-          <div className="space-y-1">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-2">
-              <Code2 className="w-5 h-5" />
-            </div>
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">500+</p>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Amaliy Masalalar</p>
-          </div>
-
-          <div className="space-y-1">
-            <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mx-auto mb-2">
-              <Users className="w-5 h-5" />
-            </div>
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">50k+</p>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Faol Foydalanuvchilar</p>
-          </div>
-
-          <div className="space-y-1">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center mx-auto mb-2">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">24/7</p>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Musobaqalar va Amaliyot</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Sizning Ta'lim Yo'nalishingiz
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Dasturlashni noldan boshlab yuqori darajagacha tizimli ravishda bosqichma-bosqich o'rganing.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {pathSteps.map((step, idx) => (
-            <Link
-              key={idx}
-              href={step.href}
-              className="group bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-xl hover:shadow-blue-500/5 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-slate-50 dark:bg-slate-800 group-hover:bg-blue-600 group-hover:text-white text-slate-700 dark:text-slate-300 flex items-center justify-center transition-colors">
-                  <step.icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-400">
-                <span>{step.progress}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform" />
-              </div>
-            </Link>
           ))}
+        </dl>
+      </section>
+
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Bo'limlar">
+        {actions.map((a) => (
+          <Link key={a.title} href={a.href} className="group flex flex-col gap-3 p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 hover:-translate-y-0.5 transition-all">
+            <span className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center">
+              <a.icon className="w-5 h-5" />
+            </span>
+            <span className="text-lg font-bold text-slate-900 dark:text-white">{a.title}</span>
+            <span className="text-sm text-slate-600 dark:text-slate-400 flex-1">{a.text}</span>
+            <span className="flex items-center justify-between text-sm font-bold text-blue-600">
+              {a.count || "Ochish"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </span>
+          </Link>
+        ))}
+      </section>
+
+      <section className="grid lg:grid-cols-2 gap-4">
+        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+              <CalendarClock className="w-4 h-4 text-blue-600" /> Yaqin musobaqalar
+            </h2>
+            <Link href="/contests" className="text-xs font-bold text-blue-600">Barchasi</Link>
+          </div>
+          {contests.length === 0 ? (
+            <p className="text-sm text-slate-500">Hozircha rejalashtirilgan musobaqa yo'q.</p>
+          ) : (
+            contests.map((c) => (
+              <a key={c.id} href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-2 border-t border-slate-100 dark:border-slate-800">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-semibold truncate text-slate-900 dark:text-white">{c.name}</span>
+                  <span className="block text-xs text-slate-500" suppressHydrationWarning>{c.platform_name} · {formatTashkent(c.start_time)}</span>
+                </span>
+                <span className="text-xs font-bold text-amber-600 shrink-0" suppressHydrationWarning>{timeUntil(c.start_time, Date.now())}</span>
+                <ExternalLink className="w-4 h-4 text-slate-400 shrink-0" />
+              </a>
+            ))
+          )}
+        </div>
+
+        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+              <Award className="w-4 h-4 text-amber-500" /> Yetakchilar
+            </h2>
+            <Link href="/ratings" className="text-xs font-bold text-blue-600">Barchasi</Link>
+          </div>
+          {leaders.length === 0 ? (
+            <p className="text-sm text-slate-500">Hali hech kim ball to'plamagan. Birinchi bo'ling.</p>
+          ) : (
+            leaders.map((r) => (
+              <div key={r.username} className="flex items-center gap-3 py-2 border-t border-slate-100 dark:border-slate-800 text-sm">
+                <span className="w-6 font-mono text-slate-500">{r.rank}</span>
+                <span className="flex-1 font-semibold truncate text-slate-900 dark:text-white">{r.username}</span>
+                <span className="font-bold text-blue-600">{r.points} ball</span>
+              </div>
+            ))
+          )}
+          <Link href="/profile#accounts" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600">
+            <Link2 className="w-4 h-4" /> Codeforces va Robocontest akkauntini bog'lash
+          </Link>
         </div>
       </section>
     </div>

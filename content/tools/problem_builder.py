@@ -6,7 +6,8 @@ Usage (from the repo root):
 Each spec module defines ``FILE`` (output path under content/uz/problems) and ``PROBLEMS``,
 a list of dicts:
 
-    lesson, slug, title, difficulty ("Easy" | "Medium" | "Hard"), statement,
+    slug, title, difficulty ("Easy" | "Medium" | "Hard"), statement,
+    lesson      optional: without it the problem stands alone and is open to everyone
     input_format, output_format, solution            (required)
     brute       independent simple solution; must agree with `solution` on every test
                 except those listed in `big` (too slow for it)
@@ -206,7 +207,7 @@ def build_problem(p: dict, errors: list, report: list):
 
 def render(p: dict, inputs, outputs) -> str:
     lines = ["[[problem]]",
-             f"lesson = {toml_str(p['lesson'])}",
+             *([f"lesson = {toml_str(p['lesson'])}"] if p.get("lesson") else []),
              f"slug = {toml_str(p['slug'])}",
              f"title = {toml_str(p['title'])}",
              f"difficulty = {toml_str(p['difficulty'])}",
@@ -236,7 +237,7 @@ def main(spec_paths):
                   "# Do not edit by hand: change the spec and rebuild. Outputs come from the reference solution;\n"
                   "# a brute-force solution and known wrong solutions were checked against every test.\n"]
         for p in mod.PROBLEMS:
-            if p["lesson"] not in lessons:
+            if p.get("lesson") and p["lesson"] not in lessons:
                 errors.append(f"{p['slug']}: unknown lesson {p['lesson']}")
             if p["slug"] in new_slugs or (p["slug"] in existing and existing[p["slug"]] != out_path):
                 errors.append(f"{p['slug']}: slug already used")

@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 from datetime import timedelta
+
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -357,6 +359,7 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    "sync-problem-catalog": {"task": "integrations.tasks.sync_catalog", "schedule": crontab(hour=3, minute=20)},
     "requeue-stale-submissions": {"task": "judge.tasks.requeue_stale_submissions", "schedule": 300.0},
     "sync-linked-accounts": {"task": "integrations.tasks.sync_linked_accounts", "schedule": 6 * 3600.0},
     "sync-upcoming-contests": {"task": "integrations.tasks.sync_upcoming_contests", "schedule": 3600.0},

@@ -178,7 +178,7 @@ export default function ProfilePage() {
 
             <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
               <Mail className="w-3.5 h-3.5" />
-              {user.email || "student@algoset.uz"}
+              {user.email}
             </p>
 
             <p className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 pt-1">
@@ -213,8 +213,8 @@ export default function ProfilePage() {
             <Award className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-400">Musobaqa Reytingi</p>
-            <p className="text-xl font-bold text-slate-900 dark:text-white">{user.rating ?? 1500}</p>
+            <p className="text-xs font-semibold text-slate-400">Tugallangan darslar</p>
+            <p className="text-xl font-bold text-slate-900 dark:text-white">{user.learning_progress?.completed ?? 0}</p>
           </div>
         </div>
 
@@ -311,7 +311,7 @@ export default function ProfilePage() {
             </span>
           </div>
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-            <div className="bg-amber-500 h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (user.contests_progress?.joined || 0) * 20)}%` }}></div>
+            <div className="bg-amber-500 h-full rounded-full transition-all duration-500" style={{ width: `${user.contests_progress?.total ? Math.min(100, (user.contests_progress.joined / user.contests_progress.total) * 100) : 0}%` }}></div>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Haftalik va oylik reytingli musobaqalardagi ishtirok.
@@ -334,7 +334,8 @@ export default function ProfilePage() {
         {user.recent_activity && user.recent_activity.length > 0 ? (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {user.recent_activity.map((sub, i) => (
-              <div key={sub.id || i} className="py-3 flex items-center justify-between text-xs">
+              <details key={sub.id || i} className="text-xs">
+              <summary className="py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none">
                 <div className="flex items-center gap-3">
                   {sub.status === "Accepted" ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <span className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-600" />}
                   <Link href={`/problems/${sub.problem_slug}`} className="font-bold text-slate-800 dark:text-slate-200 hover:text-blue-600">
@@ -347,7 +348,9 @@ export default function ProfilePage() {
                   {sub.runtime_ms != null && <span>{sub.runtime_ms}ms</span>}
                   <span suppressHydrationWarning>{new Date(sub.created_at || Date.now()).toLocaleDateString()}</span>
                 </div>
-              </div>
+              </summary>
+              <pre className="mb-3 p-4 rounded-2xl bg-slate-950 text-slate-200 font-mono overflow-x-auto">{sub.code}</pre>
+              </details>
             ))}
           </div>
         ) : (
