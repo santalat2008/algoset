@@ -12,6 +12,8 @@ const FILTERS = [
   { id: "leetcode", label: "LeetCode" },
 ];
 
+const STATUS = { upcoming: "Kutilayotgan", ongoing: "Davom etmoqda", past: "Yakunlangan" };
+
 export default function ContestsPage() {
   const [platform, setPlatform] = useState("");
   const [external, setExternal] = useState(null);
@@ -51,7 +53,7 @@ export default function ContestsPage() {
               <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold text-sm text-slate-900 dark:text-white truncate">{c.title_uz || c.title_en}</span>
-                <span className="block text-xs text-slate-500" suppressHydrationWarning>{formatTashkent(c.start_time)}</span>
+                <span className="block text-xs text-slate-500" suppressHydrationWarning>{formatTashkent(c.start_time)} · {STATUS[c.status]}</span>
               </span>
               <ArrowRight className="w-4 h-4 text-slate-400" />
             </Link>
