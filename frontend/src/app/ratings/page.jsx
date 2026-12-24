@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Award, Info, Link2 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
 import { platformName } from "@/lib/learn.mjs";
 
 function MyRating() {
@@ -11,9 +11,15 @@ function MyRating() {
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
-    const token = !!localStorage.getItem("access_token");
-    setLoggedIn(token);
-    if (token) api.getMyRating().then(setData).catch(() => {});
+    const load = () => {
+      const signedIn = hasStoredLogin();
+      setLoggedIn(signedIn);
+      setData(null);
+      if (signedIn) api.getMyRating().then(setData).catch(() => {});
+    };
+    load();
+    window.addEventListener(AUTH_EVENT, load);
+    return () => window.removeEventListener(AUTH_EVENT, load);
   }, []);
 
   if (!loggedIn) {

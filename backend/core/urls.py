@@ -19,7 +19,6 @@ from .views import (
     ProblemViewSet,
     ContestViewSet,
     SubmissionViewSet,
-    LeaderboardView,
     PublicationRequestViewSet,
     AlgoSetLoginView,
 )
@@ -48,6 +47,5 @@ urlpatterns = [
     path("stats/", PlatformStatsView.as_view(), name="stats"),
     path("stats/visit/", VisitView.as_view(), name="stats-visit"),
     path("users/<int:user_id>/role/", RoleManagementView.as_view(), name="manage-role"),
-    path("leaderboard/", LeaderboardView.as_view(), name="leaderboard"),
     path("", include(router.urls)),
 ]

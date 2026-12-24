@@ -1895,3 +1895,29 @@ class ProblemNeighborTests(APITestCase):
         self.assertEqual((data["previous"]["slug"], data["next"]["slug"]), ("p1", "p3"))
         self.assertEqual((data["index"], data["total"], data["lesson"]), (2, 3, None))
         self.assertIsNone(self.client.get("/api/problems/p3/neighbors/").data["next"])
+
+
+class AccountSafetyTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username="gul", email="gul@example.com", password="pass12345", is_email_verified=True)
+        User.objects.create_user(username="other", email="other@example.com", password="pass12345")
+
+    def test_no_public_list_of_users_and_their_emails(self):
+        self.assertEqual(self.client.get("/api/leaderboard/").status_code, 404)
+
+    def test_email_change_refuses_another_accounts_address_in_any_case(self):
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.patch(reverse("me"), {"email": "OTHER@example.com"}).status_code, 400)
+        self.assertEqual(self.client.patch(reverse("me"), {"email": "not-an-email"}).status_code, 400)
+        self.assertEqual(self.client.patch(reverse("me"), {"email": "GUL@example.com"}).status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_email_verified)
+
+    def test_oversized_code_is_refused(self):
+        author = User.objects.create_user(username="author", email="a@x.uz", password="pass12345")
+        make_problem(title_uz="P", slug="p", author=author, visibility=VisibilityStatus.PUBLIC)
+        self.client.force_authenticate(self.user)
+        for url in ("/api/problems/p/run/", "/api/problems/p/submit/"):
+            self.assertEqual(self.client.post(url, {"code": "#" * 70000}).status_code, 400)
+        self.assertFalse(Submission.objects.exists())

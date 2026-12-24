@@ -494,7 +494,7 @@ function ProblemView({ slug }) {
                         )}
                         <div>
                           <span className={`font-bold ${sub.status === "Accepted" ? "text-emerald-600" : "text-rose-600"}`}>
-                            {sub.status === "Accepted" ? "Qabul qilindi" : sub.status}
+                            {statusLabel(sub.status)}
                           </span>
                           <span className="ml-2 text-[10px] text-slate-400 uppercase font-mono">
                             {sub.language || "python3"}
@@ -893,7 +893,7 @@ function ProblemView({ slug }) {
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl">
                 <p className="text-[10px] text-slate-400 font-bold uppercase">Holat</p>
                 <p className={`font-bold mt-0.5 ${selectedSubmission.status === "Accepted" ? "text-emerald-600" : "text-rose-600"}`}>
-                  {selectedSubmission.status === "Accepted" ? "Qabul qilindi" : selectedSubmission.status}
+                  {statusLabel(selectedSubmission.status)}
                 </p>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl">

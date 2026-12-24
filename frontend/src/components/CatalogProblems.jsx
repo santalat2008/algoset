@@ -7,11 +7,16 @@ import { api, AUTH_EVENT } from "@/lib/api";
 import { LEVELS } from "@/lib/levels.mjs";
 
 const NAMES = { codeforces: "Codeforces", robocontest: "Robocontest" };
+// Codeforces rates problems from 800 to 3500 in steps of 100.
+const RATINGS = Array.from({ length: 28 }, (_, i) => 800 + i * 100);
+const SELECT = "px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold";
 
 export default function CatalogProblems({ platform, query = "" }) {
   const [search, setSearch] = useState(query);
   const [term, setTerm] = useState(query);
   const [level, setLevel] = useState("");
+  const [minRating, setMinRating] = useState("");
+  const [maxRating, setMaxRating] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -40,20 +45,32 @@ export default function CatalogProblems({ platform, query = "" }) {
   useEffect(() => {
     let current = true;
     setError("");
-    api.getCatalog({ platform, level, q: term, page })
+    api.getCatalog({ platform, level, min_rating: minRating, max_rating: maxRating, q: term, page })
       .then((d) => current && setData(d))
       .catch((e) => current && setError(e.message || "Yuklab bo'lmadi."));
     return () => {
       current = false;
     };
-  }, [platform, level, term, page, version]);
+  }, [platform, level, minRating, maxRating, term, page, version]);
+
+  // Choosing a "from" above the "to" (or the reverse) moves the other end along.
+  function chooseRating(end, value) {
+    if (end === "min") {
+      setMinRating(value);
+      if (value && maxRating && Number(value) > Number(maxRating)) setMaxRating(value);
+    } else {
+      setMaxRating(value);
+      if (value && minRating && Number(value) < Number(minRating)) setMinRating(value);
+    }
+    setPage(1);
+  }
 
   async function openRandom() {
     // Opened before the request so the browser does not treat it as a pop-up.
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     try {
-      const pick = await api.getCatalog({ platform, level, q: term, random: 1 });
+      const pick = await api.getCatalog({ platform, level, min_rating: minRating, max_rating: maxRating, q: term, random: 1 });
       if (pick && tab) tab.location = pick.url;
       else tab?.close();
     } catch {
@@ -82,6 +99,18 @@ export default function CatalogProblems({ platform, query = "" }) {
             className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
+        {platform === "codeforces" ? (
+          <>
+            <select value={minRating} onChange={(e) => chooseRating("min", e.target.value)} aria-label="Reyting (dan)" className={SELECT}>
+              <option value="">Reyting: dan</option>
+              {RATINGS.map((r) => <option key={r} value={r}>{r} dan</option>)}
+            </select>
+            <select value={maxRating} onChange={(e) => chooseRating("max", e.target.value)} aria-label="Reyting (gacha)" className={SELECT}>
+              <option value="">Reyting: gacha</option>
+              {RATINGS.map((r) => <option key={r} value={r}>{r} gacha</option>)}
+            </select>
+          </>
+        ) : (
         <select
           value={level}
           onChange={(e) => {
@@ -96,6 +125,7 @@ export default function CatalogProblems({ platform, query = "" }) {
             <option key={id} value={id}>{l.label}</option>
           ))}
         </select>
+        )}
         <button onClick={openRandom} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-bold">
           <Shuffle className="w-4 h-4" /> Tasodifiy masala
         </button>

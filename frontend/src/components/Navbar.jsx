@@ -51,10 +51,7 @@ export default function Navbar() {
       }
       api.getMe()
         .then((me) => setCurrentUser(me))
-        .catch(() => {
-          clearStoredLogin();
-          setCurrentUser(null);
-        });
+        .catch(() => setCurrentUser(null));
     }
     syncUser();
     window.addEventListener(AUTH_EVENT, syncUser);
@@ -94,6 +91,7 @@ export default function Navbar() {
     e.preventDefault();
     if (searchQuery.trim()) {
       router.push(`/problems?q=${encodeURIComponent(searchQuery.trim())}`);
+      setIsMobileMenuOpen(false);
     }
   }
 

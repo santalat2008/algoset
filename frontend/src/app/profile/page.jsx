@@ -23,7 +23,8 @@ import {
   Save,
   Check
 } from "lucide-react";
-import { api, clearStoredLogin } from "@/lib/api";
+import { api, AUTH_EVENT, clearStoredLogin, hasStoredLogin } from "@/lib/api";
+import { statusLabel } from "@/lib/learn.mjs";
 import AuthModal from "@/components/AuthModal";
 import AccountsPanel from "@/components/AccountsPanel";
 
@@ -37,6 +38,7 @@ export default function ProfilePage() {
     first_name: "",
     last_name: "",
     email: "",
+    current_password: "",
     password: "",
   });
   const [saving, setSaving] = useState(false);
@@ -51,6 +53,7 @@ export default function ProfilePage() {
           first_name: me.first_name || "",
           last_name: me.last_name || "",
           email: me.email || "",
+          current_password: "",
           password: "",
         });
       } catch {
@@ -60,6 +63,10 @@ export default function ProfilePage() {
       }
     }
     loadProfile();
+    // Signing out from the menu clears this page too.
+    const onAuthChange = () => (hasStoredLogin() ? loadProfile() : setUser(null));
+    window.addEventListener(AUTH_EVENT, onAuthChange);
+    return () => window.removeEventListener(AUTH_EVENT, onAuthChange);
   }, []);
 
   function handleLogout() {
@@ -77,12 +84,18 @@ export default function ProfilePage() {
         last_name: editForm.last_name,
         email: editForm.email,
       };
-      if (editForm.password.trim()) {
-        payload.password = editForm.password.trim();
+      if (editForm.password) {
+        payload.password = editForm.password;
+        payload.current_password = editForm.current_password;
       }
       const updated = await api.updateMe(payload);
       setUser(updated);
-      setMessage("Profilingiz muvaffaqiyatli yangilandi!");
+      setMessage(
+        updated.is_email_verified === false
+          ? "Saqlandi. Yangi emailingizga yuborilgan xat orqali uni tasdiqlang."
+          : "Profilingiz muvaffaqiyatli yangilandi!"
+      );
+      setEditForm((f) => ({ ...f, current_password: "", password: "" }));
       setTimeout(() => {
         setMessage("");
         setShowEditModal(false);
@@ -344,7 +357,7 @@ export default function ProfilePage() {
                   <span className="text-slate-400 font-mono text-[11px]">({sub.language || "python3"})</span>
                 </div>
                 <div className="flex items-center gap-4 text-slate-500 font-mono text-[11px]">
-                  <span className={`font-semibold ${sub.status === "Accepted" ? "text-emerald-600" : "text-rose-600"}`}>{sub.status}</span>
+                  <span className={`font-semibold ${sub.status === "Accepted" ? "text-emerald-600" : "text-rose-600"}`}>{statusLabel(sub.status)}</span>
                   {sub.runtime_ms != null && <span>{sub.runtime_ms}ms</span>}
                   <span suppressHydrationWarning>{new Date(sub.created_at || Date.now()).toLocaleDateString()}</span>
                 </div>
@@ -413,10 +426,26 @@ export default function ProfilePage() {
                 />
               </div>
 
+              {editForm.password && (
+                <div>
+                  <label className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Joriy parol</label>
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={editForm.current_password}
+                    onChange={(e) => setEditForm({ ...editForm, current_password: e.target.value })}
+                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-blue-500"
+                  />
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Yangi parol (ixtiyoriy)</label>
                 <input
                   type="password"
+                  autoComplete="new-password"
+                  minLength={8}
                   placeholder="O'zgartirmaslik uchun bo'sh qoldiring"
                   value={editForm.password}
                   onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}

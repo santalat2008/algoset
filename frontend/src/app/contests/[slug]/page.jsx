@@ -19,6 +19,7 @@ import {
   Edit
 } from "lucide-react";
 import { api } from "@/lib/api";
+import AuthModal from "@/components/AuthModal";
 
 export default function ContestDetailPage() {
   const { slug } = useParams();
@@ -28,6 +29,7 @@ export default function ContestDetailPage() {
   const [activeTab, setActiveTab] = useState("problems");
   const [isJoined, setIsJoined] = useState(false);
   const [joining, setJoining] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const [timeLeft, setTimeLeft] = useState("");
   const [timerLabel, setTimerLabel] = useState("Boshlanishiga qoldi:");
@@ -93,7 +95,8 @@ export default function ContestDetailPage() {
       await api.joinContest(slug);
       setIsJoined(true);
     } catch (err) {
-      alert(err.status === 401 ? "Ro'yxatdan o'tish uchun avval tizimga kiring." : err.message);
+      if (err.status === 401) setSigningIn(true);
+      else alert(err.message);
     } finally {
       setJoining(false);
     }
@@ -115,6 +118,15 @@ export default function ContestDetailPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <AuthModal
+        isOpen={signingIn}
+        onClose={() => setSigningIn(false)}
+        onSuccess={(me) => {
+          setCurrentUser(me);
+          setSigningIn(false);
+          handleJoin();
+        }}
+      />
       <Link
         href="/contests"
         className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors"

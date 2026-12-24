@@ -179,6 +179,10 @@ class CatalogView(APIView):
         qs = CatalogProblem.objects.filter(platform=platform)
         if params.get("level"):
             qs = qs.filter(level=params["level"])
+        for name, lookup in (("min_rating", "rating__gte"), ("max_rating", "rating__lte")):
+            value = params.get(name, "")
+            if value.isascii() and value.isdigit():
+                qs = qs.filter(**{lookup: int(value[:5])})
         query = (params.get("q") or "").strip()[:100]
         if query:
             qs = qs.filter(Q(title__icontains=query) | Q(external_id__iexact=query) | Q(tags__icontains=query))

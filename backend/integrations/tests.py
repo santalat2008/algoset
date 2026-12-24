@@ -12,7 +12,7 @@ from learning.models import Lesson, LessonProblem, Module, Solve, Track, UserLes
 from . import services
 from .clients import (AcceptedSolve, CodeforcesClient, LeetCodeClient, PlatformError, Profile, RobocontestClient,
                       set_client_override)
-from .models import ExternalProblem, LinkedAccount
+from .models import CatalogProblem, ExternalProblem, LinkedAccount
 
 
 class FakeClient:
@@ -404,3 +404,17 @@ class VisitCounterTests(APITestCase):
         self.assertEqual(self.client.post("/api/stats/visit/", {"visitor": "x"}, format="json").status_code, 400)
         stats = self.client.get("/api/stats/").data
         self.assertEqual((stats["visitors_count"], stats["visitors_today"]), (2, 2))
+
+
+class CatalogRatingFilterTests(APITestCase):
+    def test_min_and_max_rating(self):
+        for rating in (800, 1200, 1900):
+            CatalogProblem.objects.create(platform="codeforces", external_id=f"{rating}A", title="t", url="https://x.example", rating=rating)
+
+        def ratings(query):
+            data = self.client.get(f"/api/integrations/catalog/?platform=codeforces&{query}").data
+            return sorted(row["rating"] for row in data["results"])
+
+        self.assertEqual(ratings("min_rating=1200"), [1200, 1900])
+        self.assertEqual(ratings("min_rating=900&max_rating=1200"), [1200])
+        self.assertEqual(ratings("min_rating=abc&max_rating="), [800, 1200, 1900])

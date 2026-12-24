@@ -2,6 +2,8 @@ import hashlib
 import re
 from datetime import timedelta
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoCoreValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Q, F, Count
 from django.shortcuts import get_object_or_404
@@ -107,6 +109,15 @@ from judge.tasks import enqueue_submission
 from learning.models import Lesson as CourseLesson, UserLessonState
 from learning.catalog import course_placement, problem_neighbors, submission_statuses
 from learning.services import can_access_problem
+
+
+MAX_CODE_LENGTH = 64 * 1024
+
+
+def size_error(code, custom_input=None) -> str:
+    if len(str(code)) > MAX_CODE_LENGTH or len(str(custom_input or "")) > MAX_CODE_LENGTH:
+        return "Kod yoki kiritma juda katta (eng ko'pi 64 KB)."
+    return ""
 
 
 def locked_problem_response():
@@ -242,14 +253,18 @@ class MeView(APIView):
         user = request.user
         data = request.data
         if "first_name" in data:
-            user.first_name = data["first_name"]
+            user.first_name = str(data["first_name"])[:150]
         if "last_name" in data:
-            user.last_name = data["last_name"]
+            user.last_name = str(data["last_name"])[:150]
         if "preferred_language" in data:
             user.preferred_language = data["preferred_language"]
-        if "email" in data and data["email"] != user.email:
-            new_email = data["email"].strip()
-            if User.objects.filter(email=new_email).exclude(id=user.id).exists():
+        if "email" in data and str(data["email"]).strip().lower() != user.email.lower():
+            new_email = str(data["email"]).strip().lower()
+            try:
+                validate_email(new_email)
+            except DjangoCoreValidationError:
+                return Response({"detail": "Haqiqiy email manzilini kiriting."}, status=status.HTTP_400_BAD_REQUEST)
+            if User.objects.filter(email__iexact=new_email).exclude(id=user.id).exists():
                 return Response(
                     {"detail": "Ushbu email manzili boshqa hisob tomonidan band qilingan."},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -1223,7 +1238,7 @@ class ProblemViewSet(viewsets.ModelViewSet):
         code = request.data.get("code", "")
         custom_input = request.data.get("custom_input")
         language = request.data.get("language", "python3")
-        err = language_error(language, problem)
+        err = size_error(code, custom_input) or language_error(language, problem)
         if err:
             return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
         if custom_input is None and not version_cases(active_version(problem), samples_only=True):
@@ -1242,7 +1257,7 @@ class ProblemViewSet(viewsets.ModelViewSet):
             return locked_problem_response()
         code = request.data.get("code", "")
         language = request.data.get("language", "python3")
-        err = language_error(language, problem)
+        err = size_error(code) or language_error(language, problem)
         if err:
             return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -1482,13 +1497,6 @@ class ContestViewSet(viewsets.ModelViewSet):
             ContestParticipationSerializer(updated, many=True).data,
             status=status.HTTP_200_OK,
         )
-
-
-class LeaderboardView(generics.ListAPIView):
-    queryset = User.objects.order_by("-rating", "username")[:100]
-    serializer_class = UserSerializer
-    permission_classes = [AllowAny]
-    pagination_class = None
 
 
 class PublicationRequestViewSet(viewsets.ReadOnlyModelViewSet):
