@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookCheck, CheckCircle2, Circle, ExternalLink, Link2, Lock, RefreshCw, Star } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
 import { difficultyLabel, platformName } from "@/lib/learn.mjs";
 
 const DIFF_COLORS = {
@@ -104,8 +104,13 @@ export default function LessonPage() {
   }, [slug]);
 
   useEffect(() => {
-    setLoggedIn(!!localStorage.getItem("access_token"));
-    load();
+    const sync = () => {
+      setLoggedIn(hasStoredLogin());
+      load();
+    };
+    sync();
+    window.addEventListener(AUTH_EVENT, sync);
+    return () => window.removeEventListener(AUTH_EVENT, sync);
   }, [load]);
 
   async function markRead() {
@@ -152,6 +157,9 @@ export default function LessonPage() {
   const required = lesson.problems.filter((p) => p.is_required);
   const bonus = lesson.problems.filter((p) => !p.is_required);
   const completed = lesson.state === "completed";
+  const nextUp = lesson.next_lesson && lesson.next_lesson.state !== "locked" ? lesson.next_lesson : null;
+  const toSolve = required.find((p) => !p.solved && p.kind === "internal");
+  const primary = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold";
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -177,12 +185,27 @@ export default function LessonPage() {
           </p>
         </div>
         {!loggedIn ? (
-          <p className="text-sm text-slate-500">Natijangiz saqlanishi uchun tizimga kiring.</p>
+          <div className="flex flex-col sm:items-end gap-2">
+            {toSolve && (
+              <Link href={`/problems/${toSolve.slug}?track=${trackSlug}&lesson=${slug}`} className={primary}>
+                Masalani yechish <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+            <p className="text-sm text-slate-500">Natijangiz saqlanishi uchun tizimga kiring.</p>
+          </div>
         ) : !lesson.is_read ? (
           <button onClick={markRead} disabled={marking}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold">
             <BookCheck className="w-4 h-4" /> O'qib chiqdim
           </button>
+        ) : completed && nextUp ? (
+          <Link href={`/learn/${trackSlug}/${nextUp.slug}`} className={primary}>
+            Keyingi dars <ArrowRight className="w-4 h-4" />
+          </Link>
+        ) : toSolve ? (
+          <Link href={`/problems/${toSolve.slug}?track=${trackSlug}&lesson=${slug}`} className={primary}>
+            Masalani yechish <ArrowRight className="w-4 h-4" />
+          </Link>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600"><BookCheck className="w-4 h-4" /> O'qilgan</span>
         )}

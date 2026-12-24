@@ -285,3 +285,21 @@ class ReferenceSolutionTests(APITestCase):
                 if result["status"] != Submission.Status.ACCEPTED:
                     failures.append(f"{p.slug}: {result['status']} {result.get('error', '')[:200]}")
         self.assertEqual(failures, [])
+
+
+class NeighborTests(APITestCase):
+    def test_lesson_problems_go_required_then_bonus_and_point_to_next_lesson(self):
+        track = Track.objects.create(slug="t", title="T")
+        module = Module.objects.create(track=track, slug="m", title="M", order=1)
+        author = User.objects.create_user(username="author", email="a@x.uz", password="pass12345")
+        first = Lesson.objects.create(module=module, slug="l1", title="L1", order=1)
+        Lesson.objects.create(module=module, slug="l2", title="L2", order=2)
+        for slug, order, required in (("bonus", 0, False), ("a", 1, True), ("b", 2, True)):
+            problem = Problem.objects.create(slug=slug, title_uz=slug, author=author, visibility=VisibilityStatus.PUBLIC)
+            LessonProblem.objects.create(lesson=first, problem=problem, order=order, is_required=required)
+
+        data = self.client.get("/api/problems/b/neighbors/").data
+        self.assertEqual((data["previous"]["slug"], data["next"]["slug"]), ("a", "bonus"))
+        self.assertEqual((data["index"], data["total"]), (2, 3))
+        self.assertEqual(data["lesson"]["next_lesson"], {"slug": "l2", "title": "L2", "state": "locked"})
+        self.assertEqual((data["lesson"]["required_solved"], data["lesson"]["required_total"]), (0, 2))

@@ -148,7 +148,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
               <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Foydalanuvchi nomi
+                {isLogin ? "Foydalanuvchi nomi yoki email" : "Foydalanuvchi nomi"}
               </label>
               <div className="relative">
                 <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

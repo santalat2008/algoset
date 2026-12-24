@@ -77,6 +77,13 @@ class UserSerializer(serializers.ModelSerializer):
 
 class AlgoSetTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
+        # People often remember their email rather than their username; accept either.
+        name = attrs.get(self.username_field, "").strip()
+        if "@" in name and not User.objects.filter(username=name).exists():
+            matches = list(User.objects.filter(email__iexact=name)[:2])
+            if len(matches) == 1:
+                name = matches[0].username
+        attrs[self.username_field] = name
         data = super().validate(attrs)
         if not self.user.is_email_verified:
             raise serializers.ValidationError(

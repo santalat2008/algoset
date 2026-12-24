@@ -1870,3 +1870,28 @@ class PasswordResetTests(APITestCase):
         params = self.link_params()
         with self.settings(PASSWORD_RESET_TIMEOUT=-1):
             self.assertEqual(self.confirm(**params, password="newpass456").status_code, 400)
+
+
+class EmailLoginTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user(username="vali", email="vali@example.com", password="pass12345", is_email_verified=True)
+
+    def login(self, name, password="pass12345"):
+        return self.client.post(reverse("login"), {"username": name, "password": password}).status_code
+
+    def test_email_or_username_signs_in(self):
+        self.assertEqual(self.login("vali"), 200)
+        self.assertEqual(self.login("VALI@example.com"), 200)
+        self.assertEqual(self.login("vali@example.com", "wrong"), 401)
+
+
+class ProblemNeighborTests(APITestCase):
+    def test_standalone_problems_link_to_each_other(self):
+        author = User.objects.create_user(username="author", email="a@x.uz", password="pass12345")
+        for n in (1, 2, 3):
+            make_problem(title_uz=f"P{n}", slug=f"p{n}", author=author, visibility=VisibilityStatus.PUBLIC)
+        data = self.client.get("/api/problems/p2/neighbors/").data
+        self.assertEqual((data["previous"]["slug"], data["next"]["slug"]), ("p1", "p3"))
+        self.assertEqual((data["index"], data["total"], data["lesson"]), (2, 3, None))
+        self.assertIsNone(self.client.get("/api/problems/p3/neighbors/").data["next"])

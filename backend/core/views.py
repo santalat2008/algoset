@@ -105,7 +105,7 @@ from judge.grading import (
 )
 from judge.tasks import enqueue_submission
 from learning.models import Lesson as CourseLesson, UserLessonState
-from learning.catalog import course_placement, submission_statuses
+from learning.catalog import course_placement, problem_neighbors, submission_statuses
 from learning.services import can_access_problem
 
 
@@ -782,6 +782,13 @@ class ProblemViewSet(viewsets.ModelViewSet):
         if not can_access_problem(request.user, problem):
             return locked_problem_response()
         return super().retrieve(request, *args, **kwargs)
+
+    @action(detail=True, methods=["get"], permission_classes=[AllowAny])
+    def neighbors(self, request, slug=None):
+        problem = self.get_object()
+        if not can_access_problem(request.user, problem):
+            return locked_problem_response()
+        return Response(problem_neighbors(request.user, problem, request.query_params.get("lesson")))
 
     def list(self, request, *args, **kwargs):
         """All visible problems, lesson problems included, in course order (standalone problems last).

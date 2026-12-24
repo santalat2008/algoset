@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { 
@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { api, AUTH_EVENT, hasStoredLogin } from "@/lib/api";
 import AuthModal from "@/components/AuthModal";
+import { ProblemNav, SolvedBar } from "@/components/ProblemNav";
 import { pollSubmission, statusLabel } from "@/lib/learn.mjs";
 import { detectLanguage } from "@/lib/detectLanguage.mjs";
 
@@ -68,8 +69,13 @@ console.log(n);
 `,
 };
 
+// Keyed by slug so that moving to the next problem starts with a clean editor and results.
 export default function ProblemDetailPage() {
   const { slug } = useParams();
+  return <ProblemView key={slug} slug={slug} />;
+}
+
+function ProblemView({ slug }) {
   const [problem, setProblem] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [lessonLink, setLessonLink] = useState(null);
@@ -108,6 +114,18 @@ export default function ProblemDetailPage() {
   });
 
   const textareaRef = useRef(null);
+  const [neighbors, setNeighbors] = useState(null);
+
+  const loadNeighbors = useCallback(() => {
+    const lesson = new URLSearchParams(window.location.search).get("lesson");
+    api.getProblemNeighbors(slug, lesson).then(setNeighbors).catch(() => {});
+  }, [slug]);
+
+  useEffect(() => {
+    loadNeighbors();
+    window.addEventListener(AUTH_EVENT, loadNeighbors);
+    return () => window.removeEventListener(AUTH_EVENT, loadNeighbors);
+  }, [loadNeighbors]);
 
 
   useEffect(() => {
@@ -317,7 +335,9 @@ export default function ProblemDetailPage() {
         error: res.error_output || res.error,
         passed: res.passed_cases,
         total: res.total_cases,
+        submitted: true,
       });
+      loadNeighbors();
       api.getProblemSubmissions(slug).then((subs) => {
         if (subs && subs.length) setSubmissions(subs);
       });
@@ -355,6 +375,8 @@ export default function ProblemDetailPage() {
 
   const p = problem;
   const codeLines = code.split("\n");
+  const backLink = lessonLink
+    || (neighbors?.lesson ? `/learn/${neighbors.lesson.track_slug}/${neighbors.lesson.slug}` : null);
 
   const themeClasses = {
     "vs-dark": "bg-slate-950 text-slate-100",
@@ -365,6 +387,7 @@ export default function ProblemDetailPage() {
 
   return (
     <div className="h-[calc(100vh-4rem)] flex flex-col bg-slate-100 dark:bg-slate-950 overflow-hidden">
+      <ProblemNav neighbors={neighbors} backLink={backLink} />
       <div className="lg:hidden grid grid-cols-2 gap-1 p-1.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         {[["text", "Masala sharti"], ["code", "Kod yozish"]].map(([id, label]) => (
           <button
@@ -380,13 +403,6 @@ export default function ProblemDetailPage() {
         <div className={`${mobileView === "text" ? "flex" : "hidden"} lg:flex lg:col-span-5 min-h-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col overflow-hidden`}>
           <div className="flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-1">
-              <Link
-                href={lessonLink || "/problems"}
-                className="p-2 -ml-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
-                title={lessonLink ? "Darsga qaytish" : "Masalalar ro'yxatiga qaytish"}
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
               <button
                 onClick={() => setActiveTab("description")}
                 className={`px-3 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
@@ -499,7 +515,7 @@ export default function ProblemDetailPage() {
         </div>
 
         <div className={`${mobileView === "code" ? "flex" : "hidden"} lg:flex lg:col-span-7 min-h-0 flex-col bg-slate-900 text-white overflow-hidden`}>
-          <div className="bg-slate-800/90 border-b border-slate-700/80 px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-slate-800/90 border-b border-slate-700/80 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <select
                 value={autoLanguage ? "auto" : language}
@@ -542,7 +558,7 @@ export default function ProblemDetailPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto">
               <button
                 onClick={handleRun}
                 disabled={isRunning || isSubmitting}
@@ -612,6 +628,10 @@ export default function ProblemDetailPage() {
             </div>
           </div>
 
+          {runResult?.submitted && runResult.status === "Accepted" && (
+            <SolvedBar neighbors={neighbors} />
+          )}
+
           <div className="border-t border-slate-800 bg-slate-950 flex flex-col max-h-60">
             <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800">
               <div className="flex items-center gap-2">
@@ -662,6 +682,39 @@ export default function ProblemDetailPage() {
             </div>
 
             <div className="p-3 overflow-y-auto space-y-2 text-xs font-mono">
+              {runResult?.authRequired && (
+                <div className="pb-2 border-b border-slate-800 flex flex-wrap items-center gap-3 font-sans" role="status">
+                  <span className="text-amber-300">
+                    Kodni ishga tushirish va yuborish uchun tizimga kiring.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => askToSignIn(runResult.action)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold"
+                  >
+                    <LogIn className="w-3 h-3" />
+                    Kirish
+                  </button>
+                </div>
+              )}
+
+              {runResult && !runResult.authRequired && (runResult.actual_output || runResult.stderr || runResult.error || runResult.error_output) && (
+                <div className="pb-2 border-b border-slate-800 space-y-1">
+                  {runResult.actual_output && (
+                    <div>
+                      <span className="text-[10px] text-slate-500 uppercase font-bold">Sizning natijangiz:</span>
+                      <pre className="text-emerald-400 mt-0.5">{runResult.actual_output}</pre>
+                    </div>
+                  )}
+                  {(runResult.stderr || runResult.error || runResult.error_output) && (
+                    <div>
+                      <span className="text-[10px] text-rose-500 uppercase font-bold">Xatolik xabari:</span>
+                      <pre className="text-rose-400 mt-0.5 whitespace-pre-wrap">{runResult.stderr || runResult.error || runResult.error_output}</pre>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {testCaseTab === "cases" && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -718,39 +771,6 @@ export default function ProblemDetailPage() {
                     placeholder="[2, 7, 11, 15]&#10;9"
                     className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 font-mono text-xs resize-none focus:outline-none"
                   />
-                </div>
-              )}
-
-              {runResult?.authRequired && (
-                <div className="mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center gap-3 font-sans" role="status">
-                  <span className="text-amber-300">
-                    Kodni ishga tushirish va yuborish uchun tizimga kiring.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => askToSignIn(runResult.action)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold"
-                  >
-                    <LogIn className="w-3 h-3" />
-                    Kirish
-                  </button>
-                </div>
-              )}
-
-              {runResult && !runResult.authRequired && (
-                <div className="mt-2 pt-2 border-t border-slate-800 space-y-1">
-                  {runResult.actual_output && (
-                    <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-bold">Sizning natijangiz:</span>
-                      <pre className="text-emerald-400 mt-0.5">{runResult.actual_output}</pre>
-                    </div>
-                  )}
-                  {(runResult.stderr || runResult.error || runResult.error_output) && (
-                    <div>
-                      <span className="text-[10px] text-rose-500 uppercase font-bold">Xatolik xabari:</span>
-                      <pre className="text-rose-400 mt-0.5 whitespace-pre-wrap">{runResult.stderr || runResult.error || runResult.error_output}</pre>
-                    </div>
-                  )}
                 </div>
               )}
             </div>

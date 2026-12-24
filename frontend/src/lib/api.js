@@ -16,6 +16,7 @@ export function clearStoredLogin() {
   if (typeof window === "undefined") return;
   const had = !!localStorage.getItem("access_token");
   localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
   if (had) notifyAuthChanged();
 }
 
@@ -25,6 +26,29 @@ function getAuthHeaders() {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+}
+
+// The access token lasts a day; the refresh token keeps the person signed in for a week.
+let refreshing = null;
+function refreshAccessToken() {
+  const refresh = typeof window !== "undefined" ? localStorage.getItem("refresh_token") : null;
+  if (!refresh) return Promise.resolve(false);
+  refreshing ||= fetch(`${API_BASE}/auth/refresh/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh }),
+  })
+    .then(async (res) => {
+      if (!res.ok) return false;
+      const data = await res.json();
+      // Signed out while we were waiting: stay signed out.
+      if (localStorage.getItem("refresh_token") !== refresh) return false;
+      localStorage.setItem("access_token", data.access);
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => { refreshing = null; });
+  return refreshing;
 }
 
 async function request(endpoint, options = {}) {
@@ -39,6 +63,8 @@ async function request(endpoint, options = {}) {
     });
     const sentLogin = hasStoredLogin();
     let res = await send();
+
+    if (res.status === 401 && sentLogin && (await refreshAccessToken())) res = await send();
 
     if (res.status === 401) {
       clearStoredLogin();
@@ -229,6 +255,10 @@ export const api = {
     return await request(`/problems/${slug}/`);
   },
 
+  async getProblemNeighbors(slug, lesson) {
+    return await request(`/problems/${slug}/neighbors/${lesson ? `?lesson=${encodeURIComponent(lesson)}` : ""}`);
+  },
+
   async runCode(slug, code, customInput, language = "python3") {
     return await request(`/problems/${slug}/run/`, {
       method: "POST",
@@ -317,6 +347,7 @@ export const api = {
     });
     if (typeof window !== "undefined" && data.access) {
       localStorage.setItem("access_token", data.access);
+      if (data.refresh) localStorage.setItem("refresh_token", data.refresh);
       notifyAuthChanged();
     }
     return data;
