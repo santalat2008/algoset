@@ -355,6 +355,20 @@ export const api = {
     });
   },
 
+  async requestPasswordReset(email) {
+    return await request("/auth/password-reset/", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  async confirmPasswordReset(uid, token, password) {
+    return await request("/auth/password-reset/confirm/", {
+      method: "POST",
+      body: JSON.stringify({ uid, token, password }),
+    });
+  },
+
   async resendVerification(email) {
     return await request("/auth/resend-verification/", {
       method: "POST",

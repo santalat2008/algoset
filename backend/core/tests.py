@@ -1,4 +1,8 @@
 import io
+import re
+from urllib.parse import parse_qs, urlsplit
+from django.core import mail
+from django.core.cache import cache
 import json
 import zipfile
 from datetime import timedelta
@@ -1812,3 +1816,57 @@ class UsernameRulesTests(APITestCase):
         self.assertEqual(self.client.patch(url, {"username": "new_name"}).status_code, 200)
         legacy.refresh_from_db()
         self.assertEqual(legacy.username, "new_name")
+
+
+class PasswordResetTests(APITestCase):
+    def setUp(self):
+        cache.clear()  # throttle counters
+        self.user = User.objects.create_user(username="ali", email="ali@example.com", password="oldpass123")
+
+    def request_link(self, email):
+        return self.client.post(reverse("password-reset"), {"email": email})
+
+    def link_params(self):
+        url = re.search(r"https?://\S+/reset-password\?\S+", mail.outbox[-1].body).group(0)
+        query = parse_qs(urlsplit(url).query)
+        return {"uid": query["uid"][0], "token": query["token"][0]}
+
+    def confirm(self, **data):
+        return self.client.post(reverse("password-reset-confirm"), data)
+
+    def test_link_sets_new_password_once_and_verifies_email(self):
+        self.assertEqual(self.request_link("ALI@example.com").status_code, 200)
+        params = self.link_params()
+        self.assertIn("ali", mail.outbox[0].body)
+
+        self.assertEqual(self.confirm(**params, password="newpass456").status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("newpass456"))
+        self.assertTrue(self.user.is_email_verified)
+        login = self.client.post(reverse("login"), {"username": "ali", "password": "newpass456"})
+        self.assertEqual(login.status_code, 200)
+
+        self.assertEqual(self.confirm(**params, password="another789").status_code, 400)
+
+    def test_unknown_email_gets_same_answer_and_no_mail(self):
+        known = self.request_link("ali@example.com")
+        mail.outbox.clear()
+        unknown = self.request_link("nobody@example.com")
+        self.assertEqual(unknown.data, known.data)
+        self.assertEqual(unknown.status_code, 200)
+        self.assertEqual(mail.outbox, [])
+
+    def test_bad_token_uid_and_short_password_are_refused(self):
+        self.request_link("ali@example.com")
+        params = self.link_params()
+        self.assertEqual(self.confirm(uid=params["uid"], token="bad-token", password="newpass456").status_code, 400)
+        self.assertEqual(self.confirm(uid="%%%", token=params["token"], password="newpass456").status_code, 400)
+        self.assertEqual(self.confirm(**params, password="123").status_code, 400)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("oldpass123"))
+
+    def test_expired_link_is_refused(self):
+        self.request_link("ali@example.com")
+        params = self.link_params()
+        with self.settings(PASSWORD_RESET_TIMEOUT=-1):
+            self.assertEqual(self.confirm(**params, password="newpass456").status_code, 400)

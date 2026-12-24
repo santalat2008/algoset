@@ -5,7 +5,10 @@ import zipfile
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -69,6 +72,26 @@ def send_verification_email(user: User) -> bool:
         return True
     except Exception as e:
         logger.error(f"Failed to send verification email to {user.email}: {e}")
+        return False
+
+
+def send_password_reset_email(user: User) -> bool:
+    frontend_url = getattr(settings, "FRONTEND_URL", "https://algoset.study")
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    reset_url = f"{frontend_url}/reset-password?uid={uid}&token={token}"
+    message = (
+        f"Salom {user.username}!\n\n"
+        f"AlgoSet hisobingiz uchun parolni tiklash so'raldi.\n"
+        f"Foydalanuvchi nomingiz: {user.username}\n\n"
+        f"Yangi parol o'rnatish uchun havolani oching (1 soat amal qiladi):\n{reset_url}\n\n"
+        f"Agar buni siz so'ramagan bo'lsangiz, bu xatga e'tibor bermang."
+    )
+    try:
+        send_mail("AlgoSet: parolni tiklash", message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send password reset email to user {user.pk}: {e}")
         return False
 
 

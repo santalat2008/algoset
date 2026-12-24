@@ -204,6 +204,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
               </div>
             </div>
 
+            {isLogin && (
+              <div className="text-right -mt-2">
+                <a href="/forgot-password" onClick={onClose} className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                  Parolni unutdingizmi?
+                </a>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}

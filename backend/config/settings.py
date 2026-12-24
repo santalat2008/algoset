@@ -182,6 +182,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = "core.User"
 
+PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links expire after one hour
+
 # ------------------------------------------------------------------------------
 # Internationalization
 # ------------------------------------------------------------------------------
@@ -295,6 +297,7 @@ REST_FRAMEWORK = {
         "user": os.environ.get("THROTTLE_USER_RATE", "600/minute"),
         "auth": os.environ.get("THROTTLE_AUTH_RATE", "30/minute"),
         "execution": os.environ.get("THROTTLE_EXECUTION_RATE", "120/minute"),
+        "password_reset": os.environ.get("THROTTLE_PASSWORD_RESET_RATE", "10/hour"),
     },
 }
 

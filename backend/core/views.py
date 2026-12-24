@@ -1,10 +1,12 @@
 import hashlib
 import re
 from datetime import timedelta
+from django.contrib.auth.tokens import default_token_generator
 from django.db import transaction
 from django.db.models import Q, F, Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.http import urlsafe_base64_decode
 from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
@@ -17,6 +19,11 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 class AuthRateThrottle(AnonRateThrottle):
     scope = "auth"
+
+
+class PasswordResetThrottle(AnonRateThrottle):
+    # Each request can send an email, so this is stricter than the other auth calls.
+    scope = "password_reset"
 
 
 class ExecutionRateThrottle(UserRateThrottle):
@@ -80,6 +87,7 @@ from .serializers import (
 )
 from .services import (
     send_verification_email,
+    send_password_reset_email,
     update_contest_ratings,
     record_user_activity,
     generate_starter_templates,
@@ -122,6 +130,53 @@ class RegisterView(generics.CreateAPIView):
 class AlgoSetLoginView(TokenObtainPairView):
     serializer_class = AlgoSetTokenObtainPairSerializer
     throttle_classes = [AuthRateThrottle]
+
+
+class PasswordResetRequestView(APIView):
+    """Email a reset link. The answer is the same whether or not the account exists."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PasswordResetThrottle]
+
+    def post(self, request):
+        email = str(request.data.get("email") or "").strip()
+        if not email:
+            return Response({"detail": "Email manzili kiritilishi shart."}, status=status.HTTP_400_BAD_REQUEST)
+        for user in User.objects.filter(email__iexact=email, is_active=True):
+            if user.has_usable_password():
+                send_password_reset_email(user)
+        return Response({"detail": "Agar bu email ro'yxatdan o'tgan bo'lsa, parolni tiklash havolasi yuborildi."})
+
+
+class PasswordResetConfirmView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        uid = str(request.data.get("uid") or "")
+        token = str(request.data.get("token") or "")
+        password = str(request.data.get("password") or "")
+        try:
+            user = User.objects.get(pk=urlsafe_base64_decode(uid).decode(), is_active=True)
+        except (User.DoesNotExist, ValueError, OverflowError):
+            user = None
+        if user is None or not default_token_generator.check_token(user, token):
+            return Response(
+                {"detail": "Havola yaroqsiz yoki muddati o'tgan. Yangi havola so'rang."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(password) < 6:
+            return Response(
+                {"detail": "Parol uzunligi kamida 6 ta belgidan iborat bo'lishi kerak."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user.set_password(password)
+        # Opening the emailed link proves the address belongs to them.
+        user.is_email_verified = True
+        user.save(update_fields=["password", "is_email_verified"])
+        return Response({"detail": "Parol yangilandi.", "username": user.username})
 
 
 class VerifyEmailView(APIView):
