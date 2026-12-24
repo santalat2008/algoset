@@ -1,10 +1,3 @@
-"""Judge0 executor (https://github.com/judge0/judge0, self-hosted).
-
-User programs run inside Judge0's isolate sandboxes: no network, CPU/wall
-time limits, memory limit, process limit and a throwaway filesystem. This
-module only talks HTTP to Judge0; it never executes code itself.
-"""
-
 import base64
 import logging
 import time
@@ -18,30 +11,26 @@ from .executors import ExecCase, Executor, RunResult
 logger = logging.getLogger(__name__)
 
 DEFAULT_LANGUAGE_IDS = {
-    "python3": 71,      # Python 3.8.1
-    "cpp": 54,          # C++ (GCC 9.2.0)
-    "java": 62,         # Java (OpenJDK 13.0.1)
-    "javascript": 63,   # JavaScript (Node.js 12.14.0)
+    "python3": 71,
+    "cpp": 54,
+    "java": 62,
+    "javascript": 63,
 }
 
-# Judge0 status ids
 IN_QUEUE, PROCESSING = 1, 2
 ACCEPTED, WRONG_ANSWER, TLE, COMPILE_ERROR = 3, 4, 5, 6
-RUNTIME_IDS = {7, 8, 9, 10, 11, 12}   # SIGSEGV, SIGXFSZ, SIGFPE, SIGABRT, NZEC, Other
-INTERNAL_IDS = {13, 14}               # Internal Error, Exec Format Error
+RUNTIME_IDS = {7, 8, 9, 10, 11, 12}
+INTERNAL_IDS = {13, 14}
 
 BATCH_SIZE = 20
 
-# With Judge0's per-process limits (no cgroups; docker-compose.judge0.yml) memory_limit
-# caps address space, not resident memory. The JVM and V8 cannot start below this;
-# their real usage is capped by the heap flags in judge0/seeds.rb instead.
 ADDRESS_SPACE_FLOOR_KB = {"java": 512 * 1024, "javascript": 512 * 1024}
 
 OUT_OF_MEMORY_MARKERS = ("MemoryError", "java.lang.OutOfMemoryError", "heap out of memory", "std::bad_alloc")
 
 
 class Judge0Error(executors.TransientExecutorError):
-    """Judge0 could not be reached or did not finish in time (retryable)."""
+    pass
 
 
 def _b64(text: str) -> str:
@@ -65,9 +54,8 @@ class Judge0Executor(Executor):
         self.language_ids = {**DEFAULT_LANGUAGE_IDS, **(language_ids or {})}
         headers = {"Content-Type": "application/json"}
         if auth_token:
-            headers["X-Auth-Token"] = auth_token  # self-hosted Judge0 (AUTHN_TOKEN)
+            headers["X-Auth-Token"] = auth_token
         if rapidapi_key:
-            # Hosted Judge0 CE on RapidAPI, e.g. JUDGE0_URL=https://judge0-ce.p.rapidapi.com
             headers["X-RapidAPI-Key"] = rapidapi_key
             headers["X-RapidAPI-Host"] = httpx.URL(self.base_url).host
         self.client = httpx.Client(base_url=self.base_url, headers=headers, timeout=15.0, transport=transport)
@@ -83,7 +71,6 @@ class Judge0Executor(Executor):
             per_process_limits=getattr(settings, "JUDGE0_PER_PROCESS_LIMITS", False),
         )
 
-    # ------------------------------------------------------------------
     def run(self, source: str, language: str, cases: list[ExecCase]) -> list[RunResult]:
         if language not in self.language_ids:
             return [RunResult(status=executors.COMPILE_ERROR, message=f"Unsupported language: {language}") for _ in cases]

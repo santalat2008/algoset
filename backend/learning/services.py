@@ -1,5 +1,3 @@
-"""Gating and points. Every rule about locking, completion and points lives here."""
-
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -22,7 +20,6 @@ def points_for_difficulty(difficulty: str) -> int:
 
 
 def points_for_external(rating: int | None, difficulty: str = "") -> int:
-    """External problems: Codeforces rating / 100 (800 -> 8, 1500 -> 15), else the difficulty table."""
     if rating:
         return max(5, int(rating) // 100)
     return points_for_difficulty(difficulty or "Easy")
@@ -31,10 +28,6 @@ def points_for_external(rating: int | None, difficulty: str = "") -> int:
 def bypasses_gating(user) -> bool:
     return bool(user and user.is_authenticated and getattr(user, "role", "") in ("admin", "superadmin"))
 
-
-# ---------------------------------------------------------------------------
-# Ordering and state
-# ---------------------------------------------------------------------------
 
 def ordered_lessons(track: Track) -> list[Lesson]:
     return list(
@@ -63,7 +56,6 @@ def is_track_unlocked(user, track: Track) -> bool:
 
 
 def lesson_states(user, track: Track, lessons: list[Lesson] | None = None) -> dict[int, str]:
-    """Map lesson id -> locked / unlocked / completed for the whole track."""
     lessons = lessons if lessons is not None else ordered_lessons(track)
     completed = _completed_ids(user, [l.id for l in lessons])
     bypass = bypasses_gating(user)
@@ -115,10 +107,6 @@ def lock_reason(user, lesson: Lesson) -> LockReason:
     )
 
 
-# ---------------------------------------------------------------------------
-# Problems inside lessons
-# ---------------------------------------------------------------------------
-
 def solved_problem_ids(user) -> set[int]:
     if not (user and user.is_authenticated):
         return set()
@@ -132,7 +120,6 @@ def solved_external_ids(user) -> set[int]:
 
 
 def required_progress(user, lesson: Lesson) -> tuple[int, int]:
-    """(solved required, total required) for a lesson."""
     links = list(lesson.lesson_problems.filter(is_required=True))
     solved_int, solved_ext = solved_problem_ids(user), solved_external_ids(user)
     done = sum(1 for lp in links if (lp.problem_id in solved_int if lp.problem_id else lp.external_problem_id in solved_ext))
@@ -140,7 +127,6 @@ def required_progress(user, lesson: Lesson) -> tuple[int, int]:
 
 
 def can_access_problem(user, problem) -> bool:
-    """Problems that belong to lessons are reachable only through an unlocked lesson."""
     if bypasses_gating(user):
         return True
     if user and user.is_authenticated and problem.author_id == user.id:
@@ -151,12 +137,7 @@ def can_access_problem(user, problem) -> bool:
     return any(lesson_state(user, lesson) != LOCKED for lesson in lessons)
 
 
-# ---------------------------------------------------------------------------
-# Progress mutations
-# ---------------------------------------------------------------------------
-
 def evaluate_completion(user, lesson: Lesson) -> bool:
-    """Mark the lesson completed if it was read and all required problems are solved. Never un-completes."""
     state, _ = UserLessonState.objects.get_or_create(user=user, lesson=lesson)
     if state.completed_at:
         return True
@@ -194,7 +175,6 @@ def _reevaluate_lessons(user, links) -> None:
 
 
 def record_internal_solve(user, problem) -> Solve | None:
-    """Called after an Accepted verdict. Returns the new Solve, or None if it was already solved."""
     try:
         with transaction.atomic():
             solve = Solve.objects.create(user=user, problem=problem, points=points_for_difficulty(problem.difficulty))
@@ -206,7 +186,6 @@ def record_internal_solve(user, problem) -> Solve | None:
 
 
 def record_external_solve(user, external_problem) -> Solve | None:
-    """Called when a platform API confirms an accepted solution."""
     try:
         with transaction.atomic():
             solve = Solve.objects.create(

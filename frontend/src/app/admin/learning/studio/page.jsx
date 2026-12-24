@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { BookOpen, ExternalLink } from "lucide-react";
 
-// The React learning studio is frozen. Lessons and problems live as Markdown/TOML in content/uz
-// and are imported with `python manage.py import_content`; quick fixes go through Django Admin.
 const ADMIN_URL = `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/api\/?$/, "")}/admin/`;
 
 export default function LearningStudioFrozen() {

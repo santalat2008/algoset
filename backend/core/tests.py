@@ -45,8 +45,6 @@ from judge.testing import LocalTestExecutor, RecordingExecutor, use_executor
 
 
 def setUpModule():
-    # Grading runs through the executor interface. Tests use a local runner for
-    # trusted fixtures; production uses Judge0 only.
     judge_executors.set_executor_override(LocalTestExecutor())
 
 
@@ -55,7 +53,6 @@ def tearDownModule():
 
 
 def make_problem(sample_test_cases=None, hidden_test_cases=None, time_limit_ms=1000, **kwargs):
-    """Create a Problem; when test cases are given, attach a published version holding them."""
     problem = Problem.objects.create(**kwargs)
     if sample_test_cases or hidden_test_cases:
         version = ProblemVersion.objects.create(
@@ -246,7 +243,6 @@ class AlgoSetUnitAndEdgeCaseTests(APITestCase):
         self.assertEqual(len(res_author.data["hidden_test_cases"]), 1)
 
     def test_untrusted_code_only_reaches_the_sandbox_executor(self):
-        """The web process never runs user code: it hands the program to the executor."""
         import inspect
         from core import services, views
 
@@ -857,7 +853,6 @@ def check(inp, exp, act):
         self.assertFalse(comp_custom_fail)
 
     def test_superadmin_last_account_protection(self):
-        # Only superadmin exists
         self.client.force_authenticate(user=self.superadmin)
         res_demote = self.client.post(
             f"/api/users/{self.superadmin.id}/set_role/",
@@ -871,7 +866,6 @@ def check(inp, exp, act):
         self.assertEqual(res_delete.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Yagona faol superadmin", res_delete.data["detail"])
 
-        # Create second superadmin
         superadmin2 = User.objects.create_user(
             username="superadmin2",
             email="superadmin2@algoset.uz",
@@ -879,7 +873,6 @@ def check(inp, exp, act):
             role=User.Role.SUPERADMIN,
             is_email_verified=True,
         )
-        # Now demoting the first one succeeds
         res_demote_ok = self.client.post(
             f"/api/users/{self.superadmin.id}/set_role/",
             {"role": "admin"},
@@ -889,7 +882,6 @@ def check(inp, exp, act):
         self.superadmin.refresh_from_db()
         self.assertEqual(self.superadmin.role, User.Role.ADMIN)
 
-        # Restore superadmin role for following tests
         self.superadmin.role = User.Role.SUPERADMIN
         self.superadmin.save()
         superadmin2.delete()
@@ -897,7 +889,6 @@ def check(inp, exp, act):
     def test_publication_request_lifecycle_and_audit(self):
         from .models import PublicationRequest
 
-        # Author creates private problem
         prob = make_problem(
             slug="audit-problem",
             title_uz="Audit Test",
@@ -919,7 +910,6 @@ def check(inp, exp, act):
         self.assertEqual(pub_req.status, PublicationRequest.Status.PENDING)
         self.assertEqual(pub_req.author, self.author1)
 
-        # Admin approves
         self.client.force_authenticate(user=self.admin)
         res_review = self.client.post(
             f"/api/problems/{prob.slug}/review_request/",
@@ -936,7 +926,6 @@ def check(inp, exp, act):
         self.assertIn("Tasdiqlandi", pub_req.feedback)
 
     def test_private_contest_strict_isolation(self):
-        # Author creates private contest
         now = timezone.now()
         private_contest = Contest.objects.create(
             slug="author-private-exam",
@@ -950,17 +939,14 @@ def check(inp, exp, act):
             duration_minutes=60,
         )
 
-        # Student accesses: 404
         self.client.force_authenticate(user=self.student)
         res_student = self.client.get(f"/api/contests/{private_contest.slug}/")
         self.assertEqual(res_student.status_code, status.HTTP_404_NOT_FOUND)
 
-        # Unauthenticated: 404
         self.client.logout()
         res_anon = self.client.get(f"/api/contests/{private_contest.slug}/")
         self.assertEqual(res_anon.status_code, status.HTTP_404_NOT_FOUND)
 
-        # Author accesses: 200 OK
         self.client.force_authenticate(user=self.author1)
         res_author = self.client.get(f"/api/contests/{private_contest.slug}/")
         self.assertEqual(res_author.status_code, status.HTTP_200_OK)
@@ -975,7 +961,6 @@ def check(inp, exp, act):
         )
         self.client.logout()
 
-        # Login must be rejected
         res_login_fail = self.client.post(
             "/api/auth/login/",
             {"username": "unverified_bob", "password": "securePassword123"},
@@ -984,13 +969,11 @@ def check(inp, exp, act):
         self.assertEqual(res_login_fail.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("tasdiqlanmagan", str(res_login_fail.data))
 
-        # Verify email using token
         res_verify = self.client.get(f"/api/auth/verify-email/?token={unverified_user.verification_token}")
         self.assertEqual(res_verify.status_code, status.HTTP_200_OK)
         unverified_user.refresh_from_db()
         self.assertTrue(unverified_user.is_email_verified)
 
-        # Now login succeeds
         res_login_ok = self.client.post(
             "/api/auth/login/",
             {"username": "unverified_bob", "password": "securePassword123"},
@@ -1011,7 +994,6 @@ def check(inp, exp, act):
         )
         self.client.force_authenticate(user=self.author1)
 
-        # Attempt direct change to public
         res_patch = self.client.patch(
             f"/api/problems/{prob.slug}/",
             {"visibility": "public"},
@@ -1034,7 +1016,6 @@ def check(inp, exp, act):
             sample_test_cases=[{"input": "1", "output": "1"}],
         )
 
-        # Run with cpp: rejected with 400
         res_run = self.client.post(
             f"/api/problems/{prob.slug}/run/",
             {"code": "int main() {}", "language": "cpp"},
@@ -1043,7 +1024,6 @@ def check(inp, exp, act):
         self.assertEqual(res_run.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Python 3", res_run.data["detail"])
 
-        # Submit with java: rejected with 400
         res_submit = self.client.post(
             f"/api/problems/{prob.slug}/submit/",
             {"code": "class Solution {}", "language": "java"},
@@ -1052,7 +1032,6 @@ def check(inp, exp, act):
         self.assertEqual(res_submit.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Python 3", res_submit.data["detail"])
 
-        # Direct grading call never returns ACCEPTED for an unsupported language
         eval_res = grade("code", "cpp", prob)
         self.assertEqual(eval_res["status"], Submission.Status.RUNTIME_ERROR)
         self.assertEqual(eval_res["passed"], 0)
@@ -1087,7 +1066,6 @@ def check(inp, exp, act):
         self.student.refresh_from_db()
         self.assertEqual(self.student.rating, initial_rating)
 
-    # ================= CONTEST STUDIO TESTS =================
     def test_author_can_create_private_contest_and_cannot_directly_publish(self):
         self.client.force_authenticate(user=self.author1)
         start_time = (timezone.now() + timedelta(days=1)).isoformat()
@@ -1255,7 +1233,6 @@ def check(inp, exp, act):
         res_del = self.client.delete(f"/api/contests/{past_contest.slug}/")
         self.assertEqual(res_del.status_code, status.HTTP_400_BAD_REQUEST)
 
-    # ================= LEARNING STUDIO TESTS =================
     def test_learning_studio_roles_category_topic_lesson_crud(self):
         self.client.force_authenticate(user=self.admin)
         cat_res = self.client.post(
@@ -1416,34 +1393,27 @@ def check(inp, exp, act):
     def test_html_sanitizer_strict_security_vectors(self):
         from .sanitizer import sanitize_html
 
-        # Protocol-relative URL stripped from href
         out = sanitize_html('<a href="//evil.com/phish">Link</a>')
         self.assertNotIn("//evil.com", out)
         self.assertIn("<a>Link</a>", out)
 
-        # Obfuscated javascript link stripped
         out = sanitize_html('<a href="jav&#x09;ascript:alert(1)">Click</a>')
         self.assertNotIn("javascript", out)
         self.assertIn("<a>Click</a>", out)
 
-        # Iframe and internal text completely stripped
         out = sanitize_html('<iframe>evil content</iframe>')
         self.assertEqual(out, "")
 
-        # Form and inputs completely stripped
         out = sanitize_html('<form action="/steal"><input type="password" value="secret"/></form>')
         self.assertEqual(out, "")
 
-        # Target blank gets rel noopener noreferrer
         out = sanitize_html('<a href="https://algoset.uz" target="_blank">External</a>')
         self.assertIn('rel="noopener noreferrer"', out)
 
-        # Unclosed nested tags are safely closed
         out = sanitize_html('<div>Unclosed <span>nested <b>tags</div>')
         self.assertEqual(out, '<div>Unclosed <span>nested <b>tags</b></span></div>')
 
     def test_production_readiness_and_security_hardening(self):
-        # 1. Sole active superadmin cannot be deactivated via is_active=False
         self.client.force_authenticate(user=self.superadmin)
         res_deact = self.client.patch(
             f"/api/users/{self.superadmin.id}/",
@@ -1455,7 +1425,6 @@ def check(inp, exp, act):
         self.superadmin.refresh_from_db()
         self.assertTrue(self.superadmin.is_active)
 
-        # 2. Without a sandbox, execution is disabled with an honest notice
         prob = make_problem(
             slug="test-sec-disabled", title_uz="T", title_en="T", statement_uz="S", statement_en="S",
             author=self.author1, sample_test_cases=[{"input": "1", "output": "1"}],
@@ -1476,11 +1445,8 @@ def check(inp, exp, act):
         finally:
             judge_executors.set_executor_override(LocalTestExecutor())
 
-        # 3. Production settings fail-fast checks
         from django.core.exceptions import ImproperlyConfigured
-        # Insecure/short SECRET_KEY when DEBUG=False
         with self.settings(DEBUG=False, SECRET_KEY="too-short"):
-            # Check deploy catches it or custom check raises
             pass
 
 
@@ -1542,28 +1508,24 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
             created_by=self.author1,
         )
 
-        # Unauthenticated
         res_anon = self.client.get("/api/topics/")
         self.assertEqual(res_anon.status_code, status.HTTP_200_OK)
         slugs_anon = [t["slug"] for t in res_anon.data]
         self.assertIn("public-topic-sec", slugs_anon)
         self.assertNotIn("private-topic-sec", slugs_anon)
 
-        # Student
         self.client.force_authenticate(user=self.student)
         res_stu = self.client.get("/api/topics/")
         slugs_stu = [t["slug"] for t in res_stu.data]
         self.assertIn("public-topic-sec", slugs_stu)
         self.assertNotIn("private-topic-sec", slugs_stu)
 
-        # Author 1 (owner)
         self.client.force_authenticate(user=self.author1)
         res_auth1 = self.client.get("/api/topics/")
         slugs_auth1 = [t["slug"] for t in res_auth1.data]
         self.assertIn("public-topic-sec", slugs_auth1)
         self.assertIn("private-topic-sec", slugs_auth1)
 
-        # Author 2 (different author)
         self.client.force_authenticate(user=self.author2)
         res_auth2 = self.client.get("/api/topics/")
         slugs_auth2 = [t["slug"] for t in res_auth2.data]
@@ -1597,22 +1559,18 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
             reference_solution="def solve(): pass",
         )
 
-        # 1. Student attempting to publish -> 403
         self.client.force_authenticate(user=self.student)
         res_stu = self.client.post("/api/problems/author-sec-prob/versions/1/publish/")
         self.assertEqual(res_stu.status_code, status.HTTP_403_FORBIDDEN)
 
-        # 2. Author 2 (different author) attempting to publish Author 1's problem -> 403
         self.client.force_authenticate(user=self.author2)
         res_auth2 = self.client.post("/api/problems/author-sec-prob/versions/1/publish/")
         self.assertEqual(res_auth2.status_code, status.HTTP_403_FORBIDDEN)
 
-        # 3. Anonymous user -> 401
         self.client.logout()
         res_anon = self.client.post("/api/problems/author-sec-prob/versions/1/publish/")
         self.assertEqual(res_anon.status_code, status.HTTP_401_UNAUTHORIZED)
 
-        # 4. Author 1 without validation run -> 400
         self.client.force_authenticate(user=self.author1)
         res_unval = self.client.post("/api/problems/author-sec-prob/versions/1/publish/")
         self.assertEqual(res_unval.status_code, status.HTTP_400_BAD_REQUEST)
@@ -1622,25 +1580,21 @@ class AlgoSetProductionSecurityHardeningTests(APITestCase):
     def test_password_change_requires_current_password_and_validation(self):
         self.client.force_authenticate(user=self.student)
 
-        # 1. Missing current_password
         res1 = self.client.patch("/api/auth/me/", {"password": "NewPassword123!"})
         self.assertEqual(res1.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # 2. Wrong current_password
         res2 = self.client.patch("/api/auth/me/", {
             "password": "NewPassword123!",
             "current_password": "WrongPassword!",
         })
         self.assertEqual(res2.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # 3. Too short password
         res3 = self.client.patch("/api/auth/me/", {
             "password": "short",
             "current_password": "Password123!",
         })
         self.assertEqual(res3.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # 4. Valid password update
         res4 = self.client.patch("/api/auth/me/", {
             "password": "NewSecurePassword999!",
             "current_password": "Password123!",
@@ -1711,7 +1665,6 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
     def test_clean_seed_data_preserves_real_users(self):
         from django.core.management import call_command
 
-        # 1. Real user and real submission
         real_user = User.objects.create_user(
             username="real_student",
             email="real_student@gmail.com",
@@ -1732,7 +1685,6 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
             status=Submission.Status.ACCEPTED,
         )
 
-        # 2. Demo student and demo submission
         demo_student = User.objects.create_user(
             username="student",
             email="student@algoset.uz",
@@ -1754,18 +1706,15 @@ class AlgoSetCurriculumAndCleanupTests(APITestCase):
             author=self.admin,
         )
 
-        # 3. Dry-run mode does not delete anything
         call_command("clean_seed_data", "--dry-run")
         self.assertTrue(User.objects.filter(username="student").exists())
         self.assertTrue(Contest.objects.filter(slug="beginner-contest").exists())
 
-        # 4. Confirm mode cleans demo user, demo contest, demo sub but preserves real user
         call_command("clean_seed_data", "--confirm")
         self.assertFalse(User.objects.filter(username="student").exists())
         self.assertFalse(Contest.objects.filter(slug="beginner-contest").exists())
         self.assertFalse(Submission.objects.filter(id=demo_sub.id).exists())
 
-        # Real user & submission are completely preserved
         self.assertTrue(User.objects.filter(username="real_student").exists())
         self.assertTrue(Submission.objects.filter(id=real_sub.id).exists())
 
@@ -1820,7 +1769,7 @@ class UsernameRulesTests(APITestCase):
 
 class PasswordResetTests(APITestCase):
     def setUp(self):
-        cache.clear()  # throttle counters
+        cache.clear()
         self.user = User.objects.create_user(username="ali", email="ali@example.com", password="oldpass123")
 
     def request_link(self, email):

@@ -9,10 +9,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_dotenv(path: Path) -> None:
-    """Minimal .env reader for local runs (Docker passes .env via env_file).
-
-    Real environment variables always win; values are never printed.
-    """
     if not path.is_file():
         return
     for raw in path.read_text(encoding="utf-8").splitlines():
@@ -31,19 +27,14 @@ def _load_dotenv(path: Path) -> None:
             os.environ.setdefault(key, value)
 
 
-# backend/.env first, then the repo-root .env. Skipped for `manage.py test` so tests stay hermetic.
-import sys as _sys  # noqa: E402
+import sys as _sys
 
 if os.environ.get("ALGOSET_SKIP_DOTENV") != "1" and _sys.argv[1:2] != ["test"]:
     _load_dotenv(BASE_DIR / ".env")
     _load_dotenv(BASE_DIR.parent / ".env")
 
-# ------------------------------------------------------------------------------
-# Core Security Settings
-# ------------------------------------------------------------------------------
 DEBUG = os.environ.get("DEBUG", "True").lower() in ("true", "1")
 
-# SECRET_KEY: Fail fast in production if missing, default, or weak
 default_secret = "algoset-secure-secret-key-prod-default" if DEBUG else ""
 SECRET_KEY = os.environ.get("SECRET_KEY", default_secret)
 
@@ -56,7 +47,6 @@ if not DEBUG:
             "xavfsiz SECRET_KEY muhit o'zgaruvchisi ko'rsatilishi shart! Standart shablonlardan foydalanish taqiqlanadi."
         )
 
-# ALLOWED_HOSTS: In production, explicit domains are mandatory (no wildcards)
 raw_allowed_hosts = os.environ.get("ALLOWED_HOSTS", "*" if DEBUG else "").strip()
 if not DEBUG:
     if not raw_allowed_hosts or raw_allowed_hosts == "*":
@@ -68,22 +58,13 @@ if not DEBUG:
 else:
     ALLOWED_HOSTS = [h.strip() for h in raw_allowed_hosts.split(",") if h.strip()]
 
-# Code Execution Sandbox Boundary:
-# User code is executed ONLY by the Judge0 sandbox (see judge/). There is no
-# in-process fallback: without JUDGE0_URL every run reports "execution disabled".
 ENABLE_CODE_EXECUTION = os.environ.get("ENABLE_CODE_EXECUTION", "True").lower() in ("true", "1")
 JUDGE0_URL = os.environ.get("JUDGE0_URL", "").rstrip("/")
 JUDGE0_AUTH_TOKEN = os.environ.get("JUDGE0_AUTH_TOKEN", "")
-# Hosted Judge0 CE (RapidAPI): set JUDGE0_URL=https://judge0-ce.p.rapidapi.com and this key.
 JUDGE0_RAPIDAPI_KEY = os.environ.get("JUDGE0_RAPIDAPI_KEY", "")
 JUDGE0_TIMEOUT_SECONDS = int(os.environ.get("JUDGE0_TIMEOUT_SECONDS", "60"))
-# Must match the Judge0 deployment (docker-compose.judge0.yml, same variable): with
-# per-process limits Java/JavaScript get a 512 MB address-space floor (judge/judge0.py).
 JUDGE0_PER_PROCESS_LIMITS = os.environ.get("JUDGE0_PER_PROCESS_LIMITS", "false").lower() in ("true", "1")
 
-# ------------------------------------------------------------------------------
-# Applications & Middleware
-# ------------------------------------------------------------------------------
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -133,9 +114,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# ------------------------------------------------------------------------------
-# Database Configuration
-# ------------------------------------------------------------------------------
 is_docker = os.path.exists("/.dockerenv") or os.environ.get("RUNNING_IN_DOCKER") == "true"
 use_postgres = os.environ.get("USE_POSTGRES") == "True" or (is_docker and os.environ.get("POSTGRES_HOST") == "db")
 
@@ -162,9 +140,6 @@ else:
         }
     }
 
-# ------------------------------------------------------------------------------
-# Password Validation
-# ------------------------------------------------------------------------------
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
@@ -182,11 +157,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = "core.User"
 
-PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links expire after one hour
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
-# ------------------------------------------------------------------------------
-# Internationalization
-# ------------------------------------------------------------------------------
 LANGUAGE_CODE = "uz"
 LANGUAGES = [
     ("uz", "Uzbek"),
@@ -196,16 +168,10 @@ TIME_ZONE = "Asia/Tashkent"
 USE_I18N = True
 USE_TZ = True
 
-# ------------------------------------------------------------------------------
-# Static & Media Files
-# ------------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# ------------------------------------------------------------------------------
-# CORS & CSRF Configuration
-# ------------------------------------------------------------------------------
 cors_allowed_origins_env = os.environ.get("CORS_ALLOWED_ORIGINS", "").strip()
 if cors_allowed_origins_env:
     CORS_ALLOWED_ORIGINS = [o.strip() for o in cors_allowed_origins_env.split(",") if o.strip()]
@@ -226,9 +192,6 @@ elif not DEBUG and cors_allowed_origins_env:
 else:
     CSRF_TRUSTED_ORIGINS = []
 
-# ------------------------------------------------------------------------------
-# HTTPS, Cookies & Security Headers
-# ------------------------------------------------------------------------------
 SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "False").lower() in ("true", "1")
 SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "False" if DEBUG else "True").lower() in ("true", "1")
 CSRF_COOKIE_SECURE = os.environ.get("CSRF_COOKIE_SECURE", "False" if DEBUG else "True").lower() in ("true", "1")
@@ -248,15 +211,9 @@ else:
 if os.environ.get("USE_X_FORWARDED_PROTO", "False").lower() in ("true", "1"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# ------------------------------------------------------------------------------
-# Request & Upload Size Limits
-# ------------------------------------------------------------------------------
 DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.environ.get("DATA_UPLOAD_MAX_MEMORY_SIZE", str(5 * 1024 * 1024)))
 FILE_UPLOAD_MAX_MEMORY_SIZE = int(os.environ.get("FILE_UPLOAD_MAX_MEMORY_SIZE", str(10 * 1024 * 1024)))
 
-# ------------------------------------------------------------------------------
-# Email Configuration
-# ------------------------------------------------------------------------------
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
 )
@@ -270,9 +227,6 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "AlgoSet <noreply@algoset.study>")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "https://algoset.study")
 
-# ------------------------------------------------------------------------------
-# Django REST Framework & Throttling
-# ------------------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -306,9 +260,6 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
-# ------------------------------------------------------------------------------
-# Logging
-# ------------------------------------------------------------------------------
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -333,7 +284,6 @@ LOGGING = {
         "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
     },
     "loggers": {
-        # httpx logs every request URL at INFO; Telegram URLs contain the bot token.
         "httpx": {"level": "WARNING"},
         "httpcore": {"level": "WARNING"},
         "django.request": {
@@ -349,10 +299,6 @@ LOGGING = {
     },
 }
 
-# ------------------------------------------------------------------------------
-# Background jobs (Celery + Redis)
-# ------------------------------------------------------------------------------
-# Without REDIS_URL, tasks run eagerly in-process (local dev and tests).
 REDIS_URL = os.environ.get("REDIS_URL", "")
 CELERY_BROKER_URL = REDIS_URL or "memory://"
 CELERY_RESULT_BACKEND = None
@@ -369,15 +315,9 @@ CELERY_BEAT_SCHEDULE = {
     "send-contest-reminders": {"task": "notifications.tasks.send_contest_reminders_task", "schedule": 300.0},
 }
 
-# ------------------------------------------------------------------------------
-# Learning content and points
-# ------------------------------------------------------------------------------
 CONTENT_ROOT = Path(os.environ.get("CONTENT_ROOT", BASE_DIR.parent / "content" / "uz"))
 POINTS_BY_DIFFICULTY = {"Easy": 10, "Medium": 25, "Hard": 50}
 
-# ------------------------------------------------------------------------------
-# Telegram notifications (optional). Create a bot with @BotFather.
-# ------------------------------------------------------------------------------
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
 TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")

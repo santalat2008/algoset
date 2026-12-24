@@ -30,8 +30,6 @@ from .sanitizer import sanitize_html
 
 
 class UserSerializer(serializers.ModelSerializer):
-    # Rules live in validate_username (shared with sign-up); the model field's own
-    # validators would reject saving any other field of a legacy user named with a space.
     username = serializers.CharField(max_length=150, required=False)
     level = serializers.IntegerField(read_only=True)
     level_name = serializers.CharField(read_only=True)
@@ -69,7 +67,6 @@ class UserSerializer(serializers.ModelSerializer):
         ]
 
     def validate_username(self, value):
-        # Admin edits go through this serializer; keep an unchanged legacy name as is.
         if self.instance is not None and value == self.instance.username:
             return value
         return validate_username(value, User, exclude_id=getattr(self.instance, "id", None))
@@ -77,7 +74,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 class AlgoSetTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
-        # People often remember their email rather than their username; accept either.
         name = attrs.get(self.username_field, "").strip()
         if "@" in name and not User.objects.filter(username=name).exists():
             matches = list(User.objects.filter(email__iexact=name)[:2])
@@ -371,7 +367,6 @@ class ProblemListSerializer(serializers.ModelSerializer):
         ]
 
     def get_course(self, obj):
-        """Lesson the problem belongs to (None for standalone problems); filled in by the list view."""
         placement = self.context.get("placement")
         if placement is None:
             return None
@@ -436,7 +431,6 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_execution_mode(self, obj) -> str:
-        """"function" problems are Python-only; "standard_io" ones accept every Judge0 language."""
         from judge.grading import active_version
 
         version = active_version(obj)
@@ -778,7 +772,6 @@ class ProblemAuthoringDetailSerializer(serializers.ModelSerializer):
 
 class ProblemAdminSerializer(serializers.ModelSerializer):
     tags = TagListField(required=False)
-    # Test data lives on ProblemVersion.TestCase rows; these fields write to the draft version.
     sample_test_cases = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
     hidden_test_cases = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
 
@@ -1040,7 +1033,6 @@ class ContestSerializer(serializers.ModelSerializer):
                     {"duration_minutes": "Musobaqa davomiyligi 10 daqiqadan 10080 daqiqagacha (7 kun) bo'lishi kerak."}
                 )
 
-        # Completed contest immutability
         if self.instance and (self.instance.status == "past" or self.instance.ratings_calculated):
             if "start_time" in attrs and attrs["start_time"] != self.instance.start_time:
                 raise serializers.ValidationError({"start_time": "Yakunlangan musobaqa boshlanish vaqtini o'zgartirib bo'lmaydi."})
@@ -1071,7 +1063,6 @@ class ContestSerializer(serializers.ModelSerializer):
             if existing.exists():
                 raise serializers.ValidationError({"slug": f"'{slug}' nomli musobaqa URL (slug) allaqachon mavjud."})
 
-        # Validate problem authorization
         request = self.context.get("request")
         user = getattr(request, "user", None)
         problems_to_check = attrs.get("problems")
@@ -1281,4 +1272,3 @@ class PublicationRequestSerializer(serializers.ModelSerializer):
         if obj.request_type == "lesson" and obj.lesson:
             return obj.lesson.slug
         return ""
-

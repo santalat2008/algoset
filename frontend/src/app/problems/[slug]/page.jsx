@@ -69,7 +69,6 @@ console.log(n);
 `,
 };
 
-// Keyed by slug so that moving to the next problem starts with a clean editor and results.
 export default function ProblemDetailPage() {
   const { slug } = useParams();
   return <ProblemView key={slug} slug={slug} />;
@@ -83,7 +82,6 @@ function ProblemView({ slug }) {
   const [testCaseTab, setTestCaseTab] = useState("cases");
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
   const [customInput, setCustomInput] = useState("");
-  // One editor buffer: in auto mode the language follows what is written in it.
   const [language, setLanguage] = useState("python3");
   const [autoLanguage, setAutoLanguage] = useState(true);
   const [code, setCode] = useState(STARTER_CODES.python3);
@@ -91,8 +89,6 @@ function ProblemView({ slug }) {
   const [mobileView, setMobileView] = useState("text");
   const lineNumbersRef = useRef(null);
   const [runResult, setRunResult] = useState(null);
-  // Running and submitting need an account: when signed out we ask to sign in,
-  // then carry on with the action the user clicked.
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -209,7 +205,6 @@ function ProblemView({ slug }) {
     }
   }, [activeTab, slug]);
 
-  // Keep what was typed, so a reload or a closed tab does not lose it.
   useEffect(() => {
     if (!draftReady) return;
     try {
@@ -239,7 +234,6 @@ function ProblemView({ slug }) {
       if (detected) setLanguage(detected);
       return;
     }
-    // An untouched template is swapped for the chosen language's one; own code is kept.
     const untouched = !code.trim() || code === starterFor(language);
     setAutoLanguage(false);
     setLanguage(choice);

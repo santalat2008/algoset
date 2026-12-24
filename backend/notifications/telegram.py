@@ -1,10 +1,3 @@
-"""Telegram Bot API adapter (https://core.telegram.org/bots/api).
-
-Needs TELEGRAM_BOT_TOKEN (from @BotFather). Without it the notifier is disabled and
-nothing is sent. The token is part of every Bot API URL, so it must never reach logs:
-errors are redacted here and httpx request logging is silenced in settings.LOGGING.
-"""
-
 import logging
 
 import httpx

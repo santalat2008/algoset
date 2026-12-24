@@ -1,10 +1,3 @@
-"""Submission processing pipeline (Celery tasks).
-
-With a broker configured (REDIS_URL) submissions are graded by the Celery
-worker. Without one (local dev, tests) Celery runs tasks eagerly, i.e. in the
-calling process, which still executes code only inside Judge0.
-"""
-
 import logging
 from datetime import timedelta
 
@@ -23,9 +16,6 @@ MAX_RETRIES = 3
 
 
 def locked_submission_query(submission_id: int):
-    """Submission row locked for grading. contest is a nullable FK (LEFT OUTER JOIN),
-    and PostgreSQL refuses FOR UPDATE on the nullable side of an outer join, so lock
-    only the submission row itself (SQLite, used by the tests, ignores FOR UPDATE)."""
     return (
         Submission.objects.select_for_update(of=("self",))
         .select_related("problem", "user", "contest")
@@ -34,7 +24,6 @@ def locked_submission_query(submission_id: int):
 
 
 def process_submission(submission_id: int, raise_transient: bool = False) -> None:
-    """Grade one submission and apply its side effects. Safe to call twice."""
     from core.services import apply_submission_result
 
     from .grading import judge_submission
@@ -65,7 +54,6 @@ def judge_submission_task(self, submission_id: int) -> None:
 
 @shared_task
 def requeue_stale_submissions(minutes: int = 5) -> int:
-    """Re-enqueue submissions stuck in Pending/Running (worker crash, lost message)."""
     cutoff = timezone.now() - timedelta(minutes=minutes)
     ids = list(
         Submission.objects.filter(

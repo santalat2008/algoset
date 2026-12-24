@@ -1,15 +1,3 @@
-"""
-AlgoSet Management Command — clean_seed_data
-Safely cleans development seed data from the production database while strictly
-preserving real user accounts, their submissions, real problems, and system integrity.
-
-Safety features:
-- Dry-run mode by default (--dry-run)
-- Explicit confirmation required (--confirm)
-- Whitelisting of legitimate production user accounts and user submissions
-- Dependency-aware deletion order (foreign keys resolved safely)
-"""
-
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from core.models import (
@@ -52,11 +40,9 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.NOTICE("REJIM: Haqiqiy tozalash tasdiqlandi (--confirm faollashtirilgan)"))
 
-        # 1. Identify Demo Users to Remove
         demo_usernames = ["student", "author"]
         demo_users = User.objects.filter(username__in=demo_usernames)
 
-        # 2. Identify Protected Real Users (Whitelisted)
         real_users = User.objects.exclude(username__in=["superadmin", "admin", "student", "author"])
         protected_user_ids = set(real_users.values_list("id", flat=True))
 
@@ -69,7 +55,6 @@ class Command(BaseCommand):
         for du in demo_users:
             self.stdout.write(self.style.ERROR(f"  [O'CHIRILADI] ID={du.id}, username='{du.username}', email='{du.email}'"))
 
-        # 3. Identify Seed Submissions
         demo_user_ids = list(demo_users.values_list("id", flat=True))
         demo_submissions = Submission.objects.filter(user_id__in=demo_user_ids)
         real_submissions = Submission.objects.filter(user_id__in=protected_user_ids)
@@ -87,7 +72,6 @@ class Command(BaseCommand):
                 f"  [O'CHIRILADI] ID={ds.id}, Foydalanuvchi='{ds.user.username}', Masala='{ds.problem.slug}'"
             ))
 
-        # 4. Identify Seed Contests & Participations
         seed_contest_slugs = [
             "weekly-python-contest-12",
             "monthly-algorithm-challenge",
@@ -102,7 +86,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(f"  [O'CHIRILADI] Musobaqa: '{dc.slug}' ({dc.title_uz})"))
         self.stdout.write(f"O'chiriladigan test ishtiroklari: {demo_participations.count()} ta")
 
-        # 5. Identify Stub / Draft Placeholder Lessons
         stub_lesson_slugs = [
             "draft-advanced-memory-profiling",
             "intro-to-variables",
@@ -116,12 +99,10 @@ class Command(BaseCommand):
         for sl in stub_lessons:
             self.stdout.write(self.style.NOTICE(f"  [TOZALANADI] Dars: '{sl.slug}' ({sl.title_uz})"))
 
-        # 6. Reassign Problem Authorship (if problems author was demo user 'author')
         admin_user = User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPERADMIN]).order_by("id").first()
         author_problems = Problem.objects.filter(author__in=demo_users)
         self.stdout.write(f"\nMuallifligi Adminga o'tkaziladigan masalalar soni: {author_problems.count()} ta")
 
-        # 7. Execution Logic
         if not confirm:
             self.stdout.write(self.style.WARNING(
                 "\n[DIQQAT] --confirm parametri berilmagan. Hech qanday ma'lumot o'chirilmadi.\n"
@@ -131,33 +112,26 @@ class Command(BaseCommand):
             return
 
         with transaction.atomic():
-            # A. Reassign problem authorship to admin so problem records are not orphaned
             if admin_user:
                 for prob in author_problems:
                     prob.author = admin_user
                     prob.save(update_fields=["author"])
 
-            # B. Delete demo contest participations
             deleted_parts_count = demo_participations.count()
             demo_participations.delete()
 
-            # C. Delete demo contests
             deleted_contests_count = demo_contests.count()
             demo_contests.delete()
 
-            # D. Delete demo submissions
             deleted_subs_count = demo_submissions.count()
             demo_submissions.delete()
 
-            # E. Delete demo user progress
             UserTopicProgress.objects.filter(user__in=demo_users).delete()
             UserLessonProgress.objects.filter(user__in=demo_users).delete()
 
-            # F. Delete stub lessons
             deleted_lessons_count = stub_lessons.count()
             stub_lessons.delete()
 
-            # G. Delete demo users
             deleted_users_count = demo_users.count()
             demo_users.delete()
 
@@ -171,4 +145,3 @@ class Command(BaseCommand):
             f"- Saqlangan real foydalanuvchilar: {real_users.count()} ta (`santalat` to'liq saqlandi)\n"
             f"- Saqlangan real yechimlar: {real_submissions.count()} ta"
         ))
-

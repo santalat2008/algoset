@@ -24,7 +24,6 @@ _bot_username_cache = {}
 
 
 def bot_username() -> str:
-    """TELEGRAM_BOT_USERNAME, or the username getMe reports for the configured token (cached)."""
     configured = getattr(settings, "TELEGRAM_BOT_USERNAME", "").lstrip("@")
     if configured:
         return configured
@@ -62,7 +61,6 @@ def upcoming_text(limit: int = 5, now=None) -> str:
 
 
 def telegram_link(user) -> dict:
-    """Create a one-time /start code; the user opens t.me/<bot>?start=<code>."""
     pref = preference_for(user)
     pref.telegram_link_code = secrets.token_urlsafe(16)
     pref.save(update_fields=["telegram_link_code"])
@@ -71,7 +69,6 @@ def telegram_link(user) -> dict:
 
 
 def handle_update(update: dict) -> str | None:
-    """One update from Telegram (webhook or polling): /start [code], /stop, /upcoming, /help."""
     msg = update.get("message") or {}
     text = (msg.get("text") or "").strip()
     chat_id = str((msg.get("chat") or {}).get("id", ""))
@@ -119,7 +116,6 @@ def format_reminder(contest: ExternalContest, minutes: int) -> str:
 
 
 def send_contest_reminders(now=None) -> int:
-    """Send each user at most one reminder per contest, within their chosen lead time."""
     notifier = get_notifier()
     if notifier is None:
         return 0
@@ -141,7 +137,7 @@ def send_contest_reminders(now=None) -> int:
                 with transaction.atomic():
                     log = NotificationLog.objects.create(user=pref.user, contest=contest, channel="telegram")
             except IntegrityError:
-                continue  # already reminded
+                continue
             try:
                 notifier.send(pref.telegram_chat_id, format_reminder(contest, max(minutes_left, 1)))
                 sent += 1

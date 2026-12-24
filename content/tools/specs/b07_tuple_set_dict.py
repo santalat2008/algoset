@@ -37,7 +37,6 @@ def iso_case(r):
 
 
 PROBLEMS = [
-    # ---------------- py-tuple ----------------
     dict(
         lesson="py-tuple", slug="py-b-eng-uzoq-nuqta", title="Eng uzoq nuqta", difficulty="Easy",
         statement="""
@@ -220,7 +219,6 @@ print(jami)
         random=10,
         big=[lambda r: segments(r, 20000, 10**9 - 10**6, 10**6)],
     ),
-    # ---------------- py-set ----------------
     dict(
         lesson="py-set", slug="py-b-pangramma", title="Pangramma", difficulty="Easy",
         statement="""
@@ -368,7 +366,6 @@ print(javob)
         gen=lambda r: (lambda n: lines(n, row(r.randint(-12, 12) for _ in range(n))))(r.randint(1, 12)),
         big=[lambda r: lines(30000, row(list(range(1, 30000)) + [29999]))],
     ),
-    # ---------------- py-dict ----------------
     dict(
         lesson="py-dict", slug="py-b-saylov", title="Saylov g'olibi", difficulty="Easy",
         statement="""

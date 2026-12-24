@@ -1,7 +1,3 @@
-// Pure helpers for the problems page: filtering, counting and labels.
-// Each problem comes from GET /api/problems/; `course` is null for standalone problems,
-// otherwise { track_slug, track_title, module_title, lesson_slug, lesson_title, is_required, locked }.
-
 export const STANDALONE = "standalone";
 
 const DIFFICULTY = {
@@ -52,7 +48,6 @@ export function matchesFilters(problem, f) {
   return true;
 }
 
-// Sections in the order problems arrive (course order), standalone last, with counts.
 export function sectionCounts(problems) {
   const order = [];
   const byKey = new Map();
@@ -76,7 +71,6 @@ export function tagCounts(problems) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, count]) => ({ name, count }));
 }
 
-// Where a row should lead: a locked lesson problem goes to its lesson (which explains how to open it).
 export function problemHref(problem) {
   if (problem.course?.locked) return `/learn/${problem.course.track_slug}/${problem.course.lesson_slug}`;
   return `/problems/${problem.slug}`;

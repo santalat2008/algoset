@@ -567,8 +567,6 @@ class PublicationRequest(models.Model):
 
 
 class SiteVisitor(models.Model):
-    """One browser that opened the site. Holds only a hash of a random id the browser made: no personal data."""
-
     visitor_hash = models.CharField(max_length=64, unique=True)
     first_seen = models.DateTimeField(auto_now_add=True)
     last_seen = models.DateField(db_index=True)

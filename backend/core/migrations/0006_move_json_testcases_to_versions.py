@@ -1,11 +1,3 @@
-"""Move legacy Problem.sample_test_cases / hidden_test_cases JSON into TestCase rows.
-
-After this migration, TestCase rows on a ProblemVersion are the only source of
-test data. Problems that already have versions keep them (their JSON was a
-copy written at publish time). Problems without any version get a published
-version 1 built from the JSON.
-"""
-
 from django.db import migrations
 
 

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
 
-// A random id kept in this browser lets the server count each visitor once. No personal data.
 function visitorId() {
   let id = localStorage.getItem("algoset_visitor");
   if (!id) {
@@ -27,11 +26,9 @@ export default function Footer() {
         .then(() => localStorage.setItem("algoset_visit_day", today))
         .catch(() => {});
     } catch {
-      // Storage blocked: this visit is simply not counted.
     }
   }, []);
 
-  // The code editor fills the whole screen.
   if (/^\/problems\/.+/.test(pathname)) return null;
 
   return (

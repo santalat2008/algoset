@@ -43,15 +43,12 @@ function ContestStudioContent() {
   const editSlug = searchParams ? (searchParams.get("edit") || searchParams.get("slug")) : null;
   const actionParam = searchParams ? searchParams.get("action") : null;
 
-  // Current user & RBAC
   const [currentUser, setCurrentUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
 
-  // Studio Mode: "list" (Dashboard & table) | "editor" (Create or Edit)
   const [studioMode, setStudioMode] = useState("list");
-  const [editorId, setEditorId] = useState(null); // contest slug or null for new
+  const [editorId, setEditorId] = useState(null);
 
-  // Stats
   const [stats, setStats] = useState({
     total: 0,
     public: 0,
@@ -64,27 +61,22 @@ function ContestStudioContent() {
     past: 0,
   });
 
-  // Contest list data
   const [contests, setContests] = useState([]);
   const [loadingContests, setLoadingContests] = useState(true);
 
-  // Search & Filters
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // all, upcoming, ongoing, past
-  const [visibilityFilter, setVisibilityFilter] = useState("all"); // all, public, private, pending
-  const [divisionFilter, setDivisionFilter] = useState("all"); // all, Div. 1, Div. 2, Educational
-  const [sortBy, setSortBy] = useState("start_time_desc"); // start_time_desc, start_time_asc, title
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [visibilityFilter, setVisibilityFilter] = useState("all");
+  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("start_time_desc");
 
-  // Notification / Feedback
   const [actionNotice, setActionNotice] = useState({ text: "", type: "info" });
 
-  // Available Problems for Picker
   const [availableProblems, setAvailableProblems] = useState([]);
   const [loadingProblems, setLoadingProblems] = useState(false);
   const [problemSearch, setProblemSearch] = useState("");
   const [problemDifficultyFilter, setProblemDifficultyFilter] = useState("all");
 
-  // Form State
   const defaultFormState = {
     title_uz: "",
     title_en: "",
@@ -97,14 +89,14 @@ function ContestStudioContent() {
     announcement_en: "",
     rules_uz: "1. Barcha yechimlar avtomatik tizim tomonidan tekshiriladi.\n2. Boshqa ishtirokchilar bilan kod almashish taqiqlanadi.\n3. Har bir noto'g'ri urinish uchun jarima vaqti qo'shiladi.",
     rules_en: "1. All submissions are automatically evaluated.\n2. Sharing code with other contestants is strictly prohibited.\n3. Penalty time is added for each rejected submission.",
-    selectedProblems: [], // array of { id, title_uz, title_en, slug, difficulty, points, order, author, visibility }
+    selectedProblems: [],
   };
 
   const [mounted, setMounted] = useState(false);
   const [contestForm, setContestForm] = useState(defaultFormState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [editorActiveTab, setEditorActiveTab] = useState("general"); // general, problems, rules, preview
+  const [editorActiveTab, setEditorActiveTab] = useState("general");
 
   useEffect(() => {
     setMounted(true);
@@ -114,20 +106,16 @@ function ContestStudioContent() {
     }));
   }, []);
 
-  // Review Modal state (Admin approve/deny)
   const [reviewModalContest, setReviewModalContest] = useState(null);
   const [reviewDecision, setReviewDecision] = useState("approve");
   const [reviewFeedback, setReviewFeedback] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  // Delete confirmation modal
   const [deleteModalContest, setDeleteModalContest] = useState(null);
   const [deletingContest, setDeletingContest] = useState(false);
 
-  // Language display toggle (uz/en)
   const [activeLang, setActiveLang] = useState("uz");
 
-  // Helper notification
   function showNotification(text, type = "success") {
     setActionNotice({ text, type });
     setTimeout(() => {
@@ -135,7 +123,6 @@ function ContestStudioContent() {
     }, 4500);
   }
 
-  // Load User & Check Auth
   useEffect(() => {
     async function initUser() {
       try {
@@ -143,7 +130,6 @@ function ContestStudioContent() {
         const me = await api.getMe();
         setCurrentUser(me);
         if (!me || (me.role !== "author" && me.role !== "admin" && me.role !== "superadmin")) {
-          // not authorized
         }
       } catch (err) {
         console.error("Auth check failed", err);
@@ -154,7 +140,6 @@ function ContestStudioContent() {
     initUser();
   }, []);
 
-  // Load Stats & Contests
   async function loadStudioData() {
     try {
       setLoadingContests(true);
@@ -187,7 +172,6 @@ function ContestStudioContent() {
     }
   }, [currentUser, editSlug, actionParam]);
 
-  // Load problems for problem picker
   async function loadProblems() {
     try {
       setLoadingProblems(true);
@@ -201,7 +185,6 @@ function ContestStudioContent() {
     }
   }
 
-  // Start creating new contest
   function handleOpenCreate() {
     setEditorId(null);
     setContestForm({
@@ -214,7 +197,6 @@ function ContestStudioContent() {
     loadProblems();
   }
 
-  // Start editing existing contest
   async function handleOpenEdit(slug) {
     try {
       setStudioMode("editor");
@@ -236,7 +218,6 @@ function ContestStudioContent() {
         }
       }
 
-      // Map selected problems with points and order from problem_order or problems_detail
       const orderMap = {};
       if (Array.isArray(c.problem_order)) {
         c.problem_order.forEach((item) => {
@@ -302,7 +283,6 @@ function ContestStudioContent() {
     loadStudioData();
   }
 
-  // Auto-slug generator
   function generateSlug(text) {
     if (!text || !text.trim()) return `contest-${Date.now().toString(36)}`;
     return text
@@ -312,7 +292,6 @@ function ContestStudioContent() {
       .replace(/^-+|-+$/g, "");
   }
 
-  // Add problem to contest
   function handleAddProblem(prob) {
     const isOwner = prob.author === currentUser.id || prob.author_username === currentUser.username;
     const isPublic = prob.visibility === "public";
@@ -332,7 +311,6 @@ function ContestStudioContent() {
     }
 
     const nextOrder = contestForm.selectedProblems.length + 1;
-    // Default points based on difficulty
     let defaultPts = 100;
     if (prob.difficulty === "Medium") defaultPts = 200;
     if (prob.difficulty === "Hard") defaultPts = 300;
@@ -358,7 +336,6 @@ function ContestStudioContent() {
     showNotification(`"${prob.title_uz || prob.title_en}" qo'shildi`, "success");
   }
 
-  // Remove problem from contest
   function handleRemoveProblem(problemId) {
     const filtered = contestForm.selectedProblems
       .filter((p) => p.id !== problemId)
@@ -367,7 +344,6 @@ function ContestStudioContent() {
     setHasUnsavedChanges(true);
   }
 
-  // Move problem up/down in order
   function handleMoveProblem(index, direction) {
     const list = [...contestForm.selectedProblems];
     const targetIdx = direction === "up" ? index - 1 : index + 1;
@@ -382,7 +358,6 @@ function ContestStudioContent() {
     setHasUnsavedChanges(true);
   }
 
-  // Update points for problem
   function handlePointsChange(problemId, points) {
     const pts = Math.max(0, parseInt(points) || 0);
     const updated = contestForm.selectedProblems.map((p) =>
@@ -392,7 +367,6 @@ function ContestStudioContent() {
     setHasUnsavedChanges(true);
   }
 
-  // Save Contest (Create or Update)
   async function handleSaveContest(e) {
     if (e) e.preventDefault();
 
@@ -416,7 +390,6 @@ function ContestStudioContent() {
 
     const slugVal = (contestForm.slug || "").trim() || generateSlug(titleEn || titleUz);
 
-    // Build problem_order and problem_ids
     const problemIds = contestForm.selectedProblems.map((p) => p.id);
     const problemOrder = contestForm.selectedProblems.map((p, idx) => ({
       problem_id: p.id,
@@ -424,7 +397,6 @@ function ContestStudioContent() {
       points: p.points || 100,
     }));
 
-    // Convert local start time to ISO
     let startIso = "";
     try {
       startIso = new Date(contestForm.start_time).toISOString();
@@ -451,12 +423,10 @@ function ContestStudioContent() {
     setIsSubmitting(true);
     try {
       if (editorId) {
-        // Update
         const updated = await api.updateContest(editorId, payload);
         showNotification("Musobaqa muvaffaqiyatli yangilandi!", "success");
         setEditorId(updated.slug);
       } else {
-        // Create
         const created = await api.createContest(payload);
         showNotification("Yangi musobaqa yaratildi va xususiy holatda saqlandi!", "success");
         setEditorId(created.slug);
@@ -471,7 +441,6 @@ function ContestStudioContent() {
     }
   }
 
-  // Request Publication
   async function handleRequestPublication(slug) {
     try {
       await api.requestContestPublic(slug);
@@ -485,7 +454,6 @@ function ContestStudioContent() {
     }
   }
 
-  // Review Publication (Admin)
   async function handleSubmitReview() {
     if (!reviewModalContest) return;
     try {
@@ -507,7 +475,6 @@ function ContestStudioContent() {
     }
   }
 
-  // Finalize Ratings
   async function handleFinalizeRatings(slug) {
     if (!confirm("Haqiqatan ham ushbu musobaqa natijalari bo'yicha reytinglarni hisoblamoqchimisiz?")) {
       return;
@@ -521,7 +488,6 @@ function ContestStudioContent() {
     }
   }
 
-  // Delete Contest
   async function handleConfirmDelete() {
     if (!deleteModalContest) return;
     try {
@@ -540,11 +506,9 @@ function ContestStudioContent() {
     }
   }
 
-  // Filtered contests
   const filteredContests = useMemo(() => {
     return contests
       .filter((c) => {
-        // Search
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchTitle = (c.title_uz || "").toLowerCase().includes(q) || (c.title_en || "").toLowerCase().includes(q);
@@ -553,13 +517,10 @@ function ContestStudioContent() {
           if (!matchTitle && !matchAuthor && !matchSlug) return false;
         }
 
-        // Status Filter
         if (statusFilter !== "all" && c.status !== statusFilter) return false;
 
-        // Visibility Filter
         if (visibilityFilter !== "all" && c.visibility !== visibilityFilter) return false;
 
-        // Division Filter
         if (divisionFilter !== "all" && c.division !== divisionFilter) return false;
 
         return true;
@@ -578,7 +539,6 @@ function ContestStudioContent() {
       });
   }, [contests, searchQuery, statusFilter, visibilityFilter, divisionFilter, sortBy]);
 
-  // Filtered problems for problem picker modal / tab
   const filteredAvailableProblems = useMemo(() => {
     return availableProblems.filter((p) => {
       if (problemSearch.trim()) {
@@ -594,7 +554,6 @@ function ContestStudioContent() {
     });
   }, [availableProblems, problemSearch, problemDifficultyFilter]);
 
-  // Auth gate
   if (loadingUser) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
@@ -633,7 +592,6 @@ function ContestStudioContent() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans">
-      {/* Studio Top Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
@@ -659,7 +617,6 @@ function ContestStudioContent() {
           </div>
         </div>
 
-        {/* Header Right Actions */}
         <div className="flex items-center gap-2">
           {studioMode === "editor" ? (
             <>
@@ -690,7 +647,6 @@ function ContestStudioContent() {
             </>
           )}
 
-          {/* Language Toggle */}
           <button
             onClick={() => setActiveLang(activeLang === "uz" ? "en" : "uz")}
             className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs uppercase"
@@ -701,7 +657,6 @@ function ContestStudioContent() {
         </div>
       </header>
 
-      {/* Action Notification Alert */}
       {actionNotice.text && (
         <div
           className={`px-4 py-2.5 text-xs font-semibold flex items-center justify-between border-b ${
@@ -728,14 +683,9 @@ function ContestStudioContent() {
         </div>
       )}
 
-      {/* Main Studio View */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
         {studioMode === "list" ? (
-          /* ========================================================
-             DASHBOARD & CONTEST LIST VIEW
-             ======================================================== */
           <div className="space-y-6">
-            {/* Dashboard Metrics */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 rounded-2xl">
                 <div className="text-[10px] font-semibold text-slate-400 uppercase">Jami</div>
@@ -771,7 +721,6 @@ function ContestStudioContent() {
               </div>
             </div>
 
-            {/* Filter and Search Bar */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-sm">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -785,7 +734,6 @@ function ContestStudioContent() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {/* Status Filter */}
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -797,7 +745,6 @@ function ContestStudioContent() {
                   <option value="past">Yakunlangan (Past)</option>
                 </select>
 
-                {/* Visibility Filter */}
                 <select
                   value={visibilityFilter}
                   onChange={(e) => setVisibilityFilter(e.target.value)}
@@ -810,7 +757,6 @@ function ContestStudioContent() {
                   <option value="rejected">Rad etilgan (Rejected)</option>
                 </select>
 
-                {/* Division Filter */}
                 <select
                   value={divisionFilter}
                   onChange={(e) => setDivisionFilter(e.target.value)}
@@ -822,7 +768,6 @@ function ContestStudioContent() {
                   <option value="Educational">Educational</option>
                 </select>
 
-                {/* Sorting */}
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -835,7 +780,6 @@ function ContestStudioContent() {
               </div>
             </div>
 
-            {/* Contests Table */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
               {loadingContests ? (
                 <div className="p-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
@@ -907,7 +851,6 @@ function ContestStudioContent() {
                               </div>
                             </td>
 
-                            {/* Status badge */}
                             <td className="py-3.5 px-4">
                               <span
                                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -926,7 +869,6 @@ function ContestStudioContent() {
                               </span>
                             </td>
 
-                            {/* Visibility badge */}
                             <td className="py-3.5 px-4">
                               <span
                                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -963,10 +905,8 @@ function ContestStudioContent() {
 
                             <td className="py-3.5 px-4 text-slate-500">{c.author_username || "Muallif"}</td>
 
-                            {/* Actions */}
                             <td className="py-3.5 px-4 text-right">
                               <div className="flex items-center justify-end gap-1">
-                                {/* Preview link */}
                                 <Link
                                   href={`/contests/${c.slug}`}
                                   target="_blank"
@@ -976,7 +916,6 @@ function ContestStudioContent() {
                                   <ExternalLink className="w-3.5 h-3.5" />
                                 </Link>
 
-                                {/* Request publication button for author if private/rejected */}
                                 {(c.visibility === "private" || c.visibility === "rejected") && canManage && (
                                   <button
                                     onClick={() => handleRequestPublication(c.slug)}
@@ -987,7 +926,6 @@ function ContestStudioContent() {
                                   </button>
                                 )}
 
-                                {/* Admin review request button */}
                                 {c.visibility === "pending" && isAdminOrSuper && (
                                   <button
                                     onClick={() => {
@@ -1002,7 +940,6 @@ function ContestStudioContent() {
                                   </button>
                                 )}
 
-                                {/* Finalize ratings for finished rated contests */}
                                 {c.status === "past" && c.is_rated && !c.ratings_calculated && isAdminOrSuper && (
                                   <button
                                     onClick={() => handleFinalizeRatings(c.slug)}
@@ -1013,7 +950,6 @@ function ContestStudioContent() {
                                   </button>
                                 )}
 
-                                {/* Edit Contest */}
                                 {canManage && (
                                   <button
                                     onClick={() => handleOpenEdit(c.slug)}
@@ -1024,7 +960,6 @@ function ContestStudioContent() {
                                   </button>
                                 )}
 
-                                {/* Delete Contest */}
                                 {canManage && c.status !== "past" && !c.ratings_calculated && (
                                   <button
                                     onClick={() => setDeleteModalContest(c)}
@@ -1046,11 +981,7 @@ function ContestStudioContent() {
             </div>
           </div>
         ) : (
-          /* ========================================================
-             CONTEST EDITOR VIEW (CREATE / EDIT)
-             ======================================================== */
           <div className="space-y-6">
-            {/* Editor Sub-header & Tabs */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
               <div>
                 <div className="flex items-center gap-2">
@@ -1081,7 +1012,6 @@ function ContestStudioContent() {
                 </p>
               </div>
 
-              {/* Editor Tabs */}
               <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
                 <button
                   type="button"
@@ -1134,7 +1064,6 @@ function ContestStudioContent() {
               </div>
             </div>
 
-            {/* TAB 1: General Settings */}
             {editorActiveTab === "general" && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1280,10 +1209,8 @@ function ContestStudioContent() {
               </div>
             )}
 
-            {/* TAB 2: Problems Selector & Reordering */}
             {editorActiveTab === "problems" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Selected Problems Column */}
                 <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
@@ -1312,7 +1239,6 @@ function ContestStudioContent() {
                           className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl gap-3"
                         >
                           <div className="flex items-center gap-3">
-                            {/* Order index */}
                             <span className="w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 font-black text-xs flex items-center justify-center">
                               {String.fromCharCode(65 + idx)}
                             </span>
@@ -1336,7 +1262,6 @@ function ContestStudioContent() {
                             </div>
                           </div>
 
-                          {/* Points Input & Controls */}
                           <div className="flex items-center gap-2">
                             <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-xl">
                               <span className="text-[10px] text-slate-400 font-bold">Ball:</span>
@@ -1350,7 +1275,6 @@ function ContestStudioContent() {
                               />
                             </div>
 
-                            {/* Up / Down Order */}
                             <div className="flex items-center gap-0.5">
                               <button
                                 type="button"
@@ -1372,7 +1296,6 @@ function ContestStudioContent() {
                               </button>
                             </div>
 
-                            {/* Remove button */}
                             <button
                               type="button"
                               onClick={() => handleRemoveProblem(prob.id)}
@@ -1388,7 +1311,6 @@ function ContestStudioContent() {
                   )}
                 </div>
 
-                {/* Available Problems Search & Picker Column */}
                 <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
                   <div>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-white">Masalalar banki</h3>
@@ -1397,7 +1319,6 @@ function ContestStudioContent() {
                     </p>
                   </div>
 
-                  {/* Filters */}
                   <div className="space-y-2">
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1421,7 +1342,6 @@ function ContestStudioContent() {
                     </select>
                   </div>
 
-                  {/* Problem items list */}
                   <div className="max-h-96 overflow-y-auto space-y-2 pr-1">
                     {loadingProblems ? (
                       <div className="p-8 text-center text-xs text-slate-400">Masalalar yuklanmoqda...</div>
@@ -1480,7 +1400,6 @@ function ContestStudioContent() {
               </div>
             )}
 
-            {/* TAB 3: Rules and Announcements */}
             {editorActiveTab === "rules" && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6">
                 <div>
@@ -1560,7 +1479,6 @@ function ContestStudioContent() {
               </div>
             )}
 
-            {/* TAB 4: Live Preview */}
             {editorActiveTab === "preview" && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -1595,7 +1513,6 @@ function ContestStudioContent() {
                   </div>
                 </div>
 
-                {/* Announcement Preview */}
                 <div>
                   <h4 className="font-bold text-xs text-slate-400 uppercase mb-2">E'lon</h4>
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl text-xs leading-relaxed text-slate-700 dark:text-slate-300">
@@ -1603,7 +1520,6 @@ function ContestStudioContent() {
                   </div>
                 </div>
 
-                {/* Rules Preview */}
                 <div>
                   <h4 className="font-bold text-xs text-slate-400 uppercase mb-2">Qoidalar</h4>
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl text-xs whitespace-pre-line text-slate-700 dark:text-slate-300">
@@ -1611,7 +1527,6 @@ function ContestStudioContent() {
                   </div>
                 </div>
 
-                {/* Problems Preview List */}
                 <div>
                   <h4 className="font-bold text-xs text-slate-400 uppercase mb-2">
                     Masalalar ro'yxati ({contestForm.selectedProblems.length})
@@ -1644,7 +1559,6 @@ function ContestStudioContent() {
         )}
       </main>
 
-      {/* Admin Review Request Modal */}
       {reviewModalContest && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
@@ -1728,7 +1642,6 @@ function ContestStudioContent() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deleteModalContest && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">

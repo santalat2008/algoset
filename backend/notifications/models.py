@@ -24,8 +24,6 @@ class NotificationPreference(models.Model):
 
 
 class NotificationLog(models.Model):
-    """One row per delivered reminder: guarantees a user is notified about a contest at most once per channel."""
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notification_logs")
     contest = models.ForeignKey("integrations.ExternalContest", on_delete=models.CASCADE, related_name="notification_logs")
     channel = models.CharField(max_length=20, default="telegram")

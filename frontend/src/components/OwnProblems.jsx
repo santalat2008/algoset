@@ -37,7 +37,6 @@ export default function OwnProblems({ query = "" }) {
   const [filters, setFilters] = useState({ search: "", difficulty: "all", section: "all", kind: "all", status: "all", tag: "all" });
   const [shown, setShown] = useState(PAGE);
 
-  // The navbar search opens /problems?q=...
   useEffect(() => {
     setFilters((f) => ({ ...f, search: query }));
     setShown(PAGE);
@@ -57,7 +56,6 @@ export default function OwnProblems({ query = "" }) {
 
   useEffect(() => {
     load();
-    // Signing in or out changes solved marks and locks.
     window.addEventListener(AUTH_EVENT, load);
     return () => window.removeEventListener(AUTH_EVENT, load);
   }, [load]);

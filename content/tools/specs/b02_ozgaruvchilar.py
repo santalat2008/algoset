@@ -7,7 +7,6 @@ def lines(*xs):
 
 
 PROBLEMS = [
-    # ---------------- py-ozgaruvchilar ----------------
     dict(
         lesson="py-ozgaruvchilar", slug="py-b-yosh", title="Yoshni hisoblash", difficulty="Easy",
         statement="""
@@ -117,7 +116,6 @@ print(m - p)
                lines(999983, 10**12 - 1), lines(2, 10**18 - 1), lines(7, 10**18)],
         gen=lambda r: lines(r.randint(1, 10**6), r.randint(0, 10**18)),
     ),
-    # ---------------- py-sonlar ----------------
     dict(
         lesson="py-sonlar", slug="py-b-kun-soat-daqiqa", title="Kun, soat, daqiqa", difficulty="Easy",
         statement="""
@@ -208,7 +206,6 @@ print(math.ceil(n / k))
                lines(10**18, 3), lines(10**18 - 1, 10**9), lines(999999999999999999, 7)],
         gen=lambda r: lines(r.randint(0, 10**18), r.randint(1, 10**9)),
     ),
-    # ---------------- py-satrlar-asoslari ----------------
     dict(
         lesson="py-satrlar-asoslari", slug="py-b-aks-sado", title="Aks-sado", difficulty="Easy",
         statement="""
@@ -298,7 +295,6 @@ print(("#" * n + "\\n") * n + "#" * n)
         tests=[lines("abc"), lines("a"), lines("ab"), lines("x" * 30), lines("salom")],
         gen=lambda r: lines("".join(r.choice("abcxyz") for _ in range(r.randint(1, 30)))),
     ),
-    # ---------------- py-input-va-turlar ----------------
     dict(
         lesson="py-input-va-turlar", slug="py-b-tort-son-yigindi", title="To'rt son yig'indisi", difficulty="Easy",
         statement="""

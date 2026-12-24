@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 
 @shared_task
 def sync_linked_accounts(pause_seconds: float = 2.0) -> int:
-    """Refresh every verified account (ratings + curated solves). Paced for the platforms' rate limits."""
     done = 0
     for acc in LinkedAccount.objects.filter(status=LinkedAccount.Status.VERIFIED).select_related("user"):
         from .services import sync_account
@@ -33,7 +32,6 @@ CONTEST_PLATFORMS = ("codeforces", "leetcode")
 
 @shared_task
 def sync_upcoming_contests() -> int:
-    """Upsert upcoming contests from every platform that exposes them. One failing platform does not stop the rest."""
     total = 0
     for platform in CONTEST_PLATFORMS:
         try:
@@ -53,7 +51,6 @@ def sync_upcoming_contests() -> int:
 
 @shared_task
 def sync_catalog() -> dict:
-    """Daily: pull new problems from every platform with a public list. One failure does not stop the rest."""
     from .services import CATALOG_PLATFORMS, sync_catalog_for
 
     result = {}

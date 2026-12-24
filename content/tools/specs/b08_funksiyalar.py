@@ -41,7 +41,6 @@ def scope_cmds(r, q):
 
 
 PROBLEMS = [
-    # ---------------- py-def-return ----------------
     dict(
         lesson="py-def-return", slug="py-b-raqamli-ildiz", title="Raqamli ildiz", difficulty="Easy",
         statement="""
@@ -227,7 +226,6 @@ print(m if d(m) == n else "Yo'q")
         gen=lambda r: lines(r.randint(1, 10**9)),
         random=4,
     ),
-    # ---------------- py-parametrlar ----------------
     dict(
         lesson="py-parametrlar", slug="py-b-chiziqli-funksiya", title="Standart parametrlar", difficulty="Easy",
         statement="""
@@ -363,7 +361,6 @@ for _ in range(q):
         gen=lambda r: ops_queries(r, r.randint(1, 8), 6, -20, 20),
         big=[lambda r: ops_queries(r, 1000, 20, -1000, 1000)],
     ),
-    # ---------------- py-scope ----------------
     dict(
         lesson="py-scope", slug="py-b-global-hisob", title="Umumiy hisob", difficulty="Medium",
         statement="""
@@ -452,7 +449,6 @@ for _ in range(q):
         gen=lambda r: (lambda s: s if "?" in s.split("\n", 1)[1] else s.rstrip("\n").rsplit("\n", 1)[0] + "\n?\n")(scope_cmds(r, r.randint(2, 12))),
         big=[lambda r: scope_cmds(r, 20000)],
     ),
-    # ---------------- py-lambda ----------------
     dict(
         lesson="py-lambda", slug="py-b-oxirgi-raqam-saralash", title="Oxirgi raqam bo'yicha", difficulty="Easy",
         statement="""

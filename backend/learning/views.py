@@ -54,8 +54,6 @@ class TrackListView(APIView):
 
 
 class TrackDetailView(APIView):
-    """The course map: modules and lessons with their lock state."""
-
     permission_classes = [AllowAny]
 
     def get(self, request, slug):

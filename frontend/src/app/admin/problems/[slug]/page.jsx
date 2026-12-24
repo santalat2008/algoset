@@ -397,7 +397,6 @@ export default function ProblemAuthoringStudioPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      {/* Top Banner & Breadcrumb */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-2">
@@ -498,7 +497,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* Tabs Header */}
       <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800 pb-px mb-6 scrollbar-none text-xs font-bold">
         {[
           { id: "general", label: "Asosiy", icon: Sliders },
@@ -528,7 +526,6 @@ export default function ProblemAuthoringStudioPage() {
         })}
       </div>
 
-      {/* TAB 1: GENERAL */}
       {activeTab === "general" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -639,7 +636,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 2: STATEMENT */}
       {activeTab === "statement" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
@@ -742,7 +738,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 3: CODE TEMPLATES & SIGNATURE */}
       {activeTab === "templates" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
           {form.execution_mode === "function" && (
@@ -884,7 +879,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 4: TESTCASES */}
       {activeTab === "testcases" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -994,7 +988,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 5: CHECKER & JUDGING */}
       {activeTab === "checker" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
           <div>
@@ -1064,7 +1057,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 6: VALIDATION */}
       {activeTab === "validation" && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -1177,7 +1169,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* TAB 7: PREVIEW & SIMULATION */}
       {activeTab === "preview" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
@@ -1250,7 +1241,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* MODAL: ADD TESTCASE */}
       {showAddTcModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 text-xs">
@@ -1328,7 +1318,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* MODAL: EDIT TESTCASE */}
       {editingTc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 text-xs">
@@ -1403,7 +1392,6 @@ export default function ProblemAuthoringStudioPage() {
         </div>
       )}
 
-      {/* MODAL: UPLOAD ZIP */}
       {showZipModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 text-xs">

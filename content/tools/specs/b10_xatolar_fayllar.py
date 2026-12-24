@@ -35,7 +35,6 @@ def csv_block(r, n, fanlar, ismlar):
 
 
 PROBLEMS = [
-    # ---------------- py-try-except ----------------
     dict(
         lesson="py-try-except", slug="py-b-son-turi", title="Butun, kasr yoki matn?", difficulty="Easy",
         statement="""
@@ -289,7 +288,6 @@ for _ in range(q):
                                        *(r.choice([str(r.randint(-n - 2, n + 2)), "x", "1.5", "-", "+0"]) for _ in range(10))))(
             r.randint(1, 6)),
     ),
-    # ---------------- py-fayllar ----------------
     dict(
         lesson="py-fayllar", slug="py-b-qatorlarni-raqamlash", title="Qatorlarni raqamlash", difficulty="Medium",
         statement="""

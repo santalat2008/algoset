@@ -1,11 +1,3 @@
-# ==============================================================================
-# AlgoSet - Root .gitignore
-# Covers Django backend, Next.js frontend, Python, Node, databases, and IDEs
-# ==============================================================================
-
-# ------------------------------------------------------------------------------
-# Environment Variables & Secrets
-# ------------------------------------------------------------------------------
 .env
 .env.*
 .env.local
@@ -15,14 +7,10 @@
 *.pem
 *.key
 
-# Preserve example config
 !.env.example
 !backend/.env.example
 !frontend/.env.example
 
-# ------------------------------------------------------------------------------
-# Python & Bytecode
-# ------------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -34,7 +22,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-# Virtualenv lib dirs
 /lib/
 /lib64/
 !frontend/src/lib/
@@ -47,9 +34,6 @@ wheels/
 *.egg
 MANIFEST
 
-# ------------------------------------------------------------------------------
-# Virtual Environments
-# ------------------------------------------------------------------------------
 .venv/
 venv/
 ENV/
@@ -57,9 +41,6 @@ env/
 env.bak/
 venv.bak/
 
-# ------------------------------------------------------------------------------
-# Django Artifacts & Databases
-# ------------------------------------------------------------------------------
 *.sqlite3
 db.sqlite3
 *.db
@@ -67,22 +48,17 @@ db.sqlite3
 *.dump
 local_settings.py
 
-# Collected Static & Uploaded Media
 staticfiles/
 static_root/
 media/
 media_root/
 
-# ------------------------------------------------------------------------------
-# Node.js & Frontend (Next.js)
-# ------------------------------------------------------------------------------
 node_modules/
 .next/
 out/
 .turbo/
 dist/
 
-# NPM / Yarn / PNPM debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -90,9 +66,6 @@ pnpm-debug.log*
 lerna-debug.log*
 .pnpm-store/
 
-# ------------------------------------------------------------------------------
-# Testing, Coverage & Linters
-# ------------------------------------------------------------------------------
 .coverage
 .coverage.*
 htmlcov/
@@ -105,14 +78,9 @@ coverage/
 .eslintcache
 .stylelintcache
 
-# ------------------------------------------------------------------------------
-# IDEs, Code Editors & OS Files
-# ------------------------------------------------------------------------------
-# JetBrains (PyCharm, WebStorm, etc.)
 .idea/
 *.iml
 
-# VS Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -120,25 +88,21 @@ coverage/
 !.vscode/extensions.json
 *.code-workspace
 
-# Sublime Text
 *.sublime-project
 *.sublime-workspace
 
-# Vim / Emacs
 *.swp
 *.swo
 *~
 \#*\#
 .\#*
 
-# macOS
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
 
-# Windows
 Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
@@ -146,11 +110,7 @@ ehthumbs_vista.db
 Desktop.ini
 $RECYCLE.BIN/
 
-# ------------------------------------------------------------------------------
-# Logs & Temporary Files
-# ------------------------------------------------------------------------------
 *.log
 logs/
 tmp/
 temp/
-

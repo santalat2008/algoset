@@ -7,7 +7,6 @@ import { api, AUTH_EVENT } from "@/lib/api";
 import { LEVELS } from "@/lib/levels.mjs";
 
 const NAMES = { codeforces: "Codeforces", robocontest: "Robocontest" };
-// Codeforces rates problems from 800 to 3500 in steps of 100.
 const RATINGS = Array.from({ length: 28 }, (_, i) => 800 + i * 100);
 const SELECT = "px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold";
 
@@ -20,7 +19,7 @@ export default function CatalogProblems({ platform, query = "" }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [version, setVersion] = useState(0); // bumped when the login changes (solved marks)
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     setSearch(query);
@@ -53,7 +52,6 @@ export default function CatalogProblems({ platform, query = "" }) {
     };
   }, [platform, level, minRating, maxRating, term, page, version]);
 
-  // Choosing a "from" above the "to" (or the reverse) moves the other end along.
   function chooseRating(end, value) {
     if (end === "min") {
       setMinRating(value);
@@ -66,7 +64,6 @@ export default function CatalogProblems({ platform, query = "" }) {
   }
 
   async function openRandom() {
-    // Opened before the request so the browser does not treat it as a pop-up.
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     try {

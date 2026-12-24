@@ -1,9 +1,3 @@
-"""Course placement of problems for the open problem list.
-
-For a page of problems this answers, in a fixed number of queries: which lesson each problem
-belongs to, whether it is a required or bonus problem there, whether the lesson is open for the
-user, and where it sits in the course order (so the list can follow the learning path).
-"""
 from core.models import Problem, Submission, VisibilityStatus
 
 from .models import LessonProblem, Track
@@ -11,7 +5,6 @@ from .services import COMPLETED, LOCKED, lesson_states, ordered_lessons, require
 
 
 def course_placement(user, problem_ids) -> dict:
-    """problem id -> placement dict (first lesson in course order wins)."""
     links = (
         LessonProblem.objects.filter(problem_id__in=problem_ids, lesson__is_published=True)
         .select_related("lesson__module__track")
@@ -42,7 +35,6 @@ def course_placement(user, problem_ids) -> dict:
 
 
 def submission_statuses(user, problem_ids) -> dict:
-    """problem id -> "solved" | "attempted" for the user (missing means unsolved)."""
     if not (user and user.is_authenticated):
         return {}
     rows = Submission.objects.filter(user=user, problem_id__in=problem_ids).values_list("problem_id", "status")
@@ -60,11 +52,6 @@ def track_titles() -> list[dict]:
 
 
 def problem_neighbors(user, problem, lesson_slug=None) -> dict:
-    """Where "previous" and "next" lead from a problem page.
-
-    A lesson problem follows its lesson's order (required, then bonus, as the lesson page shows
-    them). A standalone problem follows the other standalone problems.
-    """
     links = (
         LessonProblem.objects.filter(problem=problem, lesson__is_published=True)
         .select_related("lesson__module__track")

@@ -1,7 +1,3 @@
-# Algoritmlar yo'nalishi — 09-dp.
-# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
-# LeetCode masalalari — bonus (tasdiqlash eksperimental).
-
 [[external]]
 lesson = "algo-dp-nima"
 platform = "codeforces"
@@ -142,7 +138,6 @@ title = "Partition Equal Subset Sum"
 difficulty = "Medium"
 required = false
 
-# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
 
 [[external]]
 lesson = "algo-dp-1d"

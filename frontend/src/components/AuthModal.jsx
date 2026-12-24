@@ -4,7 +4,6 @@ import { useState } from "react";
 import { X, Lock, User, Mail, LogIn, UserPlus, CheckCircle2, AlertCircle } from "lucide-react";
 import { api } from "@/lib/api";
 
-// Same rules as the backend (core/validators.py); sign-in accepts any existing name.
 const USERNAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/;
 const USERNAME_HINT = "3–30 ta belgi: lotin harflari, raqamlar, _ . -  (bo'sh joysiz)";
 

@@ -1,9 +1,3 @@
-"""Builds the programs that are sent to the sandbox.
-
-Nothing in this module executes code. It only produces source text that the
-configured executor (Judge0 in production) runs in isolation.
-"""
-
 import json
 
 FUNCTION_HARNESS = """
@@ -105,7 +99,6 @@ if __name__ == "__main__":
 
 
 def build_program(code: str, language: str, execution_mode: str, function_name: str | None = None) -> str:
-    """Return the source to execute for a user submission."""
     if execution_mode == "standard_io" or language != "python3":
         return code
     fn_target = json.dumps(function_name) if function_name else "None"

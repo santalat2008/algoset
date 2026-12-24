@@ -1,6 +1,3 @@
-// Guesses the language of a solution so the editor can switch by itself.
-// Returns "python3" | "cpp" | "java" | "javascript", or null when the code does not tell yet.
-
 const SIGNALS = {
   cpp: [
     [/^\s*#\s*include\s*[<"]/m, 10],
@@ -41,7 +38,6 @@ const SIGNALS = {
   ],
 };
 
-// Text inside quotes must not count: print("cout << x") is still Python.
 function withoutStrings(code) {
   return code
     .replace(/^(\s*#\s*include\s*)"[^"\n]*"/gm, '$1"h"')

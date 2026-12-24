@@ -3,7 +3,6 @@ import re
 from rest_framework import serializers
 
 USERNAME_MIN, USERNAME_MAX = 3, 30
-# Latin letters, digits, "_", "." and "-"; starts and ends with a letter or digit.
 USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$")
 RESERVED_USERNAMES = {
     "admin", "administrator", "root", "superadmin", "system", "support", "moderator",
@@ -16,7 +15,6 @@ USERNAME_RULES = (
 
 
 def validate_username(value: str, user_model, exclude_id=None) -> str:
-    """Shared username rules for sign-up and admin edits. Returns the cleaned name."""
     name = (value or "").strip()
     if not name:
         raise serializers.ValidationError("Foydalanuvchi nomi (username) kiritilishi shart.")

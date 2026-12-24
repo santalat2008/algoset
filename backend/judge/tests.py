@@ -21,10 +21,8 @@ def b64(s):
 
 
 class FakeJudge0:
-    """Minimal Judge0 HTTP API: batch create + batch get."""
-
     def __init__(self, statuses):
-        self.statuses = statuses  # list of dicts per submission
+        self.statuses = statuses
         self.created = []
         self.polls = 0
 
@@ -140,8 +138,6 @@ class Judge0ExecutorTests(TestCase):
 
 class LockedSubmissionQueryTests(TestCase):
     def test_locks_only_the_submission_row_for_postgresql(self):
-        # Regression: FOR UPDATE over the nullable contest join failed on PostgreSQL
-        # and left every live submission stuck in the queue.
         qs = locked_submission_query(1)
         self.assertTrue(qs.query.select_for_update)
         self.assertEqual(qs.query.select_for_update_of, ("self",))
@@ -208,7 +204,7 @@ class SubmissionPipelineTests(TestCase):
     def test_requeue_stale(self):
         stale = self.new_sub(status=Submission.Status.RUNNING)
         Submission.objects.filter(id=stale.id).update(created_at=timezone.now() - timedelta(minutes=10))
-        self.new_sub()  # fresh one is left alone
+        self.new_sub()
         with mock.patch("judge.tasks.judge_submission_task.delay") as delay:
             self.assertEqual(requeue_stale_submissions(), 1)
         delay.assert_called_once_with(stale.id)

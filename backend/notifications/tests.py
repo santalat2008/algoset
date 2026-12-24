@@ -127,7 +127,7 @@ class TelegramLinkTests(NotifierMixin, APITestCase):
         self.assertEqual(pref.telegram_chat_id, "777")
         self.assertEqual(pref.telegram_link_code, "")
         self.assertIn("Tayyor", self.notifier.sent[-1][1])
-        self.webhook(f"/start {code}", chat_id=888)  # code is single-use
+        self.webhook(f"/start {code}", chat_id=888)
         self.assertEqual(NotificationPreference.objects.get(user=self.user).telegram_chat_id, "777")
         self.webhook("/stop")
         self.assertEqual(NotificationPreference.objects.get(user=self.user).telegram_chat_id, "")
@@ -174,8 +174,6 @@ FAKE_TOKEN = "123456:TEST-token-never-real"
 
 
 class FakeBotAPI:
-    """In-memory Bot API behind httpx.MockTransport: getMe, webhook info, getUpdates, sendMessage."""
-
     def __init__(self, updates=(), webhook_url=""):
         self.updates = list(updates)
         self.webhook_url = webhook_url
@@ -236,7 +234,6 @@ class TelegramPollingFlowTests(APITestCase):
         self._use(api)
         self.client.force_authenticate(self.user)
         link = self.client.post("/api/notifications/telegram/").json()
-        # Username comes from getMe when TELEGRAM_BOT_USERNAME is empty.
         self.assertTrue(link["url"].startswith("https://t.me/algoset_test_bot?start="))
         api.updates = [
             _msg(1, 777, f"/start {link['code']}"),
@@ -256,7 +253,7 @@ class TelegramPollingFlowTests(APITestCase):
         self.assertIn("/upcoming", texts[2])
         log = out.getvalue()
         self.assertNotIn(FAKE_TOKEN, log)
-        self.assertNotIn(link["code"], log)  # the one-time code is not logged
+        self.assertNotIn(link["code"], log)
 
         api.updates = [_msg(5, 777, "/stop")]
         call_command("telegram_poll", "--once", stdout=StringIO())

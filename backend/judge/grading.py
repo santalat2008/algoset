@@ -1,11 +1,3 @@
-"""Grading: the single path from source code to a verdict.
-
-Test data comes only from ``TestCase`` rows of the problem's active version
-(the published version, or the latest draft for authors). Time and memory
-limits come from that version. Code is executed only by the configured
-executor (Judge0); output comparison is plain string logic and runs here.
-"""
-
 import json
 import logging
 
@@ -31,10 +23,6 @@ STATUS_BY_EXEC = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Versions and test data
-# ---------------------------------------------------------------------------
-
 def active_version(problem: Problem) -> ProblemVersion | None:
     return problem.versions.filter(is_published=True).first() or problem.versions.first()
 
@@ -49,7 +37,6 @@ def version_cases(version: ProblemVersion | None, samples_only: bool = False) ->
 
 
 def case_dicts(version: ProblemVersion | None, samples: bool) -> list[dict]:
-    """Public representation of sample (or hidden) cases for the API."""
     if version is None:
         return []
     out = []
@@ -83,10 +70,6 @@ def _settings_of(version: ProblemVersion | None) -> dict:
         "ml": version.memory_limit_mb,
     }
 
-
-# ---------------------------------------------------------------------------
-# Output comparison (pure string logic, no code execution)
-# ---------------------------------------------------------------------------
 
 def _deep_compare(act, exp, tol=1e-6) -> bool:
     if isinstance(act, bool) or isinstance(exp, bool):
@@ -134,14 +117,12 @@ def compare_outputs(actual: str, expected: str, checker_type: str = "exact", flo
                 return True, "Mos keldi"
             return False, f"Kutilgan: '{exp[:200]}', Olingan: '{act[:200]}'"
 
-    # "exact" (and the fallback for "custom" without checker code)
     if act == exp:
         return True, "Mos keldi"
     return False, f"Kutilgan: '{exp[:200]}', Olingan: '{act[:200]}'"
 
 
 def _custom_check(checker_code: str, items: list[tuple[str, str, str]], tl_ms: int) -> list[tuple[bool, str]]:
-    """Run the author's checker in the sandbox for each (input, expected, actual)."""
     program = build_checker_program(checker_code)
     cases = [ExecCase(stdin=checker_stdin(i, e, a), time_limit_ms=max(tl_ms, 2000)) for i, e, a in items]
     results = get_executor().run(program, "python3", cases)
@@ -159,7 +140,6 @@ def _custom_check(checker_code: str, items: list[tuple[str, str, str]], tl_ms: i
 
 
 def _judge_outputs(cfg: dict, cases: list[TestCase], results: list[RunResult]) -> list[tuple[bool, str]]:
-    """Compare executor results with expected outputs, in order."""
     verdicts: list[tuple[bool, str] | None] = [None] * len(cases)
     custom_items, custom_idx = [], []
     for i, (tc, r) in enumerate(zip(cases, results)):
@@ -175,10 +155,6 @@ def _judge_outputs(cfg: dict, cases: list[TestCase], results: list[RunResult]) -
             verdicts[i] = v
     return verdicts
 
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
 
 def language_error(language: str, problem: Problem | None) -> str:
     cfg = _settings_of(active_version(problem) if problem else None)
@@ -213,7 +189,6 @@ def _preflight(code: str, language: str, problem: Problem | None, total: int) ->
 
 
 def grade(code: str, language: str, problem: Problem, samples_only: bool = False, raise_transient: bool = False) -> dict:
-    """Run ``code`` against the active version's test cases and return a verdict dict."""
     version = active_version(problem)
     cfg = _settings_of(version)
     cases = version_cases(version, samples_only=samples_only)
@@ -239,7 +214,7 @@ def grade(code: str, language: str, problem: Problem, samples_only: bool = False
             raise
         logger.exception("Sandbox temporarily unavailable while grading %s", problem.slug)
         return _error_result(Submission.Status.INTERNAL_ERROR, "Tekshiruv tizimi vaqtincha band. Birozdan so'ng qayta urinib ko'ring.", total)
-    except Exception:  # noqa: BLE001 - sandbox/network failure must not crash the request or worker
+    except Exception:
         logger.exception("Executor failure while grading %s", problem.slug)
         return _error_result(Submission.Status.INTERNAL_ERROR, "Tekshiruv tizimida vaqtinchalik xatolik. Birozdan so'ng qayta urinib ko'ring.", total)
 
@@ -293,7 +268,7 @@ def run_custom_input(code: str, language: str, problem: Problem, custom_input: s
         (r,) = get_executor().run(program, language, [ExecCase(stdin=str(custom_input), time_limit_ms=cfg["tl"], memory_limit_mb=cfg["ml"])])
     except ExecutionUnavailable as exc:
         return _error_result(Submission.Status.INTERNAL_ERROR, str(exc), 1)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("Executor failure on custom run for %s", problem.slug)
         return _error_result(Submission.Status.INTERNAL_ERROR, "Tekshiruv tizimida vaqtinchalik xatolik.", 1)
     if r.status != executors.OK:
@@ -317,7 +292,6 @@ def run_custom_input(code: str, language: str, problem: Problem, custom_input: s
 
 
 def judge_submission(submission: Submission, raise_transient: bool = False) -> Submission:
-    """Grade a stored submission and persist the verdict."""
     result = grade(submission.code, submission.language, submission.problem, raise_transient=raise_transient)
     submission.status = result["status"]
     submission.passed_cases = result["passed"]
@@ -328,10 +302,6 @@ def judge_submission(submission: Submission, raise_transient: bool = False) -> S
     submission.save(update_fields=["status", "passed_cases", "total_cases", "runtime_ms", "error_output", "judged_at"])
     return submission
 
-
-# ---------------------------------------------------------------------------
-# Author tooling (validation and output generation)
-# ---------------------------------------------------------------------------
 
 def validate_problem_version(version: ProblemVersion, reference_code: str | None = None, wrong_code: str | None = None, user=None) -> ValidationRun:
     ref_code = reference_code or version.reference_solution
@@ -359,7 +329,7 @@ def validate_problem_version(version: ProblemVersion, reference_code: str | None
     for label, src in (("Boshlang'ich kod", py_starter), ("Referens yechim", ref_code), ("Custom tekshiruvchi", version.custom_checker_code)):
         if src and src.strip():
             try:
-                compile(src, "<check>", "exec")  # syntax check only, never executed here
+                compile(src, "<check>", "exec")
             except SyntaxError as exc:
                 if label == "Boshlang'ich kod":
                     run.starter_code_valid = False

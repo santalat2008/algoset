@@ -17,7 +17,6 @@ def seq_until_zero(r, n, lo, hi):
 
 
 PROBLEMS = [
-    # ---------------- py-while ----------------
     dict(
         lesson="py-while", slug="py-b-raqamlar-yigindisi", title="Raqamlar yig'indisi", difficulty="Easy",
         statement="""
@@ -126,7 +125,6 @@ print(s if s else 0)
         tests=[lines(6), lines(0), lines(1), lines(2), lines(255), lines(256), lines(10**18), lines(2**59 - 1)],
         gen=lambda r: lines(r.randint(0, 10**r.randint(1, 18))),
     ),
-    # ---------------- py-for-range ----------------
     dict(
         lesson="py-for-range", slug="py-b-faktorial", title="Faktorial", difficulty="Easy",
         statement="""
@@ -269,7 +267,6 @@ print("Yo'q" if ikkinchi is None else ikkinchi)
         random=10,
         big=[lambda r: lines(30000, *(r.randint(-10**9, 10**9) for _ in range(30000)))],
     ),
-    # ---------------- py-break-continue ----------------
     dict(
         lesson="py-break-continue", slug="py-b-musbatlar-nolgacha", title="Nolgacha musbatlar", difficulty="Easy",
         statement="""

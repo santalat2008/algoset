@@ -25,7 +25,6 @@ class Command(BaseCommand):
             self.stdout.write(f"TELEGRAM_BOT_USERNAME not set: deep links will use @{username} (from getMe).")
         if hook.get("url"):
             mode = "webhook"
-            # The URL carries the webhook secret in its path: show only the host part.
             shown = hook["url"].split("/api/")[0] + "/api/notifications/telegram/webhook/***/"
             self.stdout.write(f"Mode: webhook -> {shown}; pending updates: {hook.get('pending_update_count', 0)}")
             if hook.get("last_error_message"):

@@ -76,7 +76,6 @@ class GatingTests(APITestCase):
         self.assertEqual(self.client.get(f"/api/problems/{self.req_easy.slug}/").status_code, 403)
         self.assertEqual(self.submit(self.req_easy).status_code, 403)
         self.assertEqual(Submission.objects.count(), 0)
-        # Listed on the problems page, but marked locked until its lesson opens.
         listed = self.client.get("/api/problems/").data["results"]
         item = next(p for p in listed if p["slug"] == self.req_easy.slug)
         self.assertTrue(item["course"]["locked"])
@@ -135,7 +134,6 @@ class GatingTests(APITestCase):
         self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 403)
 
         self.submit(self.req_hard)
-        # bonus problem is not needed
         self.assertEqual(self.client.get("/api/learn/lessons/l3/").status_code, 200)
         self.assertTrue(UserLessonState.objects.get(user=self.student, lesson=self.l2).completed_at)
 
@@ -212,8 +210,6 @@ class ImportContentTests(APITestCase):
 
 
 class ImportedPythonTrackTests(APITestCase):
-    """End-to-end on the real curriculum: import, gate, solve, unlock."""
-
     @classmethod
     def setUpTestData(cls):
         call_command("import_content", stdout=StringIO())
@@ -271,8 +267,6 @@ class ImportedPythonTrackTests(APITestCase):
 
 
 class ReferenceSolutionTests(APITestCase):
-    """Every authored problem's reference solution must pass its own tests through the real grader."""
-
     def test_all_reference_solutions_accepted(self):
         from judge.grading import grade
 

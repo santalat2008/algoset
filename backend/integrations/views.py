@@ -115,8 +115,6 @@ class AccountSyncView(APIView):
 
 
 class ExternalProblemCheckView(APIView):
-    """POST after solving a curated problem on its platform: verify via API and award points once."""
-
     permission_classes = [IsAuthenticated]
     throttle_classes = [PlatformCallThrottle]
 
@@ -142,8 +140,6 @@ class MyRatingView(APIView):
 
 
 class LeaderboardView(APIView):
-    """Everyone with points or a verified rating: ranked by Algo Set points, then combined rating."""
-
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -169,8 +165,6 @@ class CatalogPagination(PageNumberPagination):
 
 
 class CatalogView(APIView):
-    """Browse Codeforces / Robocontest problems. Filters: platform, level, q, tag; random=1 picks one."""
-
     permission_classes = [AllowAny]
 
     def get(self, request):

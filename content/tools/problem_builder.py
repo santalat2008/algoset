@@ -1,30 +1,3 @@
-"""Build graded problem TOML files from Python specs, with verified tests.
-
-Usage (from the repo root):
-    python content/tools/problem_builder.py content/tools/specs/*.py
-
-Each spec module defines ``FILE`` (output path under content/uz/problems) and ``PROBLEMS``,
-a list of dicts:
-
-    slug, title, difficulty ("Easy" | "Medium" | "Hard"), statement,
-    lesson      optional: without it the problem stands alone and is open to everyone
-    input_format, output_format, solution            (required)
-    brute       independent simple solution; must agree with `solution` on every test
-                except those listed in `big` (too slow for it)
-    wrong       list of plausible wrong solutions; each must fail at least one test
-    tests       hand-written inputs (edge cases); the first `samples` (default 1) are shown
-    gen         function(rng) -> input text, called `random` times (default 6)
-    big         list of function(rng) -> input text for performance tests
-    checker     "normalized" (default) | "exact" | "float_tolerance"
-    time_limit_ms  default 1000
-    required    default False (bonus problem)
-
-Nothing is written unless every problem passes every check:
-  * all code parses as Python 3.8 and avoids 3.9+ standard library calls (Judge0 runs 3.8.1);
-  * the reference solution succeeds on every input and runs well inside the time limit;
-  * brute and reference agree; every wrong solution fails at least one test;
-  * every problem has at least 1 sample, 8+ tests, a unique slug and an existing lesson.
-"""
 import ast
 import importlib.util
 import random
@@ -40,7 +13,7 @@ CONTENT = ROOT / "content" / "uz"
 PY = sys.executable
 BANNED_39PLUS = [
     "removeprefix", "removesuffix", "math.lcm", "functools.cache", "@cache", "bit_count(",
-    "pairwise(", "strict=", "zoneinfo", "graphlib", ":=",  # walrus is 3.8 but keep code beginner-friendly
+    "pairwise(", "strict=", "zoneinfo", "graphlib", ":=",
 ]
 MIN_TESTS = 8
 MAX_TEST_BYTES = 400_000
@@ -66,7 +39,6 @@ def norm(s: str) -> str:
 
 
 def same(actual: str, expected: str, checker: str, tol: float = 1e-6) -> bool:
-    """Mirror of judge.grading.compare_outputs, so the builder judges like the site."""
     act, exp = (actual or "").strip(), (expected or "").strip()
     if checker == "float_tolerance":
         a_tok, e_tok = act.split(), exp.split()
@@ -106,7 +78,6 @@ def toml_str(s: str) -> str:
 
 
 def toml_ml(s: str) -> str:
-    # Multi-line *literal* string: no escape processing, so code like "\n".join(...) is kept as is.
     s = s.strip("\n") + "\n"
     assert "'''" not in s, "text must not contain '''"
     return "'''\n" + s + "'''"
@@ -138,7 +109,7 @@ def build_problem(p: dict, errors: list, report: list):
     slug = p["slug"]
     checker = p.get("checker", "normalized")
     tl = p.get("time_limit_ms", 1000) / 1000.0
-    rng = random.Random(slug)  # deterministic per problem
+    rng = random.Random(slug)
     for key in ("solution", "brute"):
         if p.get(key):
             check_code(f"{slug}.{key}", p[key], errors)

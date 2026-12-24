@@ -57,7 +57,6 @@ class HTMLSanitizer(HTMLParser):
                 if name in allowed_for_tag:
                     if name in ("href", "src"):
                         raw_val = value.strip()
-                        # Reject protocol-relative URLs
                         if raw_val.startswith("//"):
                             continue
                         clean_check = re.sub(r"[\s\x00-\x1f]+", "", raw_val).lower()

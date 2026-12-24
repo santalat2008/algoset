@@ -63,7 +63,6 @@ export default function ProfilePage() {
       }
     }
     loadProfile();
-    // Signing out from the menu clears this page too.
     const onAuthChange = () => (hasStoredLogin() ? loadProfile() : setUser(null));
     window.addEventListener(AUTH_EVENT, onAuthChange);
     return () => window.removeEventListener(AUTH_EVENT, onAuthChange);

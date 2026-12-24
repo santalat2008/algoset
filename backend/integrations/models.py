@@ -8,8 +8,6 @@ class Platform(models.TextChoices):
 
 
 class ExternalProblem(models.Model):
-    """A problem hosted on another platform. Solved there, verified here through its API."""
-
     platform = models.CharField(max_length=20, choices=Platform.choices)
     external_id = models.CharField(max_length=100, help_text="Codeforces: '4A'; LeetCode: title slug; Robocontest: problem id")
     title = models.CharField(max_length=300)
@@ -28,8 +26,6 @@ class ExternalProblem(models.Model):
 
 
 class LinkedAccount(models.Model):
-    """A user's account on an external platform. Counts only after ownership is verified."""
-
     class Status(models.TextChoices):
         PENDING = "pending", "Pending verification"
         VERIFIED = "verified", "Verified"
@@ -69,8 +65,6 @@ class LinkedAccount(models.Model):
 
 
 class ExternalContest(models.Model):
-    """Upcoming contest on an external platform (synced periodically)."""
-
     platform = models.CharField(max_length=20, choices=Platform.choices)
     external_id = models.CharField(max_length=100)
     name = models.CharField(max_length=300)
@@ -88,12 +82,6 @@ class ExternalContest(models.Model):
 
 
 class CatalogProblem(models.Model):
-    """The public problem list of a platform, synced daily: metadata and a link only, never statements.
-
-    Separate from ExternalProblem on purpose: curated lesson problems give points, the catalog does not,
-    so linking an account with a long history cannot flood the leaderboard.
-    """
-
     class Level(models.TextChoices):
         EASY = "easy", "Oson"
         MEDIUM = "medium", "O'rtacha"

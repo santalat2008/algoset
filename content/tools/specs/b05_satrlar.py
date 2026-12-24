@@ -18,7 +18,6 @@ def pal_prefix_case(r):
 
 
 PROBLEMS = [
-    # ---------------- py-indeks-kesish ----------------
     dict(
         lesson="py-indeks-kesish", slug="py-b-boshi-oxiri", title="Boshi va oxiri", difficulty="Easy",
         statement="""
@@ -145,7 +144,6 @@ for k in range(1, len(s) + 1):
         gen=pal_prefix_case,
         random=10,
     ),
-    # ---------------- py-satr-metodlari ----------------
     dict(
         lesson="py-satr-metodlari", slug="py-b-bosh-harflar", title="Har bir so'z bosh harf bilan", difficulty="Easy",
         statement="""
@@ -266,7 +264,6 @@ print(natija)
                             "".join(r.choice(string.ascii_letters + string.digits + " .,!?-") for _ in range(r.randint(1, 200)))),
         big=[lambda r: lines(r.randint(-10**9, 10**9), "".join(r.choice(string.ascii_letters + " ") for _ in range(10**4)))],
     ),
-    # ---------------- py-f-string ----------------
     dict(
         lesson="py-f-string", slug="py-b-narx-yorliq", title="Narx yorlig'i", difficulty="Easy",
         statement="""

@@ -1,14 +1,3 @@
-"""Execution backends.
-
-Production code never runs user programs inside the web or worker process.
-The only real backend is Judge0 (see ``judge0.py``), which executes code in
-isolate sandboxes with CPU, memory, process and network limits.
-
-When Judge0 is not configured (or ``ENABLE_CODE_EXECUTION`` is off) the
-``DisabledExecutor`` is used and every run reports that execution is
-unavailable. Tests swap in ``judge.testing.LocalTestExecutor`` explicitly.
-"""
-
 from dataclasses import dataclass, field
 
 from django.conf import settings
@@ -20,7 +9,6 @@ RUNTIME_ERROR = "runtime_error"
 COMPILE_ERROR = "compile_error"
 INTERNAL_ERROR = "internal_error"
 
-# Language codes used by Algo Set. The executor maps them to sandbox ids.
 SUPPORTED_LANGUAGES = ("python3", "cpp", "java", "javascript")
 
 EXECUTION_DISABLED_MESSAGE = (
@@ -30,11 +18,11 @@ EXECUTION_DISABLED_MESSAGE = (
 
 
 class ExecutionUnavailable(Exception):
-    """Raised when no sandbox is available to run code."""
+    pass
 
 
 class TransientExecutorError(Exception):
-    """The sandbox failed temporarily (network, timeout). The job may be retried."""
+    pass
 
 
 @dataclass
@@ -73,7 +61,6 @@ _override: Executor | None = None
 
 
 def set_executor_override(executor: Executor | None) -> None:
-    """Used by tests (``judge.testing.use_executor``) to inject a backend."""
     global _override
     _override = executor
 

@@ -30,7 +30,6 @@ def squares_case(r):
 
 
 PROBLEMS = [
-    # ---------------- py-import ----------------
     dict(
         lesson="py-import", slug="py-b-gipotenuza", title="Gipotenuza", difficulty="Easy",
         statement="""
@@ -143,7 +142,6 @@ print(math.isqrt(b) - math.isqrt(a))
         gen=squares_case,
         random=8,
     ),
-    # ---------------- py-collections ----------------
     dict(
         lesson="py-collections", slug="py-b-anagrammi", title="Anagrammi?", difficulty="Easy",
         statement="""

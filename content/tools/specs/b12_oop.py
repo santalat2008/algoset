@@ -73,7 +73,6 @@ def poly(r, deg, lo, hi):
 
 
 PROBLEMS = [
-    # ---------------- py-klass-obyekt ----------------
     dict(
         lesson="py-klass-obyekt", slug="py-b-nuqta-klassi", title="Nuqta klassi", difficulty="Easy",
         statement="""
@@ -212,7 +211,6 @@ for _ in range(q):
         random=8,
         big=[lambda r: stack_cmds(r, 2000)],
     ),
-    # ---------------- py-metodlar ----------------
     dict(
         lesson="py-metodlar", slug="py-b-soat-klassi", title="Soat klassi", difficulty="Easy",
         statement="""
@@ -390,7 +388,6 @@ for _ in range(q):
         random=10,
         big=[lambda r: store_cmds(r, 10**4, [word(r, 2, 4, "abc") for _ in range(20)])],
     ),
-    # ---------------- py-vorislik ----------------
     dict(
         lesson="py-vorislik", slug="py-b-perimetrlar", title="Shakllar perimetri", difficulty="Medium",
         statement="""
@@ -576,7 +573,6 @@ print("Jami: " + str(tot))
         gen=lambda r: animals(r, r.randint(1, 12)),
         big=[lambda r: animals(r, 10**4)],
     ),
-    # ---------------- py-maxsus-metodlar ----------------
     dict(
         lesson="py-maxsus-metodlar", slug="py-b-vaqtlarni-saralash", title="Vaqtlarni saralash", difficulty="Medium",
         statement="""

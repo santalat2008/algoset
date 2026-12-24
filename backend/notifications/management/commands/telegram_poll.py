@@ -1,9 +1,3 @@
-"""Long-polling bot worker for local development (no public HTTPS URL needed).
-
-Production should use the webhook (telegram_set_webhook) instead; Telegram refuses
-getUpdates while a webhook is set, so polling stops unless --drop-webhook is given.
-"""
-
 import logging
 import time
 
@@ -51,7 +45,7 @@ class Command(BaseCommand):
                 offset = update["update_id"] + 1
                 try:
                     reply = handle_update(update)
-                except Exception:  # one bad update must not kill the worker
+                except Exception:
                     logger.exception("Failed to handle update %s", update.get("update_id"))
                     continue
                 command = ((update.get("message") or {}).get("text") or "").split(" ")[0]
@@ -59,5 +53,5 @@ class Command(BaseCommand):
                     self.stdout.write(f"update {update['update_id']}: {command} -> replied")
             if opts["once"]:
                 if offset is not None:
-                    notifier.get_updates(offset, timeout=0)  # acknowledge the batch
+                    notifier.get_updates(offset, timeout=0)
                 return

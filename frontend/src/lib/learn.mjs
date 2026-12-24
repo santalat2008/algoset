@@ -1,5 +1,3 @@
-// Pure helpers for the learning flow. No React, no fetch: unit-tested with node --test.
-
 export const FINAL_STATUSES = [
   "Accepted",
   "Wrong Answer",
@@ -38,11 +36,6 @@ export function statusTone(status) {
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/**
- * Poll a submission until its verdict is final.
- * fetchSubmission(id) -> Promise<submission>; onUpdate(sub) is called on every poll.
- * Backs off from `interval` up to 3 s; gives up after `timeoutMs` (returns the last state).
- */
 export async function pollSubmission(fetchSubmission, id, { interval = 700, timeoutMs = 120000, onUpdate, sleep = sleepMs } = {}) {
   let delay = interval;
   let waited = 0;
@@ -75,7 +68,6 @@ export function trackProgress(track) {
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
 }
 
-/** The lesson a learner should open next: first unlocked-but-not-completed lesson. */
 export function nextLesson(track) {
   const lessons = (track?.modules || []).flatMap((m) => m.lessons || []);
   return lessons.find((l) => l.state === "unlocked") || null;
@@ -95,7 +87,6 @@ export function platformName(p) {
 
 const TASHKENT = "Asia/Tashkent";
 
-/** "21.12.2026, 19:35" in Tashkent time. */
 export function formatTashkent(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -115,7 +106,6 @@ export function formatDuration(seconds) {
   return `${m} daqiqa`;
 }
 
-/** "2 kun 3 soat", "45 daqiqa", "boshlandi" */
 export function timeUntil(iso, now = Date.now()) {
   const diff = Math.floor((new Date(iso).getTime() - now) / 60000);
   if (diff <= 0) return "boshlandi";

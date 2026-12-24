@@ -11,7 +11,6 @@ def nums(*xs):
 
 
 PROBLEMS = [
-    # ---------------- py-taqqoslash-bool ----------------
     dict(
         lesson="py-taqqoslash-bool", slug="py-b-karralimi", title="Karralimi?", difficulty="Easy",
         statement="""
@@ -106,7 +105,6 @@ print(a < b + c and b < a + c and c < a + b)
         gen=lambda r: nums(*(r.randint(1, 20) for _ in range(3))),
         random=8,
     ),
-    # ---------------- py-if-elif-else ----------------
     dict(
         lesson="py-if-elif-else", slug="py-b-kabisa-yil", title="Kabisa yili", difficulty="Easy",
         statement="""
@@ -259,7 +257,6 @@ else:
             r.choice([-1, 1]) * r.randint(1, 30000), r.randint(-30000, 30000)),
         random=8,
     ),
-    # ---------------- py-mantiqiy-amallar ----------------
     dict(
         lesson="py-mantiqiy-amallar", slug="py-b-dam-olish", title="Dam olish kuni", difficulty="Easy",
         statement="""

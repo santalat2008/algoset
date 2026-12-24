@@ -1,15 +1,3 @@
-"""Learning path: Track -> Module -> Lesson -> LessonProblem, plus per-user progress.
-
-Lessons are authored as Markdown in ``content/uz`` and imported with
-``manage.py import_content``. Progress is computed on the server:
-
-* a lesson is *completed* when the user has read it and solved every
-  required problem of the lesson;
-* a lesson is *unlocked* when it is the first lesson of an unlocked track,
-  or when the previous lesson of the same track is completed;
-* a track is unlocked when its prerequisite track (if any) is fully completed.
-"""
-
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -70,8 +58,6 @@ class Lesson(models.Model):
 
 
 class LessonProblem(models.Model):
-    """A problem attached to a lesson. Required ones gate the next lesson."""
-
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="lesson_problems")
     problem = models.ForeignKey("core.Problem", null=True, blank=True, on_delete=models.CASCADE, related_name="lesson_links")
     external_problem = models.ForeignKey(
@@ -107,8 +93,6 @@ class UserLessonState(models.Model):
 
 
 class Solve(models.Model):
-    """First accepted solution of a problem by a user. Points are granted exactly once, here."""
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="solves")
     problem = models.ForeignKey("core.Problem", null=True, blank=True, on_delete=models.CASCADE, related_name="solves")
     external_problem = models.ForeignKey(
@@ -130,8 +114,6 @@ class Solve(models.Model):
 
 
 class PointsLedger(models.Model):
-    """Auditable record of every points change."""
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="points_ledger")
     delta = models.IntegerField()
     reason = models.CharField(max_length=200)

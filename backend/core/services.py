@@ -96,7 +96,6 @@ def send_password_reset_email(user: User) -> bool:
 
 
 def record_user_activity(user: User):
-    """Update the daily streak. Points are awarded only by learning.services (once per problem)."""
     today = timezone.localdate()
     if user.last_active_date is None:
         user.streak_days = 1
@@ -261,7 +260,6 @@ def publish_problem_version(version: ProblemVersion, user: User = None) -> Probl
         if version.starter_templates.get("python3"):
             problem.starter_code = version.starter_templates["python3"]
 
-        # Test cases stay on the version: grading reads TestCase rows directly.
         problem.visibility = VisibilityStatus.PUBLIC
         problem.save()
 
@@ -269,7 +267,6 @@ def publish_problem_version(version: ProblemVersion, user: User = None) -> Probl
 
 
 def apply_submission_result(submission: Submission) -> None:
-    """Side effects of a judged submission: counters, contest score, activity, learning progress."""
     is_accepted = submission.status == Submission.Status.ACCEPTED
     problem = submission.problem
     user = submission.user
@@ -365,4 +362,3 @@ def update_contest_ratings(contest: Contest) -> list:
     contest.ratings_calculated = True
     contest.save()
     return participations
-

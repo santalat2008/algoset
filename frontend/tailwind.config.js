@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -12,7 +11,6 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // The accent of the whole site: the turquoise of Samarkand tilework.
         blue: {
           50: "#eefbfb",
           100: "#d3f4f4",

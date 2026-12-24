@@ -1,13 +1,3 @@
-"""Sync the git-authored curriculum (content/uz) into the database.
-
-    python manage.py import_content            # import / update everything
-    python manage.py import_content --dry-run  # parse and report only
-
-Idempotent: re-running changes only what differs. Lessons removed from the
-manifest are unpublished (user progress is kept). Problem test data changes
-create a new published ProblemVersion, so old submissions stay traceable.
-"""
-
 from pathlib import Path
 
 from django.conf import settings
@@ -66,13 +56,11 @@ class Command(BaseCommand):
             "{problems} problems ({versions} new test versions), {externals} external problems, {links} lesson links".format(**stats)
         ))
 
-    # ------------------------------------------------------------------
     def _validate(self, problems, lesson_slugs):
         errors = []
         seen = set()
         for p in problems:
             where = f"{p['_file']}: {p.get('slug') or p.get('id')}"
-            # A problem may stand alone (no lesson): open to everyone. External ones must belong to a lesson.
             if p.get("lesson") not in lesson_slugs and (p.get("lesson") or p["_kind"] != "problem"):
                 errors.append(f"{where}: unknown lesson '{p.get('lesson')}'")
             if p["_kind"] == "problem":

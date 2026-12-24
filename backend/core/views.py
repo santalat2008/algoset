@@ -24,7 +24,6 @@ class AuthRateThrottle(AnonRateThrottle):
 
 
 class PasswordResetThrottle(AnonRateThrottle):
-    # Each request can send an email, so this is stricter than the other auth calls.
     scope = "password_reset"
 
 
@@ -144,8 +143,6 @@ class AlgoSetLoginView(TokenObtainPairView):
 
 
 class PasswordResetRequestView(APIView):
-    """Email a reset link. The answer is the same whether or not the account exists."""
-
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [PasswordResetThrottle]
@@ -184,7 +181,6 @@ class PasswordResetConfirmView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         user.set_password(password)
-        # Opening the emailed link proves the address belongs to them.
         user.is_email_verified = True
         user.save(update_fields=["password", "is_email_verified"])
         return Response({"detail": "Parol yangilandi.", "username": user.username})
@@ -300,7 +296,6 @@ class MeView(APIView):
 
 
 def platform_stats() -> dict:
-    """Real numbers only: everything here is counted from the database."""
     catalog = dict(CatalogProblem.objects.values_list("platform").annotate(n=Count("id")).order_by())
     own = Problem.objects.filter(visibility=VisibilityStatus.PUBLIC).count()
     return {
@@ -332,8 +327,6 @@ class VisitThrottle(AnonRateThrottle):
 
 
 class VisitView(APIView):
-    """Counts each browser once (and once per day for "today")."""
-
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [VisitThrottle]
@@ -806,12 +799,6 @@ class ProblemViewSet(viewsets.ModelViewSet):
         return Response(problem_neighbors(request.user, problem, request.query_params.get("lesson")))
 
     def list(self, request, *args, **kwargs):
-        """All visible problems, lesson problems included, in course order (standalone problems last).
-
-        Each item carries ``course``: its lesson, whether it is required or a bonus there and whether
-        that lesson is still locked for the user. ``?standalone=1`` lists only problems outside lessons,
-        ``?track=<slug>`` only one track's problems.
-        """
         qs = self.filter_queryset(self.get_queryset())
         if request.query_params.get("standalone") in ("1", "true"):
             qs = qs.filter(lesson_links__isnull=True)
@@ -1231,7 +1218,6 @@ class ProblemViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[ExecutionRateThrottle])
     def run(self, request, slug=None):
-        """Run code against the sample tests (or a custom input). Nothing is stored."""
         problem = self.get_object()
         if not can_access_problem(request.user, problem):
             return locked_problem_response()
@@ -1242,7 +1228,7 @@ class ProblemViewSet(viewsets.ModelViewSet):
         if err:
             return Response({"detail": err, "status": Submission.Status.RUNTIME_ERROR, "error": err}, status=status.HTTP_400_BAD_REQUEST)
         if custom_input is None and not version_cases(active_version(problem), samples_only=True):
-            custom_input = ""  # no public samples (e.g. "predict the output" tasks): just run the program
+            custom_input = ""
         if custom_input is not None:
             result = run_custom_input(code, language, problem, custom_input)
         else:
@@ -1251,7 +1237,6 @@ class ProblemViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated], throttle_classes=[ExecutionRateThrottle])
     def submit(self, request, slug=None):
-        """Store a submission and queue it for judging. Poll /api/submissions/<id>/ for the verdict."""
         problem = self.get_object()
         if not can_access_problem(request.user, problem):
             return locked_problem_response()
@@ -1520,4 +1505,3 @@ class PublicationRequestViewSet(viewsets.ReadOnlyModelViewSet):
         if req_type:
             qs = qs.filter(request_type=req_type.lower())
         return qs
-

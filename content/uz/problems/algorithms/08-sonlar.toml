@@ -1,7 +1,3 @@
-# Algoritmlar yo'nalishi — 08-sonlar.
-# Majburiy masalalar Codeforces'da yechiladi va bog'langan akkaunt orqali rasmiy API bilan tasdiqlanadi.
-# LeetCode masalalari — bonus (tasdiqlash eksperimental).
-
 [[external]]
 lesson = "algo-ekub-tub"
 platform = "codeforces"
@@ -72,7 +68,6 @@ title = "Super Pow"
 difficulty = "Medium"
 required = false
 
-# Robocontest — bonus masalalar (Robocontest'ning o'z kategoriyalari bo'yicha tanlangan, API orqali tekshirilgan).
 
 [[external]]
 lesson = "algo-ekub-tub"

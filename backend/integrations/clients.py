@@ -1,17 +1,3 @@
-"""HTTP clients for external judges.
-
-* Codeforces — official public API (https://codeforces.com/apiHelp). No key needed for
-  the read-only methods we use. Be polite: ~1 request / 2 s.
-* LeetCode — no official API. Uses the public GraphQL endpoint the website uses; it may
-  change without notice, so everything LeetCode-related is treated as experimental.
-* Robocontest — no documented API. The adapter uses the same public JSON endpoints the
-  robocontest.uz website calls (/api/tasks, /api/attempts?username=); verdict numbers come
-  from the site's own frontend enum (ACCEPTED=9, COMPILATION_ERROR=5). It has no public
-  rating, so Robocontest never enters the combined rating. Treated as experimental.
-
-Clients never receive user secrets: only public handles.
-"""
-
 import time
 from dataclasses import dataclass
 
@@ -21,21 +7,21 @@ USER_AGENT = "AlgoSet/1.0 (+https://algoset.study)"
 
 
 class PlatformError(Exception):
-    """The platform answered, but the request failed (unknown handle, bad input)."""
+    pass
 
 
 class PlatformUnavailable(Exception):
-    """Network problem, rate limit or platform outage. Retry later."""
+    pass
 
 
 class NotSupported(Exception):
-    """The platform does not support this operation."""
+    pass
 
 
 @dataclass
 class AcceptedSolve:
-    problem_id: str          # Codeforces "4A", LeetCode title slug
-    solved_at: int           # unix seconds
+    problem_id: str
+    solved_at: int
 
 
 @dataclass
@@ -54,7 +40,7 @@ class CatalogEntry:
     title: str
     url: str
     rating: int | None = None
-    level: str = ""          # "easy" | "medium" | "hard" | ""
+    level: str = ""
     tags: list = None
     solved_count: int = 0
 
@@ -69,7 +55,7 @@ def level_for_rating(rating: int | None) -> str:
 class Contest:
     external_id: str
     name: str
-    start_time: int          # unix seconds
+    start_time: int
     duration_seconds: int
     url: str
 
@@ -139,7 +125,6 @@ class CodeforcesClient(_Http):
         return False
 
     def problemset(self) -> dict[str, dict]:
-        """Every problem in the public archive, keyed like "4A": {"name", "rating", "tags"}."""
         result = self.call("problemset.problems", lang="en")
         return {f"{p['contestId']}{p['index']}": p for p in result.get("problems", []) if "contestId" in p}
 
@@ -167,8 +152,6 @@ class CodeforcesClient(_Http):
 
 
 class LeetCodeClient(_Http):
-    """Experimental: unofficial GraphQL used by leetcode.com itself."""
-
     platform = "leetcode"
 
     PROFILE_Q = """query profile($username: String!) {
@@ -222,7 +205,6 @@ class LeetCodeClient(_Http):
         return [AcceptedSolve(s["titleSlug"], int(s["timestamp"])) for s in data.get("recentAcSubmissionList") or []]
 
     def question(self, slug: str) -> dict | None:
-        """Public problem metadata, or None when the slug does not exist."""
         data = self.query(self.QUESTION_Q, {"titleSlug": slug})
         return data.get("question")
 
@@ -234,12 +216,10 @@ class LeetCodeClient(_Http):
 
 
 class RobocontestClient(_Http):
-    """Experimental: undocumented public JSON API of robocontest.uz (see module docstring)."""
-
     platform = "robocontest"
     ACCEPTED = 9
     COMPILATION_ERROR = 5
-    PAGE_SIZE = 20  # fixed by the server
+    PAGE_SIZE = 20
 
     def __init__(self, transport=None, base_url: str = "https://robocontest.uz/api/"):
         super().__init__(base_url, transport=transport, headers={"Accept": "application/json"})
@@ -264,7 +244,6 @@ class RobocontestClient(_Http):
         return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
 
     def attempts(self, handle: str, pages: int = 1) -> list[dict]:
-        """Newest-first attempts of one user (raises PlatformError for an unknown username)."""
         out = []
         for page in range(1, pages + 1):
             data = self._json("attempts", username=handle, page=page) or {}
@@ -281,7 +260,6 @@ class RobocontestClient(_Http):
         return self._json("tasks", page=page) or {}
 
     def catalog(self, pause_seconds: float = 1.0, max_pages: int = 500) -> list[CatalogEntry]:
-        """Every task in the public list (20 per page), paced so the site is not hammered."""
         out, page, last = [], 1, 1
         while page <= min(last, max_pages):
             data = self.tasks_page(page)
@@ -301,7 +279,7 @@ class RobocontestClient(_Http):
         return out
 
     def profile(self, handle: str) -> Profile:
-        attempts = self.attempts(handle)  # 422 -> PlatformError when the user does not exist
+        attempts = self.attempts(handle)
         name = attempts[0]["user"]["username"] if attempts else handle
         return Profile(handle=name, rating=None, rated_contests=0, solved_count=None)
 
@@ -329,7 +307,6 @@ def get_client(platform: str):
 
 
 def set_client_override(platform: str, client) -> None:
-    """Tests: replace a platform client (None removes the override)."""
     if client is None:
         _overrides.pop(platform, None)
     else:

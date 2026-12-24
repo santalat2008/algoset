@@ -41,7 +41,7 @@ class IntegrationBase(APITestCase):
     def setUp(self):
         from django.core.cache import cache
 
-        cache.clear()  # DRF throttle counters live in the cache; keep tests independent
+        cache.clear()
         self.cf = FakeClient("codeforces", profiles={"tourist": Profile("tourist", 3500, 3800, 250)})
         self.lc = FakeClient("leetcode", profiles={"lcuser": Profile("lcuser", 2100, None, 30, 500, about="")})
         set_client_override("codeforces", self.cf)
@@ -95,9 +95,7 @@ class LinkingTests(IntegrationBase):
         self.assertEqual(self.client.post("/api/integrations/accounts/robocontest/verify/").status_code, 409)
         rc.compile_errors.add(("rcuser", "A0001"))
         self.assertEqual(self.client.post("/api/integrations/accounts/robocontest/verify/").data["status"], "verified")
-        # Robocontest has no public rating: it never enters the combined rating.
         self.assertIsNone(self.client.get("/api/integrations/ratings/me/").data["combined"])
-        # A bonus Robocontest problem is credited from the user's accepted attempts.
         ext = ExternalProblem.objects.create(platform="robocontest", external_id="R001B", title="Virus 2",
                                              url="https://robocontest.uz/tasks/R001B", difficulty="Easy")
         res = self.client.post(f"/api/integrations/problems/{ext.id}/check/")
@@ -139,7 +137,7 @@ class ExternalSolveTests(IntegrationBase):
 
     def test_check_requires_linked_account_and_unlocked_lesson(self):
         res = self.client.post(f"/api/integrations/problems/{self.e1.id}/check/")
-        self.assertEqual(res.status_code, 403)  # algorithms track still locked (python not done)
+        self.assertEqual(res.status_code, 403)
         Track.objects.filter(slug="algorithms").update(requires_track=None)
         res = self.client.post(f"/api/integrations/problems/{self.e1.id}/check/")
         self.assertEqual(res.status_code, 400)
@@ -208,8 +206,6 @@ class CombinedRatingTests(TestCase):
 
 
 class ClientTests(TestCase):
-    """HTTP clients against canned platform responses."""
-
     def test_codeforces_parsing(self):
         def handler(request):
             m = request.url.path.rsplit("/", 1)[-1]
@@ -291,8 +287,6 @@ class ClientTests(TestCase):
 
 
 class VerifyExternalLinksCommandTests(TestCase):
-    """The link checker against fake platform clients (no network)."""
-
     def test_reports_ok_mismatch_and_missing(self):
         from io import StringIO
         from pathlib import Path
@@ -331,8 +325,8 @@ class VerifyExternalLinksCommandTests(TestCase):
             with override_settings(CONTENT_ROOT=root), self.assertRaises(CommandError):
                 call_command("verify_external_links", "--delay", "0", stdout=out)
         text = out.getvalue()
-        self.assertIn("MISSING", text)          # CF 1A not in the fake problemset
-        self.assertIn("MISMATCH", text)         # Robocontest title differs
+        self.assertIn("MISSING", text)
+        self.assertIn("MISMATCH", text)
         self.assertIn("codeforces: 2 links (missing=1, ok=1)", text)
         self.assertIn("leetcode: 1 links (ok=1)", text)
 

@@ -23,7 +23,6 @@ def monotone_case(r):
 
 
 PROBLEMS = [
-    # ---------------- py-comprehension ----------------
     dict(
         lesson="py-comprehension", slug="py-b-toq-kublar", title="Toq sonlarning kublari", difficulty="Easy",
         statement="""
@@ -141,7 +140,6 @@ print(*[sum(a[i][k - i] for i in range(0, min(k, n - 1) + 1) if k - i < n) for k
         gen=lambda r: (lambda n: lines(n, *(row(r.randint(-9, 9) for _ in range(n)) for _ in range(n))))(r.randint(1, 8)),
         big=[lambda r: lines(150, *(row(r.randint(-10**6, 10**6) for _ in range(150)) for _ in range(150)))],
     ),
-    # ---------------- py-ichki-funksiyalar ----------------
     dict(
         lesson="py-ichki-funksiyalar", slug="py-b-skalyar-kopaytma", title="Skalyar ko'paytma", difficulty="Easy",
         statement="""

@@ -18,7 +18,6 @@ def grid(r, n, m, p):
 
 
 PROBLEMS = [
-    # ---------------- py-generator ----------------
     dict(
         lesson="py-generator", slug="py-b-kvadratlar-generatori", title="Kvadratlar generatori", difficulty="Easy",
         statement="""
@@ -203,7 +202,6 @@ print(b[-1], sum(b) - 2)
         gen=lambda r: lines(r.randint(1, 10**4)),
         random=4,
     ),
-    # ---------------- py-dekorator ----------------
     dict(
         lesson="py-dekorator", slug="py-b-chaqiruvlar-sanogi", title="Chaqiruvlar sanog'i", difficulty="Easy",
         statement="""
@@ -430,7 +428,6 @@ print(yollar(0, 0))
         random=8,
         big=[lambda r: grid(r, 60, 60, 0.05), lambda r: grid(r, 60, 60, 0.15)],
     ),
-    # ---------------- py-musobaqa-python ----------------
     dict(
         lesson="py-musobaqa-python", slug="py-b-eng-kop-takror", title="Eng ko'p takrorlangan", difficulty="Easy",
         statement="""

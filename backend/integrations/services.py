@@ -1,5 +1,3 @@
-"""Account linking, solve verification and the combined rating."""
-
 import math
 import secrets
 from datetime import timedelta
@@ -15,16 +13,12 @@ from .models import CatalogProblem, ExternalProblem, LinkedAccount, Platform
 
 VERIFY_WINDOW = timedelta(minutes=30)
 CF_VERIFY_PROBLEM = "1A"
-RC_VERIFY_PROBLEM = "A0001"  # "A+B" on robocontest.uz
+RC_VERIFY_PROBLEM = "A0001"
 
 
 class LinkError(Exception):
-    """User-facing error (Uzbek message)."""
+    pass
 
-
-# ---------------------------------------------------------------------------
-# Linking and ownership verification
-# ---------------------------------------------------------------------------
 
 def instructions(account: LinkedAccount) -> str:
     if account.platform == Platform.CODEFORCES:
@@ -101,12 +95,7 @@ def verify_link(account: LinkedAccount) -> bool:
     return True
 
 
-# ---------------------------------------------------------------------------
-# Sync: profile numbers + accepted solutions of curated problems
-# ---------------------------------------------------------------------------
-
 def sync_account(account: LinkedAccount, full_history: bool = False) -> list:
-    """Refresh rating info and record solves of curated external problems. Returns new Solve rows."""
     if not account.is_verified:
         return []
     client = get_client(account.platform)
@@ -119,7 +108,6 @@ def sync_account(account: LinkedAccount, full_history: bool = False) -> list:
     if account.platform in (Platform.CODEFORCES, Platform.ROBOCONTEST) and account.solved_count is None:
         account.solved_count = len({a.problem_id for a in accepted}) if full_history else None
     ids = {a.problem_id for a in accepted}
-    # Partial syncs only see recent attempts, so keep what was already known.
     account.solved_ids = sorted(ids if full_history else ids.union(account.solved_ids or []))
     account.last_synced_at = timezone.now()
     account.last_error = ""
@@ -141,7 +129,6 @@ def can_access_external(user, ext: ExternalProblem) -> bool:
 
 
 def check_solve(user, ext: ExternalProblem) -> dict:
-    """Called from the lesson page after solving on the platform."""
     account = LinkedAccount.objects.filter(user=user, platform=ext.platform, status=LinkedAccount.Status.VERIFIED).first()
     if account is None:
         raise LinkError(f"Avval {ext.get_platform_display()} akkauntingizni bog'lang va tasdiqlang.")
@@ -153,11 +140,6 @@ def check_solve(user, ext: ExternalProblem) -> dict:
     return {"solved": solved, "new": solve is not None, "points": solve.points if solve else 0}
 
 
-# ---------------------------------------------------------------------------
-# Combined rating
-# ---------------------------------------------------------------------------
-
-# LeetCode contest rating -> approximate Codeforces-equivalent (heuristic, piecewise linear).
 LEETCODE_TO_CF = [(1200, 700), (1500, 1100), (1700, 1400), (1900, 1650), (2100, 1900), (2300, 2100),
                   (2500, 2300), (2800, 2600), (3200, 3000)]
 
@@ -182,7 +164,6 @@ def cf_equivalent(platform: str, rating: int | None) -> float | None:
 
 
 def combined_rating(accounts) -> dict:
-    """Weighted average of CF-equivalent ratings; weight grows with the number of rated contests."""
     parts = []
     for acc in accounts:
         if not acc.is_verified or acc.rated_contests <= 0:
@@ -198,15 +179,10 @@ def combined_rating(accounts) -> dict:
     return {"combined": combined, "parts": parts}
 
 
-# ---------------------------------------------------------------------------
-# Problem catalog
-# ---------------------------------------------------------------------------
-
 CATALOG_PLATFORMS = (Platform.CODEFORCES, Platform.ROBOCONTEST)
 
 
 def sync_catalog_for(platform: str) -> int:
-    """Upsert every public problem of one platform. Returns how many the platform listed."""
     entries = {e.external_id: e for e in get_client(platform).catalog()}
     CatalogProblem.objects.bulk_create(
         [

@@ -1,15 +1,3 @@
-"""Verify every [[external]] problem in content/uz against the platform itself.
-
-* Codeforces: the official API (problemset.problems) must list the problem; title and
-  rating are compared with the TOML entry.
-* LeetCode: the public GraphQL `question(titleSlug)` must return the slug; title and
-  difficulty are compared, and premium-only problems are flagged.
-* Robocontest: the site's public JSON API (/api/tasks/<number>) must return the task;
-  the title is compared.
-
-Exit status is 1 when any entry is missing or could not be checked, so this can run in CI.
-"""
-
 import json
 import time
 from pathlib import Path
@@ -65,7 +53,6 @@ class Command(BaseCommand):
         if any(r["status"] in (MISSING, ERROR) for r in report):
             raise CommandError("Some external links are missing or could not be verified (see above).")
 
-    # ------------------------------------------------------------------ platforms
     def _row(self, e, status, note="", **extra):
         build = EXTERNAL_URLS.get(e["platform"])
         url = build(e["id"]) if build else ""
@@ -146,7 +133,6 @@ class Command(BaseCommand):
                 except httpx.HTTPError as exc:
                     r["http_status"] = f"error: {type(exc).__name__}"
 
-    # ------------------------------------------------------------------ output
     def _print(self, report):
         for r in report:
             if r["status"] != OK or r.get("http_status") not in (None, 200):

@@ -1,10 +1,3 @@
-"""Test-only executor.
-
-``LocalTestExecutor`` runs trusted test fixtures with the local interpreter so
-the grading pipeline can be exercised without a Judge0 instance. It is never
-selected by settings; tests must opt in with ``use_executor``.
-"""
-
 import os
 import subprocess
 import sys
@@ -54,8 +47,6 @@ class LocalTestExecutor(Executor):
 
 
 class RecordingExecutor(Executor):
-    """Returns canned results; records what would have been executed."""
-
     name = "recording"
 
     def __init__(self, result: RunResult | None = None):

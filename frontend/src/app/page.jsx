@@ -18,7 +18,6 @@ export default function HomePage() {
     const load = () => setSignedIn(hasStoredLogin());
     load();
     window.addEventListener(AUTH_EVENT, load);
-    // Only real numbers are shown; if the server does not answer they stay as dashes.
     api.getStats().then(setStats).catch(() => {});
     api.getUpcomingContests().then((c) => setContests(c.slice(0, 3))).catch(() => {});
     api.getLeaderboard().then((r) => setLeaders(r.slice(0, 5))).catch(() => {});

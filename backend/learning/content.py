@@ -1,12 +1,3 @@
-"""Reading the git-authored curriculum in ``content/uz``.
-
-* ``README.md`` is the manifest: tracks (``## N-YO'NALISH: ...``), modules
-  (``### N-bo'lim. Title``) and the ordered lesson links under each module.
-* Each lesson file starts with YAML-like frontmatter (slug, title, track, module, order).
-* ``problems/<track>/*.toml`` hold graded problems (and external problem links)
-  attached to lessons by slug.
-"""
-
 import re
 import tomllib
 from dataclasses import dataclass, field
@@ -68,10 +59,8 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def render_markdown(md_text: str) -> str:
-    """Markdown -> sanitized HTML. <details> blocks keep Markdown inside them."""
     prepared = re.sub(r"<details>", '<details markdown="1">', md_text)
     html = markdown.markdown(prepared, extensions=["fenced_code", "tables", "sane_lists", "md_in_html"], output_format="html")
-    # <summary> must be the first child of <details>, not wrapped in a paragraph.
     html = re.sub(r"<p>\s*(<summary>.*?</summary>)\s*</p>", r"\1", html, flags=re.DOTALL)
     return sanitize_html(html)
 
@@ -114,7 +103,6 @@ def load_manifest(root: Path) -> list[ModuleSpec]:
 
 
 def load_problem_files(root: Path) -> list[dict]:
-    """All [[problem]] and [[external]] entries from problems/**/*.toml, with file order kept."""
     items = []
     for path in sorted((root / "problems").rglob("*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8").replace("\r\n", "\n"))

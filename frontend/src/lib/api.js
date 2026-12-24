@@ -1,7 +1,5 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
-// Fired on window whenever the stored login changes (login, logout, expired token),
-// so the navbar and open pages can update without a reload.
 export const AUTH_EVENT = "algoset:auth-changed";
 
 function notifyAuthChanged() {
@@ -28,7 +26,6 @@ function getAuthHeaders() {
   };
 }
 
-// The access token lasts a day; the refresh token keeps the person signed in for a week.
 let refreshing = null;
 function refreshAccessToken() {
   const refresh = typeof window !== "undefined" ? localStorage.getItem("refresh_token") : null;
@@ -41,7 +38,6 @@ function refreshAccessToken() {
     .then(async (res) => {
       if (!res.ok) return false;
       const data = await res.json();
-      // Signed out while we were waiting: stay signed out.
       if (localStorage.getItem("refresh_token") !== refresh) return false;
       localStorage.setItem("access_token", data.access);
       return true;
@@ -68,9 +64,6 @@ async function request(endpoint, options = {}) {
 
     if (res.status === 401) {
       clearStoredLogin();
-      // An expired or invalid saved login makes the API reject even public pages.
-      // The request was refused before doing anything, so retry it signed out;
-      // pages that really need an account then get a clean "sign in" 401.
       if (sentLogin) res = await send();
     }
 
@@ -120,7 +113,6 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
-  // ---------------------------------------------------------------- learning path
   async getTracks() {
     return await request("/learn/tracks/");
   },
@@ -141,7 +133,6 @@ export const api = {
     return await request("/learn/me/points/");
   },
 
-  // ---------------------------------------------------------------- external platforms
   async getLinkedAccounts() {
     return await request("/integrations/accounts/");
   },
@@ -178,7 +169,6 @@ export const api = {
     return await request(`/integrations/contests/upcoming/${platform ? `?platform=${platform}` : ""}`);
   },
 
-  // ---------------------------------------------------------------- notifications
   async getNotificationPrefs() {
     return await request("/notifications/preferences/");
   },
@@ -245,7 +235,6 @@ export const api = {
     }
   },
 
-  // Every visible problem in course order, lesson problems included (throws on failure).
   async getProblemCatalog() {
     const data = await request("/problems/?page_size=500");
     return Array.isArray(data) ? data : data?.results || [];

@@ -26,7 +26,6 @@ function Step({ target, lesson, label, children }) {
   );
 }
 
-/** Always-visible bar: back to the lesson or list, and previous / next problem. */
 export function ProblemNav({ neighbors, backLink }) {
   const lesson = neighbors?.lesson;
   return (
@@ -53,7 +52,6 @@ export function ProblemNav({ neighbors, backLink }) {
 const PRIMARY = "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-bold disabled:opacity-60";
 const SECONDARY = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/50 hover:bg-white/10 text-white text-xs font-bold disabled:opacity-60";
 
-/** Shown after an accepted submission: one click to whatever comes next. */
 export function SolvedBar({ neighbors }) {
   const router = useRouter();
   const [finishing, setFinishing] = useState(false);
@@ -62,7 +60,6 @@ export function SolvedBar({ neighbors }) {
   const next = neighbors?.next;
   const requiredDone = lesson && lesson.required_solved >= lesson.required_total;
   const following = lesson?.next_lesson;
-  // A lesson finishes once it is marked as read and its required problems are solved.
   const canFinish = requiredDone && !lesson.completed && !lesson.is_read && hasStoredLogin();
 
   async function finishLesson() {

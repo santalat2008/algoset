@@ -24,7 +24,6 @@ def matrix(r, n, m, lo, hi, header=True):
 
 
 PROBLEMS = [
-    # ---------------- py-royxat-asoslari ----------------
     dict(
         lesson="py-royxat-asoslari", slug="py-b-chetlarni-almashtir", title="Chetlarni almashtirish", difficulty="Easy",
         statement="""
@@ -152,7 +151,6 @@ print(" ".join(c))
         tests=[lines("1 2 3 4", "10 20"), lines("1", "2"), lines("5", "1 2 3"), lines("1 2", "3 4"), lines("7 7 7", "8")],
         gen=lambda r: lines(row(arr(r, r.randint(1, 1000), -99, 99)), row(arr(r, r.randint(1, 1000), -99, 99))),
     ),
-    # ---------------- py-royxat-metodlari ----------------
     dict(
         lesson="py-royxat-metodlari", slug="py-b-tartibli-qoshish", title="Tartibni buzmay qo'shish", difficulty="Easy",
         statement="""
@@ -287,7 +285,6 @@ print(*a[-k:])
         gen=lambda r: (lambda n: lines(f"{n} {r.randint(1, n)}", row(arr(r, n, -1000, 1000))))(r.randint(1, 50)),
         big=[lambda r: lines("30000 15000", row(arr(r, 30000, -10**9, 10**9)))],
     ),
-    # ---------------- py-royxat-va-sikl ----------------
     dict(
         lesson="py-royxat-va-sikl", slug="py-b-ortachadan-katta", title="O'rtachadan kattalar", difficulty="Easy",
         statement="""
@@ -435,7 +432,6 @@ print(best)
         random=10,
         big=[lambda r: n_and_list(r, 30000, -10**9, 10**9), lambda r: n_and_list(r, 30000, -10**9, -1)],
     ),
-    # ---------------- py-ikki-olchovli ----------------
     dict(
         lesson="py-ikki-olchovli", slug="py-b-diagonallar", title="Ikki diagonal", difficulty="Easy",
         statement="""

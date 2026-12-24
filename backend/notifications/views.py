@@ -67,8 +67,6 @@ class TelegramLinkView(APIView):
 
 
 class TelegramWebhookView(APIView):
-    """Telegram calls this URL; both the path secret and the secret-token header must match."""
-
     permission_classes = [AllowAny]
     authentication_classes = []
     throttle_classes = []

@@ -15,7 +15,7 @@ function VerifyEmailContent() {
   const [resendEmail, setResendEmail] = useState("");
   const [loading, setLoading] = useState(Boolean(tokenParam));
   const [resending, setResending] = useState(false);
-  const [status, setStatus] = useState(tokenParam ? "loading" : "idle"); // idle, loading, success, error
+  const [status, setStatus] = useState(tokenParam ? "loading" : "idle");
   const [message, setMessage] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
